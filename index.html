@@ -30,8 +30,6 @@ main{max-width:1000px;margin:0 auto;padding:16px 16px 96px}
 .ph{position:relative;aspect-ratio:3/4;background:var(--surf);border-radius:6px;overflow:hidden}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .nop{display:grid;place-items:center;height:100%;color:var(--mut);font-size:13px}
-.it.sold .ph img{opacity:.45}
-.badge{position:absolute;left:8px;top:8px;background:var(--sold);color:var(--bg);font-size:12px;font-weight:700;padding:3px 9px;border-radius:4px}
 .more{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:2px 8px;border-radius:4px}
 .nm{margin:8px 0 0;font-weight:500;line-height:1.3}
 .pr{margin:2px 0 0;color:var(--ac);font-weight:700}
@@ -73,13 +71,17 @@ footer{padding:8px 16px 40px;text-align:center;color:var(--mut);font-size:14px}
 <body>
 <div id="app"></div>
 <div id="mod"></div>
-<script type="application/json" id="data">{"shop":"DANSHKI Stor","wa":"237655999715","cur":"FCFA","items":[{"id":"mxbuxge9","sold":false,"name":"Chemise DANSHKI","price":"20000","cat":"Hauts","sizes":"Personnalisable","desc":"Dein noir","imgs":[]},{"id":"mxbuf8wv","name":"Robe tissée à la main multicolore","price":"50000","cat":"Robe","sizes":"Personnalisable","desc":"Tissu noir en dein","sold":false,"imgs":[]}]}</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script type="application/json" id="data">{"shop":"DANSHKI Stor","wa":"237655999715","cur":"FCFA","items":[]}</script>
 <script>
 const $=(s,p=document)=>p.querySelector(s);
-let S;
-try{S=JSON.parse($('#data').textContent)}catch(e){S={shop:"DANSHKI Stor",wa:"",cur:"€",items:[]}}
-S.items.forEach(i=>{if(!i.imgs)i.imgs=i.img?[i.img]:[];delete i.img});
-let cat="Tous",q="",admin=false,api=null,cart=[];
+const S=JSON.parse($('#data').textContent);
+S.items=[];
+const SUPABASE_URL="https://rybvizssxnmzcqutlvxy.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_wLBSG5H0erRK2Dyn2CroQQ_21olgeXV";
+const ADMIN_PIN="1234";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+let q="",admin=false,loadingProducts=true,cart=[];
 try{cart=JSON.parse(localStorage.getItem("danshki-cart")||"[]")}catch(e){cart=[]}
 
 function el(t,p={},...k){const e=document.createElement(t);for(const a in p){if(a==="class")e.className=p[a];else if(a.startsWith("on"))e.addEventListener(a.slice(2),p[a]);else e.setAttribute(a,p[a])}for(const c of k.flat())if(c!=null)e.append(c);return e}
@@ -90,15 +92,92 @@ const sizeOpts=it=>(it.sizes||"").split(/[,;/]+/).map(s=>s.trim()).filter(Boolea
 function toast(m){const t=el("div",{class:"toast",role:"status"},m);$("#mod").append(t);setTimeout(()=>t.remove(),3000)}
 function modal(body){const m=el("div",{class:"ov",onclick:e=>{if(e.target===m)m.remove()}},el("div",{class:"sheet"},el("button",{class:"x","aria-label":"Fermer",onclick:()=>m.remove()},"×"),body));$("#mod").append(m);return m}
 
-/* ---------- Publication (propriétaire) ---------- */
-async function save(btn){
-  if(!api){toast("Publication impossible ici : ouvrez le lien depuis votre compte.");return false}
-  if(btn)btn.disabled=true;
-  const c=document.documentElement.cloneNode(true);
-  c.querySelectorAll("#app,#mod").forEach(n=>n.replaceChildren());
-  c.querySelector("#data").textContent=JSON.stringify(S).replace(/</g,"\\u003c");
-  try{await api.publish("<!doctype html>\n"+c.outerHTML);return true}
-  catch(e){if(btn)btn.disabled=false;if(!e||e.code!=="conflict")toast("La publication a échoué. Réessayez.");return false}
+/* ---------- Supabase : articles et photos ---------- */
+function productFromRow(row){
+  return{id:row.id,name:row.nom,price:String(row.prix??""),desc:row.description||"",sizes:row.tailles||"",imgs:Array.isArray(row.photos)?row.photos:[]};
+}
+function storagePath(url){
+  const marker="/storage/v1/object/public/photos/";
+  const index=url.indexOf(marker);
+  return index<0?null:decodeURIComponent(url.slice(index+marker.length));
+}
+async function uploadPhoto(dataUrl){
+  const blob=await(await fetch(dataUrl)).blob();
+  const path=crypto.randomUUID()+".jpg";
+  const {error}=await db.storage.from("photos").upload(path,blob,{contentType:"image/jpeg",cacheControl:"3600"});
+  if(error)throw error;
+  return{path,url:db.storage.from("photos").getPublicUrl(path).data.publicUrl};
+}
+async function persistProduct(values,existing,button){
+  button.disabled=true;
+  const uploaded=[];
+  try{
+    const photos=[];
+    for(const photo of values.imgs){
+      if(photo.startsWith("data:")){
+        const result=await uploadPhoto(photo);
+        uploaded.push(result.path);
+        photos.push(result.url);
+      }else photos.push(photo);
+    }
+    const row={nom:values.name,prix:values.price,description:values.desc,tailles:values.sizes,photos};
+    let result=existing
+      ?await db.from("produits").update(row).eq("id",existing.id).select("id").single()
+      :await db.from("produits").insert(row).select("id").single();
+    if(result.error)throw result.error;
+    const item=productFromRow({...row,id:result.data.id});
+    if(existing)S.items[S.items.findIndex(i=>i.id===existing.id)]=item;
+    else S.items.unshift(item);
+    const removed=(existing?.imgs||[]).filter(url=>!photos.includes(url)).map(storagePath).filter(Boolean);
+    if(removed.length){
+      const {error}=await db.storage.from("photos").remove(removed);
+      if(error)toast("Article enregistré, mais certaines anciennes photos n’ont pas pu être supprimées.");
+    }
+    render();
+    return true;
+  }catch(error){
+    if(uploaded.length)await db.storage.from("photos").remove(uploaded);
+    console.error("Erreur Supabase lors de l’enregistrement de l’article :",error);
+    toast("Enregistrement impossible. Vérifiez la table produits, ses règles RLS et le bucket public photos.");
+    button.disabled=false;
+    return false;
+  }
+}
+async function deleteProduct(item,button){
+  button.disabled=true;
+  try{
+    const {error}=await db.from("produits").delete().eq("id",item.id);
+    if(error)throw error;
+  }catch(error){
+    console.error("Erreur Supabase lors de la suppression de l’article :",error);
+    toast("Suppression impossible. Vérifiez les règles RLS de la table produits.");
+    button.disabled=false;
+    return;
+  }
+  S.items=S.items.filter(product=>product.id!==item.id);
+  const paths=item.imgs.map(storagePath).filter(Boolean);
+  if(paths.length){
+    const {error:storageError}=await db.storage.from("photos").remove(paths);
+    if(storageError){
+      console.error("Erreur Supabase lors de la suppression des photos :",storageError);
+      toast("Article supprimé, mais certaines photos n’ont pas pu être supprimées.");
+    }
+  }
+  render();
+}
+async function loadProducts(){
+  try{
+    const {data,error}=await db.from("produits").select("id,nom,prix,description,tailles,photos");
+    if(error)throw error;
+    S.items=data.map(productFromRow);
+    loadingProducts=false;
+    render();
+  }catch(error){
+    console.error("Erreur Supabase lors du chargement des articles :",error);
+    loadingProducts=false;
+    render();
+    toast("Impossible de charger les articles. Vérifiez les règles de lecture de produits.");
+  }
 }
 async function shrink(file){
   let src,w,h;
@@ -110,7 +189,7 @@ async function shrink(file){
 
 /* ---------- Panier ---------- */
 function persist(){try{localStorage.setItem("danshki-cart",JSON.stringify(cart))}catch(e){}}
-function cleanCart(){cart=cart.filter(l=>{const it=find(l.id);return it&&!it.sold&&l.qty>0})}
+function cleanCart(){cart=cart.filter(l=>find(l.id)&&l.qty>0)}
 const total=()=>cart.reduce((s,l)=>s+(Number(find(l.id).price)||0)*l.qty,0);
 const count=()=>cart.reduce((s,l)=>s+l.qty,0);
 const bar=el("button",{class:"cartbar",onclick:()=>openCart()});
@@ -153,12 +232,33 @@ function openItem(it){
     it.imgs.length?el("div",{class:"car"},it.imgs.map((s,i)=>el("img",{src:s,alt:it.name+" "+(i+1)}))):null,
     it.imgs.length>1?el("p",{class:"meta"},"Glissez pour voir les "+it.imgs.length+" photos."):null,
     el("h2",{},it.name),el("div",{class:"pr"},money(it.price)),
-    it.cat?el("div",{class:"meta"},it.cat):null,
     opts.length===1?el("div",{class:"meta"},"Taille : "+opts[0]):null,
     it.desc?el("div",{class:"desc"},it.desc):null,
-    opts.length>1?el("label",{},"Taille"):null,opts.length>1?sz:null,
-    it.sold?el("p",{class:"meta"},"Cet article est vendu."):add));
+    opts.length>1?el("label",{},"Taille"):null,opts.length>1?sz:null,add));
 }
+
+/* ---------- Accès propriétaire ---------- */
+let adminTapCount=0,adminTapTimer;
+function requestAdminAccess(){
+  const pin=el("input",{type:"password",inputmode:"numeric",maxlength:"12",autocomplete:"current-password",placeholder:"Code PIN","aria-label":"Code PIN"});
+  const form=el("form",{onsubmit:event=>{
+    event.preventDefault();
+    if(pin.value!==ADMIN_PIN){toast("Code PIN incorrect.");pin.value="";pin.focus();return}
+    admin=true;$("#mod .ov")?.remove();render();
+  }},el("h2",{},"Accès propriétaire"),el("label",{},"Code PIN"),pin,el("button",{class:"btn full",type:"submit",style:"margin-top:16px"},"Déverrouiller"));
+  modal(form);
+  pin.focus();
+}
+function countAdminTap(){
+  adminTapCount++;
+  clearTimeout(adminTapTimer);
+  if(adminTapCount>=5){adminTapCount=0;requestAdminAccess()}
+  else adminTapTimer=setTimeout(()=>adminTapCount=0,1800);
+}
+function handleAdminHash(){
+  if(location.hash==="#admin"&&!admin)requestAdminAccess();
+}
+window.addEventListener("hashchange",handleAdminHash);
 
 /* ---------- Formulaires propriétaire ---------- */
 function itemForm(it){
@@ -173,74 +273,58 @@ function itemForm(it){
   });
   const name=el("input",{value:it?it.name:"",placeholder:"Robe longue bleue"}),
     price=el("input",{type:"number",inputmode:"decimal",value:it?it.price:"",placeholder:"15000"}),
-    cat_=el("input",{value:it?it.cat:"",placeholder:"Robes, Hauts, Pantalons…"}),
     sizes=el("input",{value:it?it.sizes:"",placeholder:"S, M, L"}),
     desc=el("textarea",{rows:"3",placeholder:"Matière, état, couleur…"});
   desc.value=it?it.desc:"";
   const ok=el("button",{class:"btn full",style:"margin-top:16px",onclick:async()=>{
     if(!name.value.trim()){toast("Indiquez le nom de l’article.");return}
-    const v={name:name.value.trim(),price:price.value,cat:cat_.value.trim(),sizes:sizes.value.trim(),desc:desc.value.trim(),imgs};
-    if(it)Object.assign(it,v);else S.items.unshift({id:Date.now().toString(36),sold:false,...v});
-    await save(ok);
+    const v={name:name.value.trim(),price:price.value,sizes:sizes.value.trim(),desc:desc.value.trim(),imgs};
+    if(await persistProduct(v,it,ok))$("#mod .ov")?.remove();
   }},it?"Enregistrer les modifications":"Publier l’article");
   drawThumbs();
   modal(el("div",{},el("h2",{},it?"Modifier l’article":"Nouvel article"),
     el("label",{},"Photos (4 maximum)"),thumbs,el("label",{class:"btn sec sm",style:"position:relative;overflow:hidden;margin:0"},"Choisir dans ma galerie",file),status,
-    el("label",{},"Nom"),name,el("label",{},"Prix ("+S.cur+")"),price,el("label",{},"Catégorie"),cat_,
+    el("label",{},"Nom"),name,el("label",{},"Prix ("+S.cur+")"),price,
     el("label",{},"Tailles (séparées par des virgules)"),sizes,el("label",{},"Description"),desc,ok));
-}
-function settingsForm(){
-  const shop=el("input",{value:S.shop}),wa=el("input",{inputmode:"tel",placeholder:"237655999715",value:S.wa}),cur=el("input",{value:S.cur});
-  const ok=el("button",{class:"btn full",style:"margin-top:16px",onclick:async()=>{S.shop=shop.value.trim()||"DANSHKI Stor";S.wa=wa.value.replace(/\D/g,"");S.cur=cur.value.trim()||"€";await save(ok)}},"Enregistrer");
-  modal(el("div",{},el("h2",{},"Réglages"),el("label",{},"Nom de la boutique"),shop,el("label",{},"Numéro WhatsApp (indicatif pays, sans + ni espaces)"),wa,el("label",{},"Devise"),cur,ok));
 }
 
 /* ---------- Page ---------- */
 function card(it){
-  const ph=el("div",{class:"ph"},it.imgs[0]?el("img",{src:it.imgs[0],alt:it.name,loading:"lazy"}):el("div",{class:"nop"},"Pas de photo"),it.sold?el("span",{class:"badge"},"Vendu"):null,it.imgs.length>1?el("span",{class:"more"},it.imgs.length+" photos"):null);
-  const w=el("div",{},el("button",{class:"it"+(it.sold?" sold":""),onclick:()=>openItem(it)},ph,el("p",{class:"nm"},it.name),el("p",{class:"pr"},money(it.price))));
+  const ph=el("div",{class:"ph"},it.imgs[0]?el("img",{src:it.imgs[0],alt:it.name,loading:"lazy"}):el("div",{class:"nop"},"Pas de photo"),it.imgs.length>1?el("span",{class:"more"},it.imgs.length+" photos"):null);
+  const w=el("div",{},el("button",{class:"it",onclick:()=>openItem(it)},ph,el("p",{class:"nm"},it.name),el("p",{class:"pr"},money(it.price))));
   if(admin){
     let armed=false;
-    const del=el("button",{class:"btn sec sm",onclick:async()=>{if(!armed){armed=true;del.textContent="Confirmer la suppression";return}S.items=S.items.filter(x=>x.id!==it.id);await save(del)}},"Supprimer");
+    const del=el("button",{class:"btn sec sm",onclick:async()=>{if(!armed){armed=true;del.textContent="Confirmer la suppression";return}await deleteProduct(it,del)}},"Supprimer");
     w.append(el("div",{class:"row"},
       el("button",{class:"btn sm",onclick:()=>itemForm(it)},"Modifier"),
-      el("button",{class:"btn sec sm",onclick:async e=>{it.sold=!it.sold;await save(e.currentTarget)}},it.sold?"Remettre en vente":"Marquer vendu"),del));
+      del));
   }
   return w;
 }
 function render(){
   const app=$("#app");app.replaceChildren();
-  const cats=["Tous",...new Set(S.items.map(i=>i.cat).filter(Boolean))];
-  if(!cats.includes(cat))cat="Tous";
   const search=el("input",{type:"search",placeholder:"Rechercher un article","aria-label":"Rechercher",value:q});
-  const chips=el("div",{class:"chips"},cats.map(c=>el("button",{class:"chip","aria-pressed":String(c===cat),onclick:()=>{cat=c;render()}},c)));
   const list=el("div",{class:"grid"});
   function fill(){
     list.replaceChildren();
-    const f=S.items.filter(i=>(cat==="Tous"||i.cat===cat)&&(!q||(i.name+" "+i.desc+" "+i.cat).toLowerCase().includes(q.toLowerCase())));
-    if(!f.length){list.style.display="block";list.append(el("div",{class:"empty"},S.items.length?"Aucun article ne correspond à votre recherche.":(admin?"Aucun article pour l’instant. Appuyez sur « Ajouter un article ».":"Les nouveautés arrivent bientôt.")));return}
+    const f=S.items.filter(i=>!q||(i.name+" "+i.desc).toLowerCase().includes(q.toLowerCase()));
+    if(!f.length){list.style.display="block";list.append(el("div",{class:"empty"},loadingProducts?"Chargement des articles…":S.items.length?"Aucun article ne correspond à votre recherche.":(admin?"Aucun article pour l’instant. Appuyez sur « Ajouter un article ».":"Les nouveautés arrivent bientôt.")));return}
     list.style.display="";f.forEach(i=>list.append(card(i)));
   }
   search.addEventListener("input",()=>{q=search.value;fill()});
   const d=(S.wa||"").replace(/\D/g,"");
   app.append(
-    el("header",{},el("h1",{class:"brand"},S.shop),el("p",{class:"sub"},"Ajoutez vos articles au panier, puis envoyez votre commande."),el("div",{class:"tools"},search),chips),
+    el("header",{},el("h1",{class:"brand",onclick:()=>countAdminTap()} ,S.shop),el("p",{class:"sub"},"Ajoutez vos articles au panier, puis envoyez votre commande."),el("div",{class:"tools"},search)),
     el("main",{},
-      admin?el("div",{class:"adm"},el("span",{},"Mode propriétaire : seule vous voyez ces boutons."),el("button",{class:"btn sm",onclick:()=>itemForm()},"Ajouter un article"),el("button",{class:"btn sec sm",onclick:settingsForm},"Réglages")):null,
+      admin?el("div",{class:"adm"},el("span",{},"Mode propriétaire : seule vous voyez ces boutons."),el("button",{class:"btn sm",onclick:()=>itemForm()},"Ajouter un article")):null,
       list),
     el("footer",{},d?el("a",{href:"https://wa.me/"+d,target:"_blank",rel:"noopener",style:"color:var(--ac)"},"Nous écrire sur WhatsApp"):"© "+S.shop)
   );
   fill();updateBar();
 }
 render();
-(async()=>{
-  try{
-    if(!window.claude)return;
-    const [a,u]=await Promise.all([claude.use("artifact"),claude.use("user")]);
-    api=a;admin=!!(a&&u&&await u.canEdit());
-    if(admin)render();
-  }catch(e){}
-})();
+handleAdminHash();
+loadProducts();
 </script>
 
 
