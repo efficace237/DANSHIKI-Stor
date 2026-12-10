@@ -1,4 +1,4 @@
-<!doctype html>
+successfully downloaded text file (SHA: fd1c666a2250fac53ee2bf6958a33c8f4ceb4ba0)<!doctype html>
 <html lang="fr" data-theme="light" style="color-scheme: light;"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -41,6 +41,11 @@ main{max-width:1000px;margin:0 auto;padding:16px 16px 96px}
 .btn:disabled{opacity:.5;cursor:default}
 .adm{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:12px;border:1px dashed var(--ac);border-radius:8px;align-items:center}
 .adm span{flex:1 1 100%;font-size:13px;color:var(--mut)}
+.auth-card{max-width:460px;margin:12px auto 24px;padding:24px;background:var(--surf);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px rgba(19,21,28,.08)}
+.auth-card h2{margin:0;font:600 22px/1.2 "Unbounded",system-ui,sans-serif}
+.auth-card>p{margin:8px 0 18px;color:var(--mut)}
+.auth-error{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:#fff0f0;color:#a21c1c;font-size:14px}
+.auth-error[hidden]{display:none}
 .row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .ov{position:fixed;inset:0;background:rgba(10,12,20,.6);z-index:50;display:flex;align-items:flex-end;justify-content:center}
 @media (min-width:700px){.ov{align-items:center}}
@@ -79,9 +84,8 @@ const S=JSON.parse($('#data').textContent);
 S.items=[];
 const SUPABASE_URL="https://rybvizssxnmzcqutlvxy.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_wLBSG5H0erRK2Dyn2CroQQ_21olgeXV";
-const ADMIN_PIN="1234";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-let q="",admin=false,loadingProducts=true,cart=[];
+let q="",adminSession=false,authChecked=false,loadingProducts=true,cart=[];
 try{cart=JSON.parse(localStorage.getItem("danshki-cart")||"[]")}catch(e){cart=[]}
 
 function el(t,p={},...k){const e=document.createElement(t);for(const a in p){if(a==="class")e.className=p[a];else if(a.startsWith("on"))e.addEventListener(a.slice(2),p[a]);else e.setAttribute(a,p[a])}for(const c of k.flat())if(c!=null)e.append(c);return e}
@@ -237,28 +241,70 @@ function openItem(it){
     opts.length>1?el("label",{},"Taille"):null,opts.length>1?sz:null,add));
 }
 
-/* ---------- Accès propriétaire ---------- */
-let adminTapCount=0,adminTapTimer;
-function requestAdminAccess(){
-  const pin=el("input",{type:"password",inputmode:"numeric",maxlength:"12",autocomplete:"current-password",placeholder:"Code PIN","aria-label":"Code PIN"});
-  const form=el("form",{onsubmit:event=>{
+/* ---------- Authentification propriétaire ---------- */
+function adminLoginCard(){
+  const card=el("section",{class:"auth-card","aria-labelledby":"admin-login-title"});
+  if(!authChecked)return card.append(el("h2",{id:"admin-login-title"},"Espace administrateur"),el("p",{},"Vérification de votre session…")),card;
+  const email=el("input",{type:"email",autocomplete:"username",placeholder:"vous@exemple.com",required:"","aria-label":"Email"}),
+    password=el("input",{type:"password",autocomplete:"current-password",placeholder:"Votre mot de passe",required:"","aria-label":"Mot de passe"}),
+    errorMessage=el("p",{class:"auth-error",role:"alert","aria-live":"polite",hidden:""}),
+    submit=el("button",{class:"btn full",type:"submit",style:"margin-top:18px"},"Se connecter");
+  const form=el("form",{onsubmit:async event=>{
     event.preventDefault();
-    if(pin.value!==ADMIN_PIN){toast("Code PIN incorrect.");pin.value="";pin.focus();return}
-    admin=true;$("#mod .ov")?.remove();render();
-  }},el("h2",{},"Accès propriétaire"),el("label",{},"Code PIN"),pin,el("button",{class:"btn full",type:"submit",style:"margin-top:16px"},"Déverrouiller"));
-  modal(form);
-  pin.focus();
+    errorMessage.hidden=true;
+    submit.disabled=true;
+    submit.textContent="Connexion…";
+    try{
+      const {data,error}=await db.auth.signInWithPassword({email:email.value.trim(),password:password.value});
+      if(error)throw error;
+      adminSession=!!data.session;
+      authChecked=true;
+      render();
+    }catch(error){
+      console.error("Erreur Supabase lors de la connexion administrateur :",error);
+      errorMessage.textContent=error.code==="invalid_credentials"||/invalid login credentials/i.test(error.message||"")
+        ?"Email ou mot de passe incorrect. Vérifiez vos identifiants."
+        :"Connexion impossible. Vérifiez votre connexion puis réessayez.";
+      errorMessage.hidden=false;
+      submit.disabled=false;
+      submit.textContent="Se connecter";
+    }
+  }},el("label",{},"Email"),email,el("label",{},"Mot de passe"),password,errorMessage,submit);
+  const back=el("button",{class:"btn sec full",type:"button",style:"margin-top:10px",onclick:()=>{location.hash=""}},"Retourner à la boutique");
+  card.append(el("h2",{id:"admin-login-title"},"Espace administrateur"),el("p",{},"Connectez-vous pour gérer le catalogue."),form,back);
+  return card;
 }
-function countAdminTap(){
-  adminTapCount++;
-  clearTimeout(adminTapTimer);
-  if(adminTapCount>=5){adminTapCount=0;requestAdminAccess()}
-  else adminTapTimer=setTimeout(()=>adminTapCount=0,1800);
+async function checkAdminSession(){
+  const {data,error}=await db.auth.getSession();
+  authChecked=true;
+  if(error){
+    console.error("Erreur Supabase lors de la vérification de la session :",error);
+    toast("Impossible de vérifier votre session. Réessayez.");
+  }else adminSession=!!data.session;
+  render();
 }
-function handleAdminHash(){
-  if(location.hash==="#admin"&&!admin)requestAdminAccess();
-}
+db.auth.onAuthStateChange((_event,session)=>{
+  adminSession=!!session;
+  authChecked=true;
+  render();
+});
+function handleAdminHash(){render()}
 window.addEventListener("hashchange",handleAdminHash);
+
+async function signOutAdmin(button){
+  button.disabled=true;
+  try{
+    const {error}=await db.auth.signOut();
+    if(error)throw error;
+    adminSession=false;
+    location.hash="";
+    render();
+  }catch(error){
+    console.error("Erreur Supabase lors de la déconnexion :",error);
+    toast("Déconnexion impossible. Réessayez.");
+    button.disabled=false;
+  }
+}
 
 /* ---------- Formulaires propriétaire ---------- */
 function itemForm(it){
@@ -289,10 +335,10 @@ function itemForm(it){
 }
 
 /* ---------- Page ---------- */
-function card(it){
+function card(it,isAdmin){
   const ph=el("div",{class:"ph"},it.imgs[0]?el("img",{src:it.imgs[0],alt:it.name,loading:"lazy"}):el("div",{class:"nop"},"Pas de photo"),it.imgs.length>1?el("span",{class:"more"},it.imgs.length+" photos"):null);
   const w=el("div",{},el("button",{class:"it",onclick:()=>openItem(it)},ph,el("p",{class:"nm"},it.name),el("p",{class:"pr"},money(it.price))));
-  if(admin){
+  if(isAdmin){
     let armed=false;
     const del=el("button",{class:"btn sec sm",onclick:async()=>{if(!armed){armed=true;del.textContent="Confirmer la suppression";return}await deleteProduct(it,del)}},"Supprimer");
     w.append(el("div",{class:"row"},
@@ -303,28 +349,31 @@ function card(it){
 }
 function render(){
   const app=$("#app");app.replaceChildren();
+  const isAdmin=adminSession&&location.hash==="#admin";
   const search=el("input",{type:"search",placeholder:"Rechercher un article","aria-label":"Rechercher",value:q});
   const list=el("div",{class:"grid"});
   function fill(){
     list.replaceChildren();
     const f=S.items.filter(i=>!q||(i.name+" "+i.desc).toLowerCase().includes(q.toLowerCase()));
-    if(!f.length){list.style.display="block";list.append(el("div",{class:"empty"},loadingProducts?"Chargement des articles…":S.items.length?"Aucun article ne correspond à votre recherche.":(admin?"Aucun article pour l’instant. Appuyez sur « Ajouter un article ».":"Les nouveautés arrivent bientôt.")));return}
-    list.style.display="";f.forEach(i=>list.append(card(i)));
+    if(!f.length){list.style.display="block";list.append(el("div",{class:"empty"},loadingProducts?"Chargement des articles…":S.items.length?"Aucun article ne correspond à votre recherche.":(isAdmin?"Aucun article pour l’instant. Appuyez sur « Ajouter un article ».":"Les nouveautés arrivent bientôt.")));return}
+    list.style.display="";f.forEach(i=>list.append(card(i,isAdmin)));
   }
   search.addEventListener("input",()=>{q=search.value;fill()});
   const d=(S.wa||"").replace(/\D/g,"");
   app.append(
-    el("header",{},el("h1",{class:"brand",onclick:()=>countAdminTap()} ,S.shop),el("p",{class:"sub"},"Ajoutez vos articles au panier, puis envoyez votre commande."),el("div",{class:"tools"},search)),
+    el("header",{},el("h1",{class:"brand"},S.shop),el("p",{class:"sub"},"Ajoutez vos articles au panier, puis envoyez votre commande."),el("div",{class:"tools"},search)),
     el("main",{},
-      admin?el("div",{class:"adm"},el("span",{},"Mode propriétaire : seule vous voyez ces boutons."),el("button",{class:"btn sm",onclick:()=>itemForm()},"Ajouter un article")):null,
+      location.hash==="#admin"?(isAdmin
+        ?el("div",{class:"adm"},el("span",{},"Mode propriétaire : seule vous voyez ces boutons."),el("button",{class:"btn sm",onclick:()=>itemForm()},"Ajouter un article"),el("button",{class:"btn sec sm",onclick:event=>signOutAdmin(event.currentTarget)},"Déconnexion"))
+        :adminLoginCard()):null,
       list),
     el("footer",{},d?el("a",{href:"https://wa.me/"+d,target:"_blank",rel:"noopener",style:"color:var(--ac)"},"Nous écrire sur WhatsApp"):"© "+S.shop)
   );
   fill();updateBar();
 }
 render();
-handleAdminHash();
 loadProducts();
+checkAdminSession();
 </script>
 
 
