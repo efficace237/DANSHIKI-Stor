@@ -76,6 +76,14 @@ footer{padding:8px 16px 40px;text-align:center;color:var(--mut);font-size:14px}
 .fr{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:6px}
 .dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0;font-size:14px}.dl dt{color:var(--mut)}.dl dd{margin:0}
 .ai{border:1px dashed var(--ac);border-radius:10px;padding:12px;margin:12px 0}
+.pw{position:relative}.pw input{padding-right:48px}
+.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:none;font-size:18px;cursor:pointer}
+.lnk{background:none;border:0;color:var(--ac);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:8px}
+.msgs{height:44vh;overflow-y:auto;padding:4px;margin-top:8px}
+.b{max-width:82%;padding:8px 12px;border-radius:14px;margin:6px 0;background:var(--surf);border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+.b.me{margin-left:auto;background:var(--ac);color:var(--acfg);border-color:var(--ac)}
+.b small{display:block;opacity:.7;font-size:11px}
+.cin{display:flex;gap:8px;margin-top:10px}
 </style>
 </head>
 <body>
@@ -108,7 +116,7 @@ const find=id=>st.items.find(i=>i.id===id);
 const sizeOpts=it=>(it.sizes||"").split(/[,;/]+/).map(s=>s.trim()).filter(Boolean);
 const typeLabel=t=>t==="service"?"Service":"Produit";
 const shareUrl=s=>location.origin+location.pathname+"#boutique/"+s.slug;
-function route(){const m=location.hash.match(/^#boutique\/([^/?]+)/);return m?{slug:decodeURIComponent(m[1])}:{}}
+function route(){const m=location.hash.match(/^#boutique\/([^/?]+)(?:\/article\/([^/?]+))?/);return m?{slug:decodeURIComponent(m[1]),item:m[2]?decodeURIComponent(m[2]):""}:{}}
 function toast(m){const t=el("div",{class:"toast",role:"status"},m);$("#mod").append(t);setTimeout(()=>t.remove(),3200)}
 function modal(body){const m=el("div",{class:"ov",onclick:e=>{if(e.target===m)m.remove()}},el("div",{class:"sheet"},el("button",{class:"x","aria-label":"Fermer",onclick:()=>m.remove()},"×"),body));$("#mod").append(m);return m}
 const closeModals=()=>document.querySelectorAll("#mod .ov").forEach(m=>m.remove());
@@ -183,7 +191,6 @@ const bar=el("button",{class:"cartbar",onclick:()=>openCart()});
 $("#mod").append(bar);
 function updateBar(){cleanCart();persist();const n=count();bar.style.display=n?"flex":"none";bar.replaceChildren(el("span",{},"Voir mon panier ("+n+")"),el("span",{},fmt(total())))}
 function addCart(id,size){const l=cart.find(x=>x.id===id&&x.size===size);if(l)l.qty++;else cart.push({id,size,qty:1});updateBar()}
-function cartMsg(shop,lines){return"Bonjour "+shop.nom+", je voudrais commander :\n"+lines.map(l=>"- "+l.qty+" × "+find(l.id).name+(l.size?" ("+l.size+")":"")+" : "+fmt(lineTotal(l))).join("\n")+"\nTotal : "+fmt(lines.reduce((s,l)=>s+lineTotal(l),0))}
 function openCart(){
   const box=el("div");modal(box);
   function draw(){
@@ -225,43 +232,62 @@ function openItem(it){
     el("div",{class:"meta"},typeLabel(it.type)+(it.cat?" · "+it.cat:"")+(shop?" · "+shop.nom:"")),featList(it),
     opts.length===1?el("div",{class:"meta"},"Option : "+opts[0]):null,
     it.desc?el("div",{class:"desc"},it.desc):null,
-    opts.length>1?el("label",{},"Options"):null,opts.length>1?sz:null,add,
+    opts.length>1?el("label",{},"Options"):null,opts.length>1?sz:null,add,waButtons(it,shop,()=>size,opts),
     shop?el("button",{class:"btn sec full",style:"margin-top:8px",onclick:()=>{closeModals();location.hash="boutique/"+shop.slug}},"Voir la boutique"):null));
 }
 
 /* ===== Authentification ===== */
+/* ===== Authentification : téléphone ou e-mail ===== */
+const COUNTRY="+237";
+function toLogin(id,code){
+  id=id.trim();if(!id)return null;
+  if(id.includes("@"))return/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id)?{email:id.toLowerCase(),phone:null}:null;
+  const d=id.replace(/[^\d+]/g,"");let digits;
+  if(d.startsWith("+"))digits=d.slice(1);else if(d.startsWith("00"))digits=d.slice(2);else digits=code.replace(/\D/g,"")+d.replace(/^0+/,"");
+  digits=digits.replace(/\D/g,"");
+  return digits.length<8||digits.length>15?null:{email:digits+"@tel.danshki-stor.app",phone:"+"+digits};
+}
+function pwField(ph,auto){
+  const i=el("input",{type:"password",autocomplete:auto,required:"",minlength:"6",placeholder:ph});
+  const b=el("button",{type:"button",class:"eye","aria-label":"Afficher le mot de passe",onclick:()=>{const s=i.type==="password";i.type=s?"text":"password";b.textContent=s?"🙈":"👁";b.setAttribute("aria-label",s?"Masquer le mot de passe":"Afficher le mot de passe")}},"👁");
+  return{input:i,node:el("div",{class:"pw"},i,b)};
+}
 function authModal(){
-  let mode="in";
-  const box=el("div");const m=modal(box);
+  let mode="in";const box=el("div"),m=modal(box);
   function draw(){
-    const email=el("input",{type:"email",autocomplete:"username",required:"",placeholder:"vous@exemple.com"}),
-      pw=el("input",{type:"password",autocomplete:mode==="in"?"current-password":"new-password",required:"",minlength:"6",placeholder:"6 caractères minimum"}),
+    const idf=el("input",{autocomplete:"username",required:"",placeholder:"655 99 97 15 ou vous@exemple.com",autocapitalize:"none","aria-label":"Téléphone ou e-mail"}),
+      code=el("input",{value:COUNTRY,inputmode:"tel","aria-label":"Indicatif du pays",style:"width:88px;flex:none"}),
+      pw=pwField("6 caractères minimum",mode==="in"?"current-password":"new-password"),
       msg=el("p",{class:"err",role:"alert",hidden:""}),
       go=el("button",{class:"btn full",type:"submit",style:"margin-top:16px"},mode==="in"?"Se connecter":"Créer mon compte");
     const form=el("form",{onsubmit:async ev=>{
-      ev.preventDefault();msg.hidden=true;go.disabled=true;
+      ev.preventDefault();msg.hidden=true;
+      const L=toLogin(idf.value,code.value);
+      if(!L){msg.textContent="Saisissez un e-mail valide ou un numéro de téléphone valide.";msg.hidden=false;return}
+      go.disabled=true;
       try{
-        if(mode==="in"){
-          const {error}=await db.auth.signInWithPassword({email:email.value.trim(),password:pw.value});
-          if(error)throw error;m.remove();toast("Connexion réussie.");
-        }else{
-          const {data,error}=await db.auth.signUp({email:email.value.trim(),password:pw.value});
+        if(mode==="in"){const {error}=await db.auth.signInWithPassword({email:L.email,password:pw.input.value});if(error)throw error;m.remove();toast("Connexion réussie.")}
+        else{
+          const {data,error}=await db.auth.signUp({email:L.email,password:pw.input.value,options:{data:{phone:L.phone}}});
           if(error)throw error;
           if(data.session){m.remove();toast("Compte créé. Bienvenue !")}
-          else{box.replaceChildren(el("h2",{},"Vérifiez vos e-mails"),el("p",{},"Un lien de confirmation a été envoyé à "+email.value.trim()+". Cliquez dessus puis connectez-vous."));}
+          else box.replaceChildren(el("h2",{},"Presque terminé"),el("p",{},L.phone?"Inscription enregistrée, mais la confirmation par e-mail est activée sur le site : l’administrateur doit la désactiver pour les connexions par téléphone.":"Un lien de confirmation a été envoyé à "+L.email+". Cliquez dessus puis connectez-vous."));
         }
       }catch(e){
-        console.error("Erreur d’authentification :",e);
-        msg.textContent=/invalid login/i.test(e.message||"")?"E-mail ou mot de passe incorrect.":/already registered/i.test(e.message||"")?"Cet e-mail a déjà un compte. Connectez-vous.":(e.message||"Opération impossible, réessayez.");
+        console.error("Authentification :",e);
+        msg.textContent=/invalid login/i.test(e.message||"")?"Identifiant ou mot de passe incorrect.":/already registered/i.test(e.message||"")?"Ce compte existe déjà. Connectez-vous.":(e.message||"Opération impossible, réessayez.");
         msg.hidden=false;go.disabled=false;
       }
-    }},el("label",{},"E-mail"),email,el("label",{},"Mot de passe"),pw,msg,go);
-    box.replaceChildren(el("h2",{},mode==="in"?"Connexion":"Inscription"),
-      el("div",{class:"chips"},el("button",{class:"chip",type:"button","aria-pressed":String(mode==="in"),onclick:()=>{mode="in";draw()}},"Connexion"),el("button",{class:"chip",type:"button","aria-pressed":String(mode==="up"),onclick:()=>{mode="up";draw()}},"Inscription")),form);
+    }},el("label",{},"Téléphone ou e-mail"),el("div",{style:"display:flex;gap:8px"},code,idf),el("p",{class:"meta",style:"font-size:13px"},"L’indicatif ne s’applique qu’aux numéros de téléphone."),
+      el("label",{},"Mot de passe"),pw.node,msg,go);
+    box.replaceChildren(el("h2",{},mode==="in"?"Connexion":"Créer un compte"),form,
+      el("p",{class:"meta",style:"margin-top:28px;text-align:center"},mode==="in"?"Pas encore de compte ? ":"Déjà un compte ? ",
+        el("button",{type:"button",class:"lnk",onclick:()=>{mode=mode==="in"?"up":"in";draw()}},mode==="in"?"Créer un compte":"Se connecter")));
   }
   draw();
 }
-async function loadProfile(){st.avatar="";if(st.user){const {data}=await db.from("profiles").select("avatar_url").eq("id",st.user.id).maybeSingle();st.avatar=(data&&data.avatar_url)||""}render()}
+
+async function loadProfile(){st.avatar="";st.role="";if(st.user){const {data}=await db.from("profiles").select("avatar_url,role").eq("id",st.user.id).maybeSingle();st.avatar=(data&&data.avatar_url)||"";st.role=(data&&data.role)||""}render()}
 db.auth.onAuthStateChange((_e,session)=>{st.user=session?session.user:null;render();setTimeout(loadProfile,0)});
 db.auth.getSession().then(({data})=>{st.user=data.session?data.session.user:null;render();loadProfile()});
 
@@ -398,6 +424,102 @@ function itemForm(it,shop){
     fbox,el("label",{},"Description"),desc,ok));
 }
 
+/* ===== WhatsApp enrichi ===== */
+const itemUrl=it=>{const s=shopById(it.sid);return location.origin+location.pathname+"#boutique/"+(s?s.slug:"")+"/article/"+it.id};
+function waMsg(shop,lines){
+  const body=lines.map((l,i)=>{
+    const it=find(l.id),u=Number(it.price)||0,f=(it.feats||[]).filter(x=>x.n&&x.v).map(x=>x.n+" : "+x.v).join(", ");
+    return(i+1)+") "+it.name+(l.size?" ["+l.size+"]":"")+(f?"\n   "+f:"")+"\n   "+l.qty+" × "+fmt(u)+" = "+fmt(u*l.qty)+(it.imgs[0]?"\n   Photo : "+it.imgs[0]:"")+"\n   Fiche : "+itemUrl(it);
+  }).join("\n\n");
+  return"Bonjour "+shop.nom+", je souhaite commander :\n\n"+body+"\n\nTotal : "+fmt(lines.reduce((s,l)=>s+lineTotal(l),0));
+}
+function cartMsg(shop,lines){return waMsg(shop,lines)}
+function waButtons(it,shop,getSize,opts){
+  const d=shop?(shop.whatsapp||"").replace(/\D/g,""):"",w=el("div");
+  if(d&&!it.sold)w.append(el("a",{class:"btn sec full",style:"margin-top:8px",href:"#",target:"_blank",rel:"noopener",onclick:e=>{
+    if(opts.length>1&&!getSize()){e.preventDefault();toast("Choisissez une option.");return}
+    e.currentTarget.href="https://wa.me/"+d+"?text="+encodeURIComponent(waMsg(shop,[{id:it.id,size:getSize(),qty:1}]));
+  }},"Commander sur WhatsApp"));
+  w.append(el("a",{class:"btn sec full",style:"margin-top:8px",target:"_blank",rel:"noopener",href:"https://wa.me/?text="+encodeURIComponent(it.name+" — "+money(it.price)+"\n"+itemUrl(it)+(it.imgs[0]?"\nPhoto : "+it.imgs[0]:""))},"Partager sur WhatsApp"));
+  return w;
+}
+
+/* ===== Chat temps réel Client <-> Vendeur (relais IA) ===== */
+function aiToggle(shop){
+  const b=el("button",{class:"btn sec sm",onclick:async()=>{
+    b.disabled=true;const v=!shop.ai_enabled;
+    const {error}=await db.from("boutiques").update({ai_enabled:v}).eq("id",shop.id);
+    if(error){toast("Changement impossible.");b.disabled=false;return}
+    shop.ai_enabled=v;render();
+  }},"Réponse automatique IA : "+(shop.ai_enabled?"Activée":"Désactivée"));
+  return b;
+}
+async function openChat(shop){
+  if(!st.user){authModal();return}
+  let {data:conv}=await db.from("conversations").select("*").eq("boutique_id",shop.id).eq("client_id",st.user.id).maybeSingle();
+  if(!conv){const r=await db.from("conversations").insert({boutique_id:shop.id}).select().single();if(r.error){toast("Messagerie indisponible.");return}conv=r.data}
+  chatModal(conv,shop,"client");
+}
+async function inbox(shop){
+  const box=el("div",{},el("h2",{},"Messages"));modal(box);
+  const {data,error}=await db.from("conversations").select("*").eq("boutique_id",shop.id).order("last_message_at",{ascending:false});
+  if(error){box.append(el("p",{class:"meta"},"Chargement impossible."));return}
+  if(!data.length)box.append(el("p",{class:"meta"},"Aucune conversation pour l’instant."));
+  data.forEach((c,i)=>box.append(el("button",{class:"btn sec full",style:"margin-top:8px;justify-content:space-between",onclick:()=>{closeModals();chatModal(c,shop,"vendeur")}},
+    el("span",{},"Client "+(data.length-i)+" · "+new Date(c.last_message_at).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})),
+    el("span",{},(c.human_requested?"🙋 À traiter ":"")+(c.ai_paused?"IA en pause":"")))));
+}
+function chatModal(conv,shop,role){
+  const list=el("div",{class:"msgs",role:"log","aria-live":"polite"}),seen=new Set(),ctl=el("div",{class:"row"});
+  const who={client:role==="client"?"Vous":"Client",vendeur:role==="vendeur"?"Vous":"Vendeur",ia:"Assistant IA"};
+  function add(m){
+    if(seen.has(m.id))return;seen.add(m.id);
+    const me=m.sender===role;
+    list.append(el("div",{class:"b"+(me?" me":"")},el("small",{},who[m.sender]+" · "+new Date(m.created_at).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})),m.body));
+    list.scrollTop=list.scrollHeight;
+  }
+  async function load(){const {data}=await db.from("messages").select("*").eq("conversation_id",conv.id).order("created_at");(data||[]).forEach(add)}
+  async function human(){
+    const {error}=await db.from("conversations").update({ai_paused:true,human_requested:true}).eq("id",conv.id);
+    if(error){toast("Action impossible.");return}
+    conv.ai_paused=true;conv.human_requested=true;drawCtl();
+    const r=await db.from("messages").insert({conversation_id:conv.id,sender:"client",body:"🙋 Je souhaite parler directement au vendeur."}).select().single();
+    if(r.data)add(r.data);
+  }
+  function drawCtl(){
+    ctl.replaceChildren();
+    if(role==="client"){
+      if(shop.ai_enabled&&!conv.ai_paused)ctl.append(el("span",{class:"tag"},"Un assistant IA répond en attendant le vendeur."));
+      ctl.append(conv.human_requested?el("span",{class:"tag"},"Le vendeur a été notifié."):el("button",{class:"btn sec sm",onclick:human},"Parler directement au vendeur"));
+    }else if(shop.ai_enabled){
+      ctl.append(conv.ai_paused?el("button",{class:"btn sec sm",onclick:async()=>{const {error}=await db.from("conversations").update({ai_paused:false}).eq("id",conv.id);if(!error){conv.ai_paused=false;drawCtl()}}},"Réactiver l’IA ici"):el("span",{class:"tag"},"L’IA répond tant que vous n’écrivez pas."));
+    }
+  }
+  const inp=el("input",{placeholder:"Écrire un message…","aria-label":"Message",maxlength:"2000"}),
+    send=el("button",{class:"btn",onclick:async()=>{
+      const body=inp.value.trim();if(!body)return;send.disabled=true;inp.value="";
+      const r=await db.from("messages").insert({conversation_id:conv.id,sender:role,body}).select().single();
+      if(r.error){toast("Envoi impossible.");inp.value=body;send.disabled=false;return}
+      add(r.data);
+      if(role==="vendeur"){
+        if(!conv.ai_paused||conv.human_requested){await db.from("conversations").update({ai_paused:true,human_requested:false}).eq("id",conv.id);conv.ai_paused=true;conv.human_requested=false;drawCtl()}
+      }else if(shop.ai_enabled&&!conv.ai_paused){
+        const t=el("div",{class:"meta"},"L’assistant écrit…");list.append(t);list.scrollTop=list.scrollHeight;
+        try{await db.functions.invoke("ai-produit",{body:{mode:"chat",conversation_id:conv.id}})}catch(e){console.error("Chat IA :",e)}
+        t.remove();await load();
+      }
+      send.disabled=false;inp.focus();
+    }},"Envoyer");
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter")send.click()});
+  const m=modal(el("div",{},el("h2",{},role==="client"?shop.nom:"Conversation"),list,ctl,el("div",{class:"cin"},inp,send)));
+  drawCtl();load();
+  const ch=db.channel("chat-"+conv.id)
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq."+conv.id},p=>add(p.new))
+    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"conversations",filter:"id=eq."+conv.id},p=>{Object.assign(conv,p.new);drawCtl()})
+    .subscribe();
+  const mo=new MutationObserver(()=>{if(!m.isConnected){mo.disconnect();db.removeChannel(ch)}});mo.observe($("#mod"),{childList:true});
+}
+
 /* ===== Vues ===== */
 function productCard(it,mine){
   const shop=shopById(it.sid);
@@ -432,13 +554,13 @@ function shopView(shop){
   const items=st.items.filter(i=>i.sid===shop.id);
   return el("div",{},
     el("button",{class:"btn sec sm",style:"margin-bottom:12px",onclick:()=>{location.hash=""}},"← Voir toutes les boutiques"),
-    shop.banner_url?bannerEl(shop.banner_url):null,el("div",{class:"hero",style:shop.banner_url?"margin-top:-28px;position:relative":""},shop.logo_url?el("img",{class:"logo",src:shop.logo_url,alt:"Logo "+shop.nom,style:shop.banner_url?"margin-top:-52px":""}):null,el("span",{class:"tag"},shop.activite),el("h1",{},shop.nom),
+    shop.banner_url?bannerEl(shop.banner_url):null,el("div",{class:"hero",style:shop.banner_url?"margin-top:-28px;position:relative":""},shop.logo_url?el("img",{class:"logo",src:shop.logo_url,alt:"Logo "+shop.nom,style:shop.banner_url?"margin-top:-52px":""}):null,el("span",{class:"tag"},shop.activite+(shop.suspended?" · Suspendue par l’administration":"")),el("h1",{},shop.nom),
       shop.description?el("p",{class:"desc",style:"margin:0 0 12px"},shop.description):null,
       el("div",{class:"row"},
         d?el("a",{class:"btn sm",href:"https://wa.me/"+d,target:"_blank",rel:"noopener"},"Écrire sur WhatsApp"):null,
         el("button",{class:"btn sec sm",onclick:()=>copyLink(shop)},"Copier le lien de ma boutique".replace("ma boutique",mine?"ma boutique":"la boutique")),
-        el("button",{class:"btn sec sm",onclick:()=>shareShop(shop)},"Partager"))),
-    mine?el("div",{class:"banner"},el("span",{},"Vous gérez cette boutique."),el("div",{class:"row"},el("button",{class:"btn sm",onclick:()=>itemForm(null,shop)},"Ajouter un produit / service"),el("button",{class:"btn sec sm",onclick:()=>shopForm(shop)},"Modifier ma boutique"))):null,
+        el("button",{class:"btn sec sm",onclick:()=>shareShop(shop)},"Partager"),mine?null:el("button",{class:"btn sm",onclick:()=>openChat(shop)},"💬 Discuter avec la boutique"))),
+    mine?el("div",{class:"banner"},el("span",{},"Vous gérez cette boutique."),el("div",{class:"row"},el("button",{class:"btn sm",onclick:()=>itemForm(null,shop)},"Ajouter un produit / service"),el("button",{class:"btn sec sm",onclick:()=>shopForm(shop)},"Modifier ma boutique"),el("button",{class:"btn sec sm",onclick:()=>inbox(shop)},"Messages"),aiToggle(shop))):null,
     el("h2",{class:"t"},"Produits et services"),grid(items,mine,mine?"Aucun article. Appuyez sur « Ajouter un produit / service ».":"Cette boutique n’a pas encore d’articles."));
 }
 function marketView(){
@@ -463,16 +585,163 @@ function render(){
   const r=route(),mine=myShop();
   const acts=el("div",{class:"acts"},
     st.user?el("button",{class:"btn sm",onclick:()=>mine?(location.hash="boutique/"+mine.slug):shopForm(null)},mine?"Ma boutique":"Créer ma boutique"):el("button",{class:"btn sm",onclick:authModal},"Connexion / Inscription"),
-    st.user?el("button",{class:"btn sec sm",onclick:async()=>{const {error}=await db.auth.signOut();if(error)toast("Déconnexion impossible.");else toast("Vous êtes déconnecté(e).")}},"Déconnexion"):null,st.user?avatarBtn():null);
+    st.user?el("button",{class:"btn sec sm",onclick:async()=>{const {error}=await db.auth.signOut();if(error)toast("Déconnexion impossible.");else toast("Vous êtes déconnecté(e).")}},"Déconnexion"):null,st.user?avatarBtn():null,st.role==="admin"?el("a",{class:"btn sec sm",href:"admin.html"},"Administration"):null);
   let view;
   if(r.slug){const s=shopBySlug(r.slug);view=s?shopView(s):el("div",{},el("button",{class:"btn sec sm",onclick:()=>{location.hash=""}},"← Retour au catalogue général"),el("div",{class:"empty"},st.loading?"Chargement…":"Cette boutique n’existe pas ou a été supprimée."))}
   else view=marketView();
   app.append(el("header",{},el("h1",{class:"brand",onclick:()=>{location.hash=""}},BRAND),acts),el("main",{},view),el("footer",{},"© "+BRAND));
   updateBar();
+  if(!r.item)st.opened="";else if(st.opened!==r.item){const it=find(r.item);if(it){st.opened=r.item;openItem(it)}}
 }
 window.addEventListener("hashchange",()=>{window.scrollTo(0,0);render()});
 render();
 loadAll();
+</script>
+</body>
+</html>
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Administration – DANSHKI Stor</title>
+<style>
+:root{--bg:#f1f2f5;--fg:#13151c;--mut:#666b78;--surf:#fff;--line:#dcdee5;--ac:#2b3fd6;--acfg:#fff;--err:#a21c1c;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1117;--fg:#eef0f6;--mut:#9aa0b0;--surf:#1a1d27;--line:#2c303d;--ac:#8c9bff;--acfg:#0f1117;--err:#ff9a9a}}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px;z-index:5}
+h1{font-size:20px;margin:0 0 8px}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.tabs{display:flex;gap:8px;overflow-x:auto}
+.btn{border:0;border-radius:8px;padding:10px 14px;font:600 14px system-ui,sans-serif;background:var(--ac);color:var(--acfg);cursor:pointer}
+.btn.sec{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.btn.sm{padding:6px 10px;font-size:13px}.btn.red{background:var(--err);color:#fff}
+.btn[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.btn:disabled{opacity:.5}
+input,select{font:inherit;color:var(--fg);background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card b{display:block;font-size:30px}
+.rowi{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+.rowi small{color:var(--mut);display:block}
+.err{color:var(--err)}
+.login{max-width:420px;margin:48px auto;background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:22px}
+.login label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+.pw{position:relative}.pw input{padding-right:48px}
+.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:none;font-size:18px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:8px;z-index:20}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+/* Même projet Supabase que le site. L'accès est protégé par les règles RLS : role = 'admin' dans profiles. */
+const db=window.supabase.createClient("https://rybvizssxnmzcqutlvxy.supabase.co","sb_publishable_wLBSG5H0erRK2Dyn2CroQQ_21olgeXV");
+const $=(s,p=document)=>p.querySelector(s);
+function el(t,p={},...k){const e=document.createElement(t);for(const a in p){if(a==="class")e.className=p[a];else if(a.startsWith("on"))e.addEventListener(a.slice(2),p[a]);else e.setAttribute(a,p[a])}for(const c of k.flat())if(c!=null)e.append(c);return e}
+const toast=m=>{const t=el("div",{class:"toast",role:"status"},m);document.body.append(t);setTimeout(()=>t.remove(),3000)};
+const app=$("#app");let me=null,tab="stats";
+
+function toLogin(id){
+  id=id.trim();if(id.includes("@"))return id.toLowerCase();
+  const d=id.replace(/[^\d+]/g,"");let x=d.startsWith("+")?d.slice(1):d.startsWith("00")?d.slice(2):"237"+d.replace(/^0+/,"");
+  x=x.replace(/\D/g,"");return x.length>=8&&x.length<=15?x+"@tel.danshki-stor.app":null;
+}
+function showLogin(msg){
+  const idf=el("input",{autocomplete:"username",placeholder:"E-mail ou numéro (+237 par défaut)",autocapitalize:"none"}),
+    pw=el("input",{type:"password",autocomplete:"current-password",placeholder:"Mot de passe"}),
+    eye=el("button",{type:"button",class:"eye","aria-label":"Afficher le mot de passe",onclick:()=>{const s=pw.type==="password";pw.type=s?"text":"password";eye.textContent=s?"🙈":"👁"}},"👁"),
+    err=el("p",{class:"err",role:"alert"},msg||""),go=el("button",{class:"btn",style:"width:100%;margin-top:16px"},"Se connecter");
+  go.addEventListener("click",async()=>{
+    const email=toLogin(idf.value);if(!email){err.textContent="Identifiant invalide.";return}
+    go.disabled=true;err.textContent="";
+    const {error}=await db.auth.signInWithPassword({email,password:pw.value});
+    go.disabled=false;if(error){err.textContent="Identifiant ou mot de passe incorrect.";return}
+    start();
+  });
+  app.replaceChildren(el("div",{class:"login"},el("h1",{},"Administration"),el("label",{},"Identifiant"),idf,el("label",{},"Mot de passe"),el("div",{class:"pw"},pw,eye),err,go));
+}
+async function start(){
+  const {data:{session}}=await db.auth.getSession();
+  if(!session)return showLogin();
+  const {data}=await db.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
+  if(!data||data.role!=="admin"){await db.auth.signOut();return showLogin("Accès refusé : ce compte n’est pas administrateur.")}
+  me=session.user;dash();
+}
+function dash(){
+  const tabs=[["stats","Statistiques"],["boutiques","Boutiques"],["produits","Produits / services"],["users","Utilisateurs"]];
+  const body=el("main");
+  const head=el("header",{},el("h1",{},"DANSHKI Stor · Administration"),
+    el("div",{class:"tabs"},tabs.map(([k,l])=>el("button",{class:"btn sec sm","aria-pressed":String(k===tab),onclick:()=>{tab=k;dash()}},l)),
+      el("button",{class:"btn sec sm",onclick:async()=>{await db.auth.signOut();showLogin()}},"Déconnexion")));
+  app.replaceChildren(head,body);
+  ({stats,boutiques,produits,users})[tab](body);
+}
+const storagePath=u=>{const k="/storage/v1/object/public/photos/",i=(u||"").indexOf(k);return i<0?null:decodeURIComponent(u.slice(i+k.length))};
+
+async function stats(box){
+  const T=[["profiles","Utilisateurs"],["boutiques","Boutiques"],["produits","Produits / services"],["conversations","Conversations"],["messages","Messages"]];
+  const grid=el("div",{class:"stats"});box.append(grid);
+  for(const [t,l] of T){const {count,error}=await db.from(t).select("id",{count:"exact",head:true});grid.append(el("div",{class:"card"},el("b",{},error?"–":String(count)),l))}
+}
+async function boutiques(box){
+  const {data,error}=await db.from("boutiques").select("id,nom,slug,activite,suspended,logo_url,banner_url,created_at").order("created_at",{ascending:false}).limit(300);
+  if(error)return box.append(el("p",{class:"err"},"Chargement impossible."));
+  if(!data.length)box.append(el("p",{},"Aucune boutique."));
+  data.forEach(s=>{
+    const sus=el("button",{class:"btn sec sm",onclick:async e=>{e.currentTarget.disabled=true;const {error}=await db.from("boutiques").update({suspended:!s.suspended}).eq("id",s.id);if(error)toast("Action impossible.");else dash()}},s.suspended?"Réactiver":"Suspendre");
+    const del=el("button",{class:"btn red sm"},"Supprimer");let a=false;
+    del.addEventListener("click",async()=>{
+      if(!a){a=true;del.textContent="Confirmer ?";setTimeout(()=>{a=false;del.textContent="Supprimer"},4000);return}
+      del.disabled=true;
+      const {data:ps}=await db.from("produits").select("photos").eq("boutique_id",s.id);
+      const paths=[s.logo_url,s.banner_url,...(ps||[]).flatMap(p=>p.photos||[])].map(storagePath).filter(Boolean);
+      const {error}=await db.from("boutiques").delete().eq("id",s.id);
+      if(error){toast("Suppression impossible.");del.disabled=false;return}
+      if(paths.length)await db.storage.from("photos").remove(paths);
+      dash();
+    });
+    box.append(el("div",{class:"rowi"},el("div",{},el("b",{},s.nom+(s.suspended?" (suspendue)":"")),el("small",{},s.activite+" · #boutique/"+s.slug)),el("div",{},sus," ",del)));
+  });
+}
+async function produits(box){
+  const q=el("input",{placeholder:"Rechercher un produit ou un service","aria-label":"Rechercher"}),list=el("div");box.append(q,list);
+  const {data,error}=await db.from("produits").select("id,nom,prix,type,categorie,photos,boutique_id").order("nom").limit(500);
+  if(error)return list.append(el("p",{class:"err"},"Chargement impossible."));
+  const {data:sh}=await db.from("boutiques").select("id,nom");const names=Object.fromEntries((sh||[]).map(s=>[s.id,s.nom]));
+  const draw=()=>{list.replaceChildren();data.filter(p=>!q.value||p.nom.toLowerCase().includes(q.value.toLowerCase())).forEach(p=>{
+    const del=el("button",{class:"btn red sm"},"Supprimer");let a=false;
+    del.addEventListener("click",async()=>{
+      if(!a){a=true;del.textContent="Confirmer ?";setTimeout(()=>{a=false;del.textContent="Supprimer"},4000);return}
+      del.disabled=true;const {error}=await db.from("produits").delete().eq("id",p.id);
+      if(error){toast("Suppression impossible.");del.disabled=false;return}
+      const paths=(p.photos||[]).map(storagePath).filter(Boolean);if(paths.length)await db.storage.from("photos").remove(paths);
+      data.splice(data.indexOf(p),1);draw();
+    });
+    list.append(el("div",{class:"rowi"},el("div",{},el("b",{},p.nom),el("small",{},(p.type==="service"?"Service":"Produit")+" · "+p.categorie+" · "+p.prix+" FCFA · "+(names[p.boutique_id]||"sans boutique"))),del));
+  })};
+  q.addEventListener("input",draw);draw();
+}
+async function users(box){
+  const {data,error}=await db.from("profiles").select("id,email,phone,role").order("updated_at",{ascending:false}).limit(500);
+  if(error)return box.append(el("p",{class:"err"},"Chargement impossible."));
+  data.forEach(u=>{
+    const own=u.id===me.id,sel=el("select",{"aria-label":"Rôle",style:"width:auto",disabled:own?"":null},el("option",{value:"user"},"Utilisateur"),el("option",{value:"admin"},"Administrateur"));
+    sel.value=u.role;if(!own)sel.removeAttribute("disabled");
+    sel.addEventListener("change",async()=>{
+      if(!confirm("Changer le rôle de cet utilisateur en « "+sel.value+" » ?")){sel.value=u.role;return}
+      const {error}=await db.from("profiles").update({role:sel.value}).eq("id",u.id);
+      if(error){toast("Action impossible.");sel.value=u.role}else{u.role=sel.value;toast("Rôle mis à jour.")}
+    });
+    const label=u.phone||(u.email&&!u.email.endsWith("@tel.danshki-stor.app")?u.email:"")||u.id.slice(0,8);
+    box.append(el("div",{class:"rowi"},el("div",{},el("b",{},label+(own?" (vous)":"")),el("small",{},u.email&&u.phone?u.phone:"")),sel));
+  });
+}
+start();
 </script>
 </body>
 </html>
