@@ -69,6 +69,13 @@ footer{padding:8px 16px 40px;text-align:center;color:var(--mut);font-size:14px}
 .th{position:relative;width:76px;height:96px}
 .th img{width:100%;height:100%;object-fit:cover;border-radius:6px}
 .rm{position:absolute;right:-6px;top:-6px;width:24px;height:24px;border-radius:50%;border:0;background:var(--fg);color:var(--bg);cursor:pointer;line-height:1}
+.av{width:34px;height:34px;border-radius:50%;background:var(--surf);border:1px solid var(--line);cursor:pointer;padding:0;display:grid;place-items:center;color:var(--fg);font:700 14px "DM Sans",sans-serif}
+.ban{height:150px;border-radius:12px;background:var(--surf) center/cover no-repeat;border:1px solid var(--line)}
+.logo{width:76px;height:76px;border-radius:50%;object-fit:cover;background:var(--surf);border:3px solid var(--surf);display:block;margin-bottom:6px}
+.lg{width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--bg);margin-bottom:6px;display:block}
+.fr{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:6px}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0;font-size:14px}.dl dt{color:var(--mut)}.dl dd{margin:0}
+.ai{border:1px dashed var(--ac);border-radius:10px;padding:12px;margin:12px 0}
 </style>
 </head>
 <body>
@@ -107,12 +114,12 @@ function modal(body){const m=el("div",{class:"ov",onclick:e=>{if(e.target===m)m.
 const closeModals=()=>document.querySelectorAll("#mod .ov").forEach(m=>m.remove());
 
 /* ===== Données ===== */
-const productFromRow=r=>({id:r.id,sid:r.boutique_id,name:r.nom,price:String(r.prix??""),type:r.type||"produit",desc:r.description||"",sizes:r.tailles||"",imgs:Array.isArray(r.photos)?r.photos:[]});
+const productFromRow=r=>({id:r.id,sid:r.boutique_id,name:r.nom,price:String(r.prix??""),type:r.type||"produit",cat:r.categorie||"Autre",desc:r.description||"",sizes:r.tailles||"",imgs:Array.isArray(r.photos)?r.photos:[],feats:(Array.isArray(r.caracteristiques)?r.caracteristiques:[]).map(c=>({n:c.nom,v:c.valeur}))});
 async function loadAll(){
   try{
     const [s,p]=await Promise.all([
       db.from("boutiques").select("*").order("created_at",{ascending:false}),
-      db.from("produits").select("id,boutique_id,nom,prix,type,description,tailles,photos")
+      db.from("produits").select("id,boutique_id,nom,prix,type,categorie,caracteristiques,description,tailles,photos")
     ]);
     if(s.error)throw s.error;if(p.error)throw p.error;
     st.shops=s.data;st.items=p.data.map(productFromRow).reverse();
@@ -126,11 +133,11 @@ async function uploadPhoto(dataUrl){
   if(error)throw error;
   return{path,url:db.storage.from("photos").getPublicUrl(path).data.publicUrl};
 }
-async function shrink(file){
+async function shrink(file,max=800){
   let src,w,h;
   try{src=await createImageBitmap(file,{imageOrientation:"from-image"});w=src.width;h=src.height}
   catch(e){src=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=r.result};r.onerror=rej;r.readAsDataURL(file)});w=src.width;h=src.height}
-  const k=Math.min(1,800/Math.max(w,h)),c=document.createElement("canvas");
+  const k=Math.min(1,max/Math.max(w,h)),c=document.createElement("canvas");
   c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
   c.getContext("2d").drawImage(src,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.74);
 }
@@ -139,7 +146,7 @@ async function persistProduct(v,existing,shop,btn){
   try{
     const photos=[];
     for(const p of v.imgs){if(p.startsWith("data:")){const r=await uploadPhoto(p);uploaded.push(r.path);photos.push(r.url)}else photos.push(p)}
-    const row={nom:v.name,prix:v.price,type:v.type,description:v.desc,tailles:v.sizes,photos};
+    const row={nom:v.name,prix:v.price,type:v.type,categorie:v.cat,caracteristiques:v.feats.map(f=>({nom:f.n,valeur:f.v})),description:v.desc,tailles:v.sizes,photos};
     const res=existing
       ?await db.from("produits").update(row).eq("id",existing.id).select("id").single()
       :await db.from("produits").insert({...row,boutique_id:shop.id}).select("id").single();
@@ -215,7 +222,7 @@ function openItem(it){
     it.imgs.length?el("div",{class:"car"},it.imgs.map((s,i)=>el("img",{src:s,alt:it.name+" "+(i+1)}))):null,
     it.imgs.length>1?el("p",{class:"meta"},"Glissez pour voir les "+it.imgs.length+" photos."):null,
     el("h2",{},it.name),el("div",{class:"pr"},money(it.price)),
-    el("div",{class:"meta"},typeLabel(it.type)+(shop?" · "+shop.nom:"")),
+    el("div",{class:"meta"},typeLabel(it.type)+(it.cat?" · "+it.cat:"")+(shop?" · "+shop.nom:"")),featList(it),
     opts.length===1?el("div",{class:"meta"},"Option : "+opts[0]):null,
     it.desc?el("div",{class:"desc"},it.desc):null,
     opts.length>1?el("label",{},"Options"):null,opts.length>1?sz:null,add,
@@ -254,17 +261,51 @@ function authModal(){
   }
   draw();
 }
-db.auth.onAuthStateChange((_e,session)=>{st.user=session?session.user:null;render()});
-db.auth.getSession().then(({data})=>{st.user=data.session?data.session.user:null;render()});
+async function loadProfile(){st.avatar="";if(st.user){const {data}=await db.from("profiles").select("avatar_url").eq("id",st.user.id).maybeSingle();st.avatar=(data&&data.avatar_url)||""}render()}
+db.auth.onAuthStateChange((_e,session)=>{st.user=session?session.user:null;render();setTimeout(loadProfile,0)});
+db.auth.getSession().then(({data})=>{st.user=data.session?data.session.user:null;render();loadProfile()});
 
 /* ===== Formulaires vendeur ===== */
+const CATS={"Mode & Vêtements":["Tailles","Matière / tissu","Couleur","Genre"],"Téléphones & Électronique":["Marque","Modèle","Stockage (Go)","État","Garantie"],"Beauté & Cosmétique":[],"Alimentation":[],"Services & Prestations":["Délai / disponibilité","Zone d’intervention","Mode"],"Autre":[]};
+const CHOICES={"Genre":["Homme","Femme","Mixte","Enfant"],"État":["Neuf","Occasion"],"Mode":["Sur place","À domicile","En ligne"]};
+function featList(it){const f=(it.feats||[]).filter(x=>x.n&&x.v&&x.n!=="Tailles");return f.length?el("dl",{class:"dl"},f.flatMap(x=>[el("dt",{},x.n),el("dd",{},x.v)])):null}
+function bannerEl(u){const d=el("div",{class:"ban"});d.style.backgroundImage='url("'+encodeURI(u)+'")';return d}
+async function resolveImg(val){return!val?"":val.startsWith("data:")?(await uploadPhoto(val)).url:val}
+function imgPicker(label,max,initial,round){
+  let val=initial||"";
+  const prev=el("div",{class:"meta",style:"display:flex;align-items:center;gap:8px"}),
+    file=el("input",{type:"file",accept:"image/*","aria-label":label,style:"position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0;padding:0;border:0"});
+  const draw=()=>{prev.replaceChildren(val?el("img",{src:val,alt:label,style:round?"width:72px;height:72px;border-radius:50%;object-fit:cover":"width:160px;height:80px;border-radius:8px;object-fit:cover"}):"Aucune photo",val?el("button",{class:"btn sec sm",type:"button",onclick:()=>{val="";draw()}},"Retirer"):null)};
+  file.addEventListener("change",async()=>{if(!file.files[0])return;try{val=await shrink(file.files[0],max);draw()}catch(e){toast("Photo illisible.")}file.value=""});
+  draw();
+  return{get:()=>val,node:el("div",{},el("label",{},label),prev,el("label",{class:"btn sec sm",style:"position:relative;overflow:hidden;margin:8px 0 0"},"Choisir dans ma galerie",file))};
+}
+function avatarBtn(){
+  return el("button",{class:"av","aria-label":"Mon profil",onclick:profileModal},st.avatar?el("img",{src:st.avatar,alt:"",style:"width:100%;height:100%;border-radius:50%;object-fit:cover"}):((st.user.email||"?")[0].toUpperCase()));
+}
+function profileModal(){
+  const pick=imgPicker("Ma photo de profil",300,st.avatar,true);
+  const ok=el("button",{class:"btn full",style:"margin-top:16px",onclick:async()=>{
+    ok.disabled=true;
+    try{
+      const url=await resolveImg(pick.get());
+      const {error}=await db.from("profiles").upsert({id:st.user.id,avatar_url:url,updated_at:new Date().toISOString()});
+      if(error)throw error;
+      if(st.avatar&&st.avatar!==url){const p=storagePath(st.avatar);if(p)db.storage.from("photos").remove([p])}
+      st.avatar=url;closeModals();render();toast("Profil mis à jour.");
+    }catch(e){console.error("Profil :",e);toast("Mise à jour du profil impossible.");ok.disabled=false}
+  }},"Enregistrer");
+  modal(el("div",{},el("h2",{},"Mon profil"),el("p",{class:"meta"},st.user.email),pick.node,ok));
+}
 function shopForm(shop){
   const nom=el("input",{value:shop?shop.nom:"",placeholder:"Ma boutique"}),
     slug=el("input",{value:shop?shop.slug:"",placeholder:"ma-boutique",autocapitalize:"none"}),
     act=el("select",{},ACTS.map(a=>el("option",{value:a},a))),
     desc=el("textarea",{rows:"3",placeholder:"Présentez votre activité…"}),
     wa=el("input",{type:"tel",inputmode:"tel",value:shop?shop.whatsapp||"":"",placeholder:"237655999715"}),
-    msg=el("p",{class:"err",role:"alert",hidden:""});
+    msg=el("p",{class:"err",role:"alert",hidden:""}),
+    logo=imgPicker("Logo / photo de la boutique",400,shop&&shop.logo_url,true),
+    banner=imgPicker("Photo de couverture (bannière)",1200,shop&&shop.banner_url,false);
   act.value=shop?shop.activite:ACTS[0];desc.value=shop?shop.description||"":"";
   let manual=!!shop;
   slug.addEventListener("input",()=>{manual=true});
@@ -272,26 +313,30 @@ function shopForm(shop){
   const ok=el("button",{class:"btn full",style:"margin-top:16px",onclick:async()=>{
     msg.hidden=true;
     const row={nom:nom.value.trim(),slug:slugify(slug.value),activite:act.value,description:desc.value.trim(),whatsapp:wa.value.replace(/\D/g,"")};
-    const fail=t=>{msg.textContent=t;msg.hidden=false};
+    const fail=t=>{msg.textContent=t;msg.hidden=false;ok.disabled=false};
     if(!row.nom)return fail("Indiquez le nom de la boutique.");
     if(!row.slug)return fail("Indiquez un identifiant de boutique valide.");
     if(!row.whatsapp)return fail("Indiquez un numéro WhatsApp (avec l’indicatif pays).");
     ok.disabled=true;
+    try{row.logo_url=await resolveImg(logo.get());row.banner_url=await resolveImg(banner.get())}
+    catch(e){console.error(e);return fail("Envoi des images impossible.")}
     const res=shop?await db.from("boutiques").update(row).eq("id",shop.id).select().single():await db.from("boutiques").insert(row).select().single();
-    if(res.error){
-      ok.disabled=false;console.error(res.error);
-      return fail(res.error.code==="23505"?"Cet identifiant est déjà pris, choisissez-en un autre.":"Enregistrement impossible. Vérifiez le script SQL.");
-    }
+    if(res.error){console.error(res.error);return fail(res.error.code==="23505"?"Cet identifiant est déjà pris, choisissez-en un autre.":"Enregistrement impossible. Vérifiez la migration SQL.")}
+    const gone=shop?[shop.logo_url,shop.banner_url].filter(u=>u&&u!==row.logo_url&&u!==row.banner_url).map(storagePath).filter(Boolean):[];
+    if(gone.length)db.storage.from("photos").remove(gone);
     if(shop)st.shops[st.shops.findIndex(s=>s.id===shop.id)]=res.data;else st.shops.unshift(res.data);
     closeModals();location.hash="boutique/"+res.data.slug;render();toast(shop?"Boutique mise à jour.":"Boutique créée !");
   }},shop?"Enregistrer":"Créer ma boutique");
   modal(el("div",{},el("h2",{},shop?"Ma boutique":"Créer ma boutique"),
+    logo.node,banner.node,
     el("label",{},"Nom de la boutique"),nom,el("label",{},"Identifiant (lien : …#boutique/identifiant)"),slug,
     el("label",{},"Activité"),act,el("label",{},"Description"),desc,
     el("label",{},"Numéro WhatsApp (indicatif pays, sans + ni espaces)"),wa,msg,ok));
 }
 function itemForm(it,shop){
-  let imgs=it?[...it.imgs]:[];
+  let imgs=it?[...it.imgs]:[],cat=it&&CATS[it.cat]?it.cat:"Autre";
+  const feat={},custom=[];
+  (it?it.feats:[]).forEach(f=>{if((CATS[cat]||[]).includes(f.n))feat[f.n]=f.v;else custom.push({n:f.n,v:f.v})});
   const thumbs=el("div",{class:"thumbs"}),status=el("div",{class:"meta",role:"status"});
   function drawThumbs(){thumbs.replaceChildren();imgs.forEach((s,i)=>thumbs.append(el("div",{class:"th"},el("img",{src:s,alt:"Photo "+(i+1)}),el("button",{class:"rm","aria-label":"Retirer la photo",onclick:()=>{imgs.splice(i,1);drawThumbs()}},"×"))));if(!imgs.length)thumbs.append(el("div",{class:"meta"},"Aucune photo"))}
   const file=el("input",{type:"file",accept:"image/*",multiple:"","aria-label":"Choisir des photos",style:"position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0;padding:0;border:0"});
@@ -300,22 +345,57 @@ function itemForm(it,shop){
     for(const f of [...file.files].slice(0,room)){status.textContent="Chargement de la photo…";try{imgs.push(await shrink(f));drawThumbs()}catch(e){toast("Photo illisible. Essayez une autre photo.")}}
     status.textContent="";file.value="";
   });
-  const name=el("input",{value:it?it.name:"",placeholder:"Robe en tissu Danshiki"}),
+  const name=el("input",{value:it?it.name:"",placeholder:"Nom de l’article ou du service"}),
     type=el("select",{},el("option",{value:"produit"},"Produit"),el("option",{value:"service"},"Service")),
+    catSel=el("select",{},Object.keys(CATS).map(c=>el("option",{value:c},c))),
     price=el("input",{type:"number",inputmode:"decimal",value:it?it.price:"",placeholder:"15000"}),
-    sizes=el("input",{value:it?it.sizes:"",placeholder:"S, M, L (facultatif)"}),
-    desc=el("textarea",{rows:"3",placeholder:"Détails, matière, délai…"});
-  type.value=it?it.type:"produit";desc.value=it?it.desc:"";
+    desc=el("textarea",{rows:"6",placeholder:"Expliquez clairement et naturellement votre produit ou service…"}),
+    fbox=el("div");
+  type.value=it?it.type:"produit";catSel.value=cat;desc.value=it?it.desc:"";
+  function drawFeat(){
+    fbox.replaceChildren();
+    (CATS[cat]||[]).forEach(n=>{
+      const inp=CHOICES[n]?el("select",{},el("option",{value:""},"—"),CHOICES[n].map(o=>el("option",{value:o},o))):el("input",{placeholder:n==="Tailles"?"S, M, L":""});
+      inp.value=feat[n]||"";inp.addEventListener("input",()=>{feat[n]=inp.value});
+      fbox.append(el("label",{},n),inp);
+    });
+    custom.forEach((c,i)=>{
+      const k=el("input",{value:c.n,placeholder:"Critère","aria-label":"Nom du critère"}),v=el("input",{value:c.v,placeholder:"Valeur","aria-label":"Valeur"});
+      k.addEventListener("input",()=>{c.n=k.value});v.addEventListener("input",()=>{c.v=v.value});
+      fbox.append(el("div",{class:"fr"},k,v,el("button",{class:"btn sec sm",type:"button","aria-label":"Retirer",onclick:()=>{custom.splice(i,1);drawFeat()}},"×")));
+    });
+    fbox.append(el("button",{class:"btn sec sm",type:"button",style:"margin-top:10px",onclick:()=>{custom.push({n:"",v:""});drawFeat()}},"+ Ajouter une caractéristique personnalisée"));
+  }
+  catSel.addEventListener("change",()=>{cat=catSel.value;drawFeat()});
+  const aiBtn=el("button",{class:"btn sm",type:"button",onclick:async()=>{
+    const photos=imgs.filter(p=>p.startsWith("data:")).slice(0,3);
+    if(!photos.length){toast("Importez d’abord au moins une nouvelle photo.");return}
+    aiBtn.disabled=true;status.textContent="L’IA analyse vos photos…";
+    try{
+      const {data,error}=await db.functions.invoke("ai-produit",{body:{images:photos.map(p=>p.split(",")[1])}});
+      if(error)throw error;if(!data||data.error)throw new Error(data&&data.error||"Réponse vide");
+      if(data.nom)name.value=data.nom;
+      if(CATS[data.categorie]){cat=data.categorie;catSel.value=cat}
+      if(data.type==="service"||data.type==="produit")type.value=data.type;
+      if(data.description)desc.value=data.description;
+      Object.keys(feat).forEach(k=>delete feat[k]);custom.length=0;
+      (Array.isArray(data.caracteristiques)?data.caracteristiques:[]).forEach(c=>{if(!c||!c.nom||!c.valeur)return;if((CATS[cat]||[]).includes(c.nom))feat[c.nom]=String(c.valeur);else custom.push({n:String(c.nom),v:String(c.valeur)})});
+      drawFeat();toast("Fiche générée : vérifiez et corrigez si besoin.");
+    }catch(e){console.error("Assistant IA :",e);toast("L’assistant IA est indisponible. Remplissez la fiche manuellement.")}
+    aiBtn.disabled=false;status.textContent="";
+  }},"✨ Générer avec l’IA");
   const ok=el("button",{class:"btn full",style:"margin-top:16px",onclick:async()=>{
     if(!name.value.trim()){toast("Indiquez le nom.");return}
-    const v={name:name.value.trim(),type:type.value,price:price.value,sizes:sizes.value.trim(),desc:desc.value.trim(),imgs};
+    const feats=[...(CATS[cat]||[]).map(n=>({n,v:(feat[n]||"").trim()})),...custom.map(c=>({n:c.n.trim(),v:c.v.trim()}))].filter(f=>f.n&&f.v);
+    const v={name:name.value.trim(),type:type.value,cat,price:price.value,sizes:(feats.find(f=>f.n==="Tailles")||{}).v||"",desc:desc.value.trim(),imgs,feats};
     if(await persistProduct(v,it,shop,ok))closeModals();
   }},it?"Enregistrer les modifications":"Publier");
-  drawThumbs();
+  drawThumbs();drawFeat();
   modal(el("div",{},el("h2",{},it?"Modifier":"Nouvel article"),
     el("label",{},"Photos (4 maximum)"),thumbs,el("label",{class:"btn sec sm",style:"position:relative;overflow:hidden;margin:0"},"Choisir dans ma galerie",file),status,
-    el("label",{},"Nom"),name,el("label",{},"Type"),type,el("label",{},"Prix ("+CUR+")"),price,
-    el("label",{},"Tailles / options (séparées par des virgules)"),sizes,el("label",{},"Description"),desc,ok));
+    el("div",{class:"ai"},el("p",{class:"meta",style:"margin:0 0 8px"},"Option 1 : remplissez la fiche vous-même. Option 2 : importez vos photos puis laissez l’IA proposer une fiche que vous pourrez corriger."),aiBtn),
+    el("label",{},"Type"),type,el("label",{},"Nom"),name,el("label",{},"Prix ("+CUR+")"),price,el("label",{},"Catégorie"),catSel,
+    fbox,el("label",{},"Description"),desc,ok));
 }
 
 /* ===== Vues ===== */
@@ -352,7 +432,7 @@ function shopView(shop){
   const items=st.items.filter(i=>i.sid===shop.id);
   return el("div",{},
     el("button",{class:"btn sec sm",style:"margin-bottom:12px",onclick:()=>{location.hash=""}},"← Voir toutes les boutiques"),
-    el("div",{class:"hero"},el("span",{class:"tag"},shop.activite),el("h1",{},shop.nom),
+    shop.banner_url?bannerEl(shop.banner_url):null,el("div",{class:"hero",style:shop.banner_url?"margin-top:-28px;position:relative":""},shop.logo_url?el("img",{class:"logo",src:shop.logo_url,alt:"Logo "+shop.nom,style:shop.banner_url?"margin-top:-52px":""}):null,el("span",{class:"tag"},shop.activite),el("h1",{},shop.nom),
       shop.description?el("p",{class:"desc",style:"margin:0 0 12px"},shop.description):null,
       el("div",{class:"row"},
         d?el("a",{class:"btn sm",href:"https://wa.me/"+d,target:"_blank",rel:"noopener"},"Écrire sur WhatsApp"):null,
@@ -375,7 +455,7 @@ function marketView(){
     el("div",{style:"margin-top:12px"},search),
     el("div",{class:"chips",style:"margin-top:8px"},acts.map(a=>el("button",{class:"chip","aria-pressed":String(a===st.act),onclick:()=>{st.act=a;render()}},a))),
     el("h2",{class:"t"},"Boutiques"),
-    shops.length?el("div",{class:"shops"},shops.map(s=>el("button",{class:"shop",onclick:()=>{location.hash="boutique/"+s.slug}},el("b",{},s.nom),el("span",{class:"tag"},s.activite)))):el("div",{class:"empty"},st.loading?"Chargement…":"Aucune boutique pour l’instant."),
+    shops.length?el("div",{class:"shops"},shops.map(s=>el("button",{class:"shop",onclick:()=>{location.hash="boutique/"+s.slug}},s.logo_url?el("img",{class:"lg",src:s.logo_url,alt:""}):null,el("b",{},s.nom),el("span",{class:"tag"},s.activite)))):el("div",{class:"empty"},st.loading?"Chargement…":"Aucune boutique pour l’instant."),
     el("h2",{class:"t"},"Tous les produits et services"),grid(items,false,"Aucun article ne correspond."));
 }
 function render(){
@@ -383,7 +463,7 @@ function render(){
   const r=route(),mine=myShop();
   const acts=el("div",{class:"acts"},
     st.user?el("button",{class:"btn sm",onclick:()=>mine?(location.hash="boutique/"+mine.slug):shopForm(null)},mine?"Ma boutique":"Créer ma boutique"):el("button",{class:"btn sm",onclick:authModal},"Connexion / Inscription"),
-    st.user?el("button",{class:"btn sec sm",onclick:async()=>{const {error}=await db.auth.signOut();if(error)toast("Déconnexion impossible.");else toast("Vous êtes déconnecté(e).")}},"Déconnexion"):null);
+    st.user?el("button",{class:"btn sec sm",onclick:async()=>{const {error}=await db.auth.signOut();if(error)toast("Déconnexion impossible.");else toast("Vous êtes déconnecté(e).")}},"Déconnexion"):null,st.user?avatarBtn():null);
   let view;
   if(r.slug){const s=shopBySlug(r.slug);view=s?shopView(s):el("div",{},el("button",{class:"btn sec sm",onclick:()=>{location.hash=""}},"← Retour au catalogue général"),el("div",{class:"empty"},st.loading?"Chargement…":"Cette boutique n’existe pas ou a été supprimée."))}
   else view=marketView();
