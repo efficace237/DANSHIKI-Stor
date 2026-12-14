@@ -43,7 +43,7 @@ const db=window.supabase.createClient("https://rybvizssxnmzcqutlvxy.supabase.co"
 const $=(s,p=document)=>p.querySelector(s);
 function el(t,p={},...k){const e=document.createElement(t);for(const a in p){if(a==="class")e.className=p[a];else if(a.startsWith("on"))e.addEventListener(a.slice(2),p[a]);else e.setAttribute(a,p[a])}for(const c of k.flat())if(c!=null)e.append(c);return e}
 const toast=m=>{const t=el("div",{class:"toast",role:"status"},m);document.body.append(t);setTimeout(()=>t.remove(),3000)};
-const app=$("#app");let me=null,tab="stats";
+const app=$("#app");let me=null,tab="stats",SITE={};
 
 function toLogin(id){
   id=id.trim();if(id.includes("@"))return id.toLowerCase();
@@ -69,26 +69,26 @@ async function start(){
   if(!session)return showLogin();
   const {data}=await db.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
   if(!data||data.role!=="admin"){await db.auth.signOut();return showLogin("Accès refusé : ce compte n’est pas administrateur.")}
-  me=session.user;dash();
+  me=session.user;{const {data:ss}=await db.from("site_settings").select("*").eq("id",1).maybeSingle();SITE=ss||{}}dash();
 }
 function dash(){
-  const tabs=[["stats","Statistiques"],["boutiques","Boutiques"],["produits","Produits / services"],["users","Utilisateurs"]];
+  const tabs=[["stats","Statistiques"],["boutiques","Boutiques"],["produits","Produits / services"],["users","Utilisateurs"],["reports","Signalements"],["site","Paramètres du site"]];
   const body=el("main");
-  const head=el("header",{},el("h1",{},"DANSHKI Stor · Administration"),
+  const head=el("header",{},el("h1",{},(SITE.site_name||"DANSHKI Stor")+" · Administration"),
     el("div",{class:"tabs"},tabs.map(([k,l])=>el("button",{class:"btn sec sm","aria-pressed":String(k===tab),onclick:()=>{tab=k;dash()}},l)),
       el("button",{class:"btn sec sm",onclick:async()=>{await db.auth.signOut();showLogin()}},"Déconnexion")));
   app.replaceChildren(head,body);
-  ({stats,boutiques,produits,users})[tab](body);
+  ({stats,boutiques,produits,users,reports,site})[tab](body);
 }
 const storagePath=u=>{const k="/storage/v1/object/public/photos/",i=(u||"").indexOf(k);return i<0?null:decodeURIComponent(u.slice(i+k.length))};
 
 async function stats(box){
-  const T=[["profiles","Utilisateurs"],["boutiques","Boutiques"],["produits","Produits / services"],["conversations","Conversations"],["messages","Messages"]];
+  const T=[["profiles","Utilisateurs"],["boutiques","Boutiques"],["produits","Produits / services"],["conversations","Conversations"],["messages","Messages"],["reports","Signalements"]];
   const grid=el("div",{class:"stats"});box.append(grid);
   for(const [t,l] of T){const {count,error}=await db.from(t).select("id",{count:"exact",head:true});grid.append(el("div",{class:"card"},el("b",{},error?"–":String(count)),l))}
 }
 async function boutiques(box){
-  const {data,error}=await db.from("boutiques").select("id,nom,slug,activite,suspended,logo_url,banner_url,created_at").order("created_at",{ascending:false}).limit(300);
+  const {data,error}=await db.from("boutiques").select("id,nom,slug,activite,suspended,logo_url,banner_url,created_at,priority").order("priority",{ascending:false}).order("created_at",{ascending:false}).limit(300);
   if(error)return box.append(el("p",{class:"err"},"Chargement impossible."));
   if(!data.length)box.append(el("p",{},"Aucune boutique."));
   data.forEach(s=>{
@@ -104,12 +104,12 @@ async function boutiques(box){
       if(paths.length)await db.storage.from("photos").remove(paths);
       dash();
     });
-    box.append(el("div",{class:"rowi"},el("div",{},el("b",{},s.nom+(s.suspended?" (suspendue)":"")),el("small",{},s.activite+" · #boutique/"+s.slug)),el("div",{},sus," ",del)));
+    box.append(el("div",{class:"rowi"},el("div",{},el("b",{},s.nom+(s.suspended?" (suspendue)":"")),el("small",{},s.activite+" · #boutique/"+s.slug)),el("div",{},prioSel("boutiques",s)," ",sus," ",del)));
   });
 }
 async function produits(box){
   const q=el("input",{placeholder:"Rechercher un produit ou un service","aria-label":"Rechercher"}),list=el("div");box.append(q,list);
-  const {data,error}=await db.from("produits").select("id,nom,prix,type,categorie,photos,boutique_id").order("nom").limit(500);
+  const {data,error}=await db.from("produits").select("id,nom,prix,type,categorie,photos,boutique_id,priority").order("nom").limit(500);
   if(error)return list.append(el("p",{class:"err"},"Chargement impossible."));
   const {data:sh}=await db.from("boutiques").select("id,nom");const names=Object.fromEntries((sh||[]).map(s=>[s.id,s.nom]));
   const draw=()=>{list.replaceChildren();data.filter(p=>!q.value||p.nom.toLowerCase().includes(q.value.toLowerCase())).forEach(p=>{
@@ -121,7 +121,7 @@ async function produits(box){
       const paths=(p.photos||[]).map(storagePath).filter(Boolean);if(paths.length)await db.storage.from("photos").remove(paths);
       data.splice(data.indexOf(p),1);draw();
     });
-    list.append(el("div",{class:"rowi"},el("div",{},el("b",{},p.nom),el("small",{},(p.type==="service"?"Service":"Produit")+" · "+p.categorie+" · "+p.prix+" FCFA · "+(names[p.boutique_id]||"sans boutique"))),del));
+    list.append(el("div",{class:"rowi"},el("div",{},el("b",{},p.nom),el("small",{},(p.type==="service"?"Service":"Produit")+" · "+p.categorie+" · "+p.prix+" FCFA · "+(names[p.boutique_id]||"sans boutique"))),el("div",{},prioSel("produits",p)," ",del)));
   })};
   q.addEventListener("input",draw);draw();
 }
@@ -139,6 +139,70 @@ async function users(box){
     const label=u.phone||(u.email&&!u.email.endsWith("@tel.danshki-stor.app")?u.email:"")||u.id.slice(0,8);
     box.append(el("div",{class:"rowi"},el("div",{},el("b",{},label+(own?" (vous)":"")),el("small",{},u.email&&u.phone?u.phone:"")),sel));
   });
+}
+
+function prioSel(table,row){
+  const s=el("select",{"aria-label":"Priorité d’affichage",style:"width:auto"},el("option",{value:"0"},"Normal"),el("option",{value:"1"},"Mis en avant"),el("option",{value:"2"},"Priorité haute"));
+  s.value=String(row.priority||0);
+  s.addEventListener("change",async()=>{
+    const {error}=await db.from(table).update({priority:Number(s.value)}).eq("id",row.id);
+    if(error){toast("Action impossible.");s.value=String(row.priority||0)}else{row.priority=Number(s.value);toast("Priorité mise à jour.")}
+  });
+  return s;
+}
+const TYPES={abus:"Abus ou arnaque",produit:"Produit ou service",technique:"Problème technique"},STATUTS={nouveau:"Nouveau",en_cours:"En cours",resolu:"Résolu"};
+async function reports(box){
+  const f=el("select",{"aria-label":"Filtrer par statut",style:"margin-bottom:8px"},el("option",{value:""},"Tous les statuts"),...Object.entries(STATUTS).map(([k,v])=>el("option",{value:k},v))),list=el("div");box.append(f,list);
+  const {data,error}=await db.from("reports").select("*").order("created_at",{ascending:false}).limit(300);
+  if(error)return list.append(el("p",{class:"err"},"Chargement impossible. La migration 4 a-t-elle été exécutée ?"));
+  const draw=()=>{
+    list.replaceChildren();const rows=data.filter(r=>!f.value||r.status===f.value);
+    if(!rows.length)list.append(el("p",{},"Aucun signalement."));
+    rows.forEach(r=>{
+      const sel=el("select",{"aria-label":"Statut",style:"width:auto"},...Object.entries(STATUTS).map(([k,v])=>el("option",{value:k},v)));sel.value=r.status;
+      sel.addEventListener("change",async()=>{const {error}=await db.from("reports").update({status:sel.value}).eq("id",r.id);if(error){toast("Action impossible.");sel.value=r.status}else{r.status=sel.value;toast("Statut mis à jour.")}});
+      const del=el("button",{class:"btn red sm"},"Supprimer");let a=false;
+      del.addEventListener("click",async()=>{
+        if(!a){a=true;del.textContent="Confirmer ?";setTimeout(()=>{a=false;del.textContent="Supprimer"},4000);return}
+        const {error}=await db.from("reports").delete().eq("id",r.id);if(error){toast("Suppression impossible.");return}
+        data.splice(data.indexOf(r),1);draw();
+      });
+      list.append(el("div",{class:"rowi"},el("div",{style:"flex:1 1 280px"},el("b",{},TYPES[r.type]||r.type),el("small",{},new Date(r.created_at).toLocaleString("fr-FR")+" · cible : "+(r.target_type||"site")+(r.target_id?" ("+r.target_id.slice(0,8)+")":"")+(r.user_id?" · compte connecté":" · visiteur")),el("p",{style:"margin:6px 0 0;white-space:pre-wrap"},r.description)),el("div",{},sel," ",del)));
+    });
+  };
+  f.addEventListener("change",draw);draw();
+}
+async function site(box){
+  const {data}=await db.from("site_settings").select("*").eq("id",1).maybeSingle();
+  let logo=(data&&data.logo_url)||"";const old=logo;
+  const name=el("input",{value:(data&&data.site_name)||"DANSHKI Stor","aria-label":"Nom du site"}),
+    prev=el("img",{alt:"Logo",style:"width:80px;height:80px;border-radius:12px;object-fit:cover;background:var(--surf)"}),
+    file=el("input",{type:"file",accept:"image/*","aria-label":"Nouveau logo"}),
+    go=el("button",{class:"btn",style:"margin-top:16px"},"Enregistrer");
+  const show=()=>{prev.style.display=logo?"":"none";if(logo)prev.src=logo};show();
+  file.addEventListener("change",async()=>{
+    if(!file.files[0])return;
+    try{const b=await createImageBitmap(file.files[0],{imageOrientation:"from-image"}),k=Math.min(1,400/Math.max(b.width,b.height)),c=document.createElement("canvas");
+      c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext("2d").drawImage(b,0,0,c.width,c.height);logo=c.toDataURL("image/jpeg",.85);show()}
+    catch(e){toast("Image illisible.")}
+  });
+  go.addEventListener("click",async()=>{
+    if(!name.value.trim()){toast("Indiquez le nom du site.");return}
+    go.disabled=true;
+    try{
+      let url=logo;
+      if(logo.startsWith("data:")){
+        const blob=await(await fetch(logo)).blob(),path=me.id+"/site-logo-"+crypto.randomUUID()+".jpg";
+        const {error}=await db.storage.from("photos").upload(path,blob,{contentType:"image/jpeg"});if(error)throw error;
+        url=db.storage.from("photos").getPublicUrl(path).data.publicUrl;
+      }
+      const {error}=await db.from("site_settings").upsert({id:1,site_name:name.value.trim(),logo_url:url||null,updated_at:new Date().toISOString()});
+      if(error)throw error;
+      const o=storagePath(old);if(o&&url!==old)db.storage.from("photos").remove([o]);
+      SITE={site_name:name.value.trim(),logo_url:url};toast("Paramètres enregistrés.");dash();
+    }catch(e){console.error(e);toast("Enregistrement impossible. La migration 4 a-t-elle été exécutée ?");go.disabled=false}
+  });
+  box.append(el("div",{class:"card"},el("label",{style:"font-weight:600"},"Nom du site"),name,el("label",{style:"font-weight:600;display:block;margin-top:12px"},"Logo"),prev,file,go));
 }
 start();
 </script>
