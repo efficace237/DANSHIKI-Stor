@@ -84,6 +84,24 @@ footer{padding:8px 16px 40px;text-align:center;color:var(--mut);font-size:14px}
 .b.me{margin-left:auto;background:var(--ac);color:var(--acfg);border-color:var(--ac)}
 .b small{display:block;opacity:.7;font-size:11px}
 .cin{display:flex;gap:8px;margin-top:10px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.slogo{width:30px;height:30px;border-radius:8px;object-fit:cover;vertical-align:middle;margin-right:8px}
+.hero2{background:var(--ac);color:var(--acfg);border-radius:14px;padding:22px 18px;margin-bottom:14px}
+.hero2 h1{font:800 24px/1.15 "Unbounded",system-ui,sans-serif;margin:0 0 6px}.hero2 p{margin:0 0 14px}.hero2 .btn.sec{color:var(--acfg);border-color:var(--acfg)}
+.pts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.pt{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:12px}.pt span{font-size:24px}.pt b{display:block}.pt small{color:var(--mut)}
+.crumb{display:flex;flex-wrap:wrap;gap:6px;font-size:14px;color:var(--mut);margin-bottom:12px}.crumb a{color:var(--ac)}
+.filters{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}@media(min-width:700px){.filters{grid-template-columns:repeat(4,1fr)}}
+.gmain{width:100%;aspect-ratio:3/4;max-height:60vh;object-fit:cover;border-radius:10px;background:var(--surf)}
+.gth{width:64px;height:80px;object-fit:cover;border-radius:6px;cursor:pointer}
+.pg{display:grid;gap:16px;margin-bottom:12px}@media(min-width:760px){.pg{grid-template-columns:1fr 1fr}}
+.qc{display:flex;align-items:center;gap:10px;margin:12px 0}
+.qc button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surf);color:var(--fg);font-size:20px;cursor:pointer}
+.link{background:none;border:0;color:var(--ac);text-decoration:underline;cursor:pointer;font:inherit;padding:4px}
+.steps{display:flex;gap:6px;margin:12px 0}.steps span{flex:1;text-align:center;padding:8px 4px;border-radius:8px;border:1px solid var(--line);font-size:13px;color:var(--mut)}
+.steps .on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.opt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);background:var(--surf);border-radius:10px;padding:12px;margin:8px 0;cursor:pointer;font-size:16px}.opt input{width:auto}
+.gt{margin:20px 0 4px}
 </style>
 </head>
 <body>
@@ -98,7 +116,7 @@ const SUPABASE_ANON_KEY="sb_publishable_wLBSG5H0erRK2Dyn2CroQQ_21olgeXV";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 
 /* ===== État et utilitaires ===== */
-const CUR="FCFA",BRAND="DANSHKI Stor";
+const CUR="FCFA";let BRAND="DANSHKI Stor",SITE_LOGO="";
 const ACTS=["Mode & Danshiki","Services","Électronique","Alimentation","Beauté & soins","Maison","Autre"];
 const st={shops:[],items:[],user:null,loading:true,q:"",act:"Tous"};
 let cart=[];
@@ -116,18 +134,18 @@ const find=id=>st.items.find(i=>i.id===id);
 const sizeOpts=it=>(it.sizes||"").split(/[,;/]+/).map(s=>s.trim()).filter(Boolean);
 const typeLabel=t=>t==="service"?"Service":"Produit";
 const shareUrl=s=>location.origin+location.pathname+"#boutique/"+s.slug;
-function route(){const m=location.hash.match(/^#boutique\/([^/?]+)(?:\/article\/([^/?]+))?/);return m?{slug:decodeURIComponent(m[1]),item:m[2]?decodeURIComponent(m[2]):""}:{}}
+function route(){const p=location.hash.replace(/^#\/?/,"").split("/").map(x=>{try{return decodeURIComponent(x)}catch(e){return x}});if(p[0]==="boutique")return{v:"boutique",slug:p[1],item:p[3]};return{v:["catalogue","produit","panier","commande"].includes(p[0])?p[0]:"accueil",id:p[1]}}
 function toast(m){const t=el("div",{class:"toast",role:"status"},m);$("#mod").append(t);setTimeout(()=>t.remove(),3200)}
 function modal(body){const m=el("div",{class:"ov",onclick:e=>{if(e.target===m)m.remove()}},el("div",{class:"sheet"},el("button",{class:"x","aria-label":"Fermer",onclick:()=>m.remove()},"×"),body));$("#mod").append(m);return m}
 const closeModals=()=>document.querySelectorAll("#mod .ov").forEach(m=>m.remove());
 
 /* ===== Données ===== */
-const productFromRow=r=>({id:r.id,sid:r.boutique_id,name:r.nom,price:String(r.prix??""),type:r.type||"produit",cat:r.categorie||"Autre",desc:r.description||"",sizes:r.tailles||"",imgs:Array.isArray(r.photos)?r.photos:[],feats:(Array.isArray(r.caracteristiques)?r.caracteristiques:[]).map(c=>({n:c.nom,v:c.valeur}))});
+const productFromRow=r=>({id:r.id,sid:r.boutique_id,name:r.nom,price:String(r.prix??""),type:r.type||"produit",cat:r.categorie||"Autre",desc:r.description||"",sizes:r.tailles||"",prio:r.priority||0,at:r.created_at||"",imgs:Array.isArray(r.photos)?r.photos:[],feats:(Array.isArray(r.caracteristiques)?r.caracteristiques:[]).map(c=>({n:c.nom,v:c.valeur}))});
 async function loadAll(){
   try{
     const [s,p]=await Promise.all([
       db.from("boutiques").select("*").order("created_at",{ascending:false}),
-      db.from("produits").select("id,boutique_id,nom,prix,type,categorie,caracteristiques,description,tailles,photos")
+      db.from("produits").select("id,boutique_id,nom,prix,type,categorie,caracteristiques,description,tailles,photos,priority,created_at")
     ]);
     if(s.error)throw s.error;if(p.error)throw p.error;
     st.shops=s.data;st.items=p.data.map(productFromRow).reverse();
@@ -187,9 +205,9 @@ function cleanCart(){cart=cart.filter(l=>find(l.id)&&l.qty>0)}
 const lineTotal=l=>(Number(find(l.id).price)||0)*l.qty;
 const total=()=>cart.reduce((s,l)=>s+lineTotal(l),0);
 const count=()=>cart.reduce((s,l)=>s+l.qty,0);
-const bar=el("button",{class:"cartbar",onclick:()=>openCart()});
+const bar=el("button",{class:"cartbar",onclick:()=>{location.hash="panier"}});
 $("#mod").append(bar);
-function updateBar(){cleanCart();persist();const n=count();bar.style.display=n?"flex":"none";bar.replaceChildren(el("span",{},"Voir mon panier ("+n+")"),el("span",{},fmt(total())))}
+function updateBar(){cleanCart();persist();const n=count();bar.style.display=n&&!["panier","commande"].includes(route().v)?"flex":"none";bar.replaceChildren(el("span",{},"Voir mon panier ("+n+")"),el("span",{},fmt(total())))}
 function addCart(id,size){const l=cart.find(x=>x.id===id&&x.size===size);if(l)l.qty++;else cart.push({id,size,qty:1});updateBar()}
 function openCart(){
   const box=el("div");modal(box);
@@ -425,7 +443,7 @@ function itemForm(it,shop){
 }
 
 /* ===== WhatsApp enrichi ===== */
-const itemUrl=it=>{const s=shopById(it.sid);return location.origin+location.pathname+"#boutique/"+(s?s.slug:"")+"/article/"+it.id};
+const itemUrl=it=>location.origin+location.pathname+"#produit/"+it.id;
 function waMsg(shop,lines){
   const body=lines.map((l,i)=>{
     const it=find(l.id),u=Number(it.price)||0,f=(it.feats||[]).filter(x=>x.n&&x.v).map(x=>x.n+" : "+x.v).join(", ");
@@ -523,7 +541,7 @@ function chatModal(conv,shop,role){
 /* ===== Vues ===== */
 function productCard(it,mine){
   const shop=shopById(it.sid);
-  const w=el("div",{},el("button",{class:"it",onclick:()=>openItem(it)},
+  const w=el("div",{},el("button",{class:"it",onclick:()=>{location.hash="produit/"+it.id}},
     el("div",{class:"ph"},it.imgs[0]?el("img",{src:it.imgs[0],alt:it.name,loading:"lazy"}):el("div",{class:"nop"},"Pas de photo"),it.imgs.length>1?el("span",{class:"more"},it.imgs.length+" photos"):null),
     el("p",{class:"nm"},it.name),el("p",{class:"pr"},money(it.price)),
     el("span",{class:"tag"},typeLabel(it.type)+(shop?" · "+shop.nom:""))));
@@ -551,7 +569,7 @@ function shareShop(shop){
 }
 function shopView(shop){
   const mine=!!st.user&&shop.owner_id===st.user.id,d=(shop.whatsapp||"").replace(/\D/g,"");
-  const items=st.items.filter(i=>i.sid===shop.id);
+  const items=st.items.filter(i=>i.sid===shop.id).sort(byPrio);
   return el("div",{},
     el("button",{class:"btn sec sm",style:"margin-bottom:12px",onclick:()=>{location.hash=""}},"← Voir toutes les boutiques"),
     shop.banner_url?bannerEl(shop.banner_url):null,el("div",{class:"hero",style:shop.banner_url?"margin-top:-28px;position:relative":""},shop.logo_url?el("img",{class:"logo",src:shop.logo_url,alt:"Logo "+shop.nom,style:shop.banner_url?"margin-top:-52px":""}):null,el("span",{class:"tag"},shop.activite+(shop.suspended?" · Suspendue par l’administration":"")),el("h1",{},shop.nom),
@@ -559,43 +577,193 @@ function shopView(shop){
       el("div",{class:"row"},
         d?el("a",{class:"btn sm",href:"https://wa.me/"+d,target:"_blank",rel:"noopener"},"Écrire sur WhatsApp"):null,
         el("button",{class:"btn sec sm",onclick:()=>copyLink(shop)},"Copier le lien de ma boutique".replace("ma boutique",mine?"ma boutique":"la boutique")),
-        el("button",{class:"btn sec sm",onclick:()=>shareShop(shop)},"Partager"),mine?null:el("button",{class:"btn sm",onclick:()=>openChat(shop)},"💬 Discuter avec la boutique"))),
+        el("button",{class:"btn sec sm",onclick:()=>shareShop(shop)},"Partager"),mine?null:el("button",{class:"btn sm",onclick:()=>openChat(shop)},"💬 Discuter avec la boutique"),mine?null:el("button",{class:"btn sec sm",onclick:()=>reportModal("boutique",shop.id,shop.nom)},"Signaler"))),
     mine?el("div",{class:"banner"},el("span",{},"Vous gérez cette boutique."),el("div",{class:"row"},el("button",{class:"btn sm",onclick:()=>itemForm(null,shop)},"Ajouter un produit / service"),el("button",{class:"btn sec sm",onclick:()=>shopForm(shop)},"Modifier ma boutique"),el("button",{class:"btn sec sm",onclick:()=>inbox(shop)},"Messages"),aiToggle(shop))):null,
     el("h2",{class:"t"},"Produits et services"),grid(items,mine,mine?"Aucun article. Appuyez sur « Ajouter un produit / service ».":"Cette boutique n’a pas encore d’articles."));
 }
-function marketView(){
-  const mine=myShop(),q=st.q.toLowerCase(),acts=["Tous",...new Set(st.shops.map(s=>s.activite))];
-  if(!acts.includes(st.act))st.act="Tous";
-  const okAct=s=>st.act==="Tous"||(s&&s.activite===st.act);
-  const shops=st.shops.filter(s=>okAct(s)&&(!q||(s.nom+" "+s.activite+" "+(s.description||"")).toLowerCase().includes(q)));
-  const items=st.items.filter(i=>{const s=shopById(i.sid);return okAct(s)&&(!q||(i.name+" "+i.desc+" "+(s?s.nom:"")).toLowerCase().includes(q))});
-  const search=el("input",{type:"search",placeholder:"Rechercher un produit, un service, une boutique","aria-label":"Rechercher",value:st.q});
-  search.addEventListener("input",()=>{st.q=search.value;render();const n=$("#app input[type=search]");if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}});
-  return el("div",{},
-    st.user?el("div",{class:"banner"},el("span",{},mine?"Votre boutique : "+mine.nom:"Vous vendez quelque chose ? Ouvrez votre boutique gratuitement."),
-      el("button",{class:"btn",onclick:()=>mine?(location.hash="boutique/"+mine.slug):shopForm(null)},mine?"Ma boutique":"Créer ma boutique")):null,
-    el("div",{style:"margin-top:12px"},search),
-    el("div",{class:"chips",style:"margin-top:8px"},acts.map(a=>el("button",{class:"chip","aria-pressed":String(a===st.act),onclick:()=>{st.act=a;render()}},a))),
-    el("h2",{class:"t"},"Boutiques"),
-    shops.length?el("div",{class:"shops"},shops.map(s=>el("button",{class:"shop",onclick:()=>{location.hash="boutique/"+s.slug}},s.logo_url?el("img",{class:"lg",src:s.logo_url,alt:""}):null,el("b",{},s.nom),el("span",{class:"tag"},s.activite)))):el("div",{class:"empty"},st.loading?"Chargement…":"Aucune boutique pour l’instant."),
-    el("h2",{class:"t"},"Tous les produits et services"),grid(items,false,"Aucun article ne correspond."));
+/* ===== Pages : #accueil #catalogue #produit/:id #panier #commande ===== */
+Object.assign(st,{cat:"Tous",shopF:"Tous",type:"Tous",sort:"priorite"});
+const pr=x=>(x.prio??x.priority??0);
+const byPrio=(a,b)=>pr(b)-pr(a);
+const dateDesc=(a,b)=>String(b.at||"").localeCompare(String(a.at||""));
+const goto=h=>{location.hash=h};
+const cartShops=()=>{const g={};cart.forEach(l=>{const it=find(l.id);if(it)(g[it.sid||""]=g[it.sid||""]||[]).push(l)});return g};
+const phoneOfUser=()=>{const m=((st.user&&st.user.email)||"").match(/^(\d+)@tel\.danshki-stor\.app$/);return m?"+"+m[1]:""};
+let ck={sid:"",step:1,name:"",phone:"",city:"",addr:"",note:"",pay:"Orange Money"};
+const crumb=(...p)=>el("nav",{class:"crumb","aria-label":"Fil d’Ariane"},p.flatMap((x,i)=>[i?el("span",{},"›"):null,x[1]?el("a",{href:"#"+x[1]},x[0]):el("b",{},x[0])]));
+const shopCard=s=>el("button",{class:"shop",onclick:()=>goto("boutique/"+s.slug)},s.logo_url?el("img",{class:"lg",src:s.logo_url,alt:""}):null,el("b",{},s.nom),el("span",{class:"tag"},(pr(s)>0?"⭐ ":"")+s.activite));
+async function loadSite(){try{const {data}=await db.from("site_settings").select("site_name,logo_url").eq("id",1).maybeSingle();if(data){BRAND=data.site_name||BRAND;SITE_LOGO=data.logo_url||"";document.title=BRAND;render()}}catch(e){}}
+
+/* --- Signalement --- */
+function reportModal(tt,tid,label){
+  const type=el("select",{},el("option",{value:"abus"},"Abus ou arnaque"),el("option",{value:"produit"},"Problème avec un produit ou un service"),el("option",{value:"technique"},"Problème technique"));
+  if(tt==="produit")type.value="produit";
+  const d=el("textarea",{rows:"5",maxlength:"2000",placeholder:"Décrivez le problème…"}),msg=el("p",{class:"err",role:"alert",hidden:""});
+  const ok=el("button",{class:"btn full",style:"margin-top:14px",onclick:async()=>{
+    msg.hidden=true;const t=d.value.trim();
+    if(t.length<5){msg.textContent="Décrivez le problème en quelques mots.";msg.hidden=false;return}
+    ok.disabled=true;
+    const {error}=await db.from("reports").insert({type:type.value,target_type:tt||null,target_id:tid?String(tid):null,description:t});
+    if(error){console.error("Signalement :",error);msg.textContent="Envoi impossible. Réessayez plus tard.";msg.hidden=false;ok.disabled=false;return}
+    closeModals();toast("Merci, votre signalement a été envoyé.");
+  }},"Envoyer le signalement");
+  modal(el("div",{},el("h2",{},"Signaler un problème"),label?el("p",{class:"meta"},"Concerne : "+label):null,el("label",{},"Type"),type,el("label",{},"Description"),d,msg,ok));
 }
-function render(){
-  const app=$("#app");app.replaceChildren();
-  const r=route(),mine=myShop();
+
+/* --- En-tête --- */
+function header(){
+  const mine=myShop();
+  const search=el("input",{type:"search",placeholder:"Rechercher un produit, un service, une boutique","aria-label":"Rechercher",value:st.q});
+  const go=()=>{st.q=search.value;goto("catalogue");render()};
+  search.addEventListener("keydown",e=>{if(e.key==="Enter")go()});
   const acts=el("div",{class:"acts"},
-    st.user?el("button",{class:"btn sm",onclick:()=>mine?(location.hash="boutique/"+mine.slug):shopForm(null)},mine?"Ma boutique":"Créer ma boutique"):el("button",{class:"btn sm",onclick:authModal},"Connexion / Inscription"),
-    st.user?el("button",{class:"btn sec sm",onclick:async()=>{const {error}=await db.auth.signOut();if(error)toast("Déconnexion impossible.");else toast("Vous êtes déconnecté(e).")}},"Déconnexion"):null,st.user?avatarBtn():null,st.role==="admin"?el("a",{class:"btn sec sm",href:"admin.html"},"Administration"):null);
-  let view;
-  if(r.slug){const s=shopBySlug(r.slug);view=s?shopView(s):el("div",{},el("button",{class:"btn sec sm",onclick:()=>{location.hash=""}},"← Retour au catalogue général"),el("div",{class:"empty"},st.loading?"Chargement…":"Cette boutique n’existe pas ou a été supprimée."))}
-  else view=marketView();
-  app.append(el("header",{},el("h1",{class:"brand",onclick:()=>{location.hash=""}},BRAND),acts),el("main",{},view),el("footer",{},"© "+BRAND));
+    st.user?el("button",{class:"btn sm",onclick:()=>mine?goto("boutique/"+mine.slug):shopForm(null)},mine?"Ma boutique":"Créer ma boutique"):el("button",{class:"btn sm",onclick:authModal},"Connexion / Inscription"),
+    st.user?el("button",{class:"btn sec sm",onclick:async()=>{const {error}=await db.auth.signOut();toast(error?"Déconnexion impossible.":"Vous êtes déconnecté(e).")}},"Déconnexion"):null,
+    st.user?avatarBtn():null,st.role==="admin"?el("a",{class:"btn sec sm",href:"admin.html"},"Administration"):null);
+  return el("header",{},
+    el("div",{class:"top"},el("h1",{class:"brand",onclick:()=>goto("accueil")},SITE_LOGO?el("img",{class:"slogo",src:SITE_LOGO,alt:""}):null,BRAND),
+      el("button",{class:"btn sec sm",id:"cartbtn",onclick:()=>goto("panier")},"🛒 Panier ("+count()+")")),
+    el("div",{class:"tools"},search,el("button",{class:"btn sm",onclick:go},"OK")),acts);
+}
+
+/* --- #accueil --- */
+function homeView(){
+  const shops=[...st.shops].sort(byPrio).slice(0,8),items=[...st.items].sort((a,b)=>byPrio(a,b)||dateDesc(a,b)).slice(0,8);
+  const pts=[["📱","Mobile Money","Orange Money et MTN MoMo"],["🚚","Livraison locale","Directement avec le vendeur"],["💬","Chat direct","Posez vos questions avant d’acheter"]];
+  return el("div",{},
+    el("section",{class:"hero2"},el("h1",{},"Achetez et vendez près de chez vous"),el("p",{},"Boutiques locales, produits et services, prix en FCFA."),
+      el("div",{class:"row"},el("button",{class:"btn sec",onclick:()=>goto("catalogue")},"Voir le catalogue"),st.user&&!myShop()?el("button",{class:"btn sec",onclick:()=>shopForm(null)},"Créer ma boutique"):null)),
+    el("div",{class:"pts"},pts.map(([i,t,d])=>el("div",{class:"pt"},el("span",{},i),el("b",{},t),el("small",{},d)))),
+    el("h2",{class:"t"},"Boutiques mises en avant"),
+    shops.length?el("div",{class:"shops"},shops.map(shopCard)):el("div",{class:"empty"},st.loading?"Chargement…":"Aucune boutique pour l’instant."),
+    el("h2",{class:"t"},"Produits et services à la une"),grid(items,false,"Aucun article pour l’instant."),
+    el("div",{style:"text-align:center;margin-top:16px"},el("button",{class:"btn sec",onclick:()=>goto("catalogue")},"Voir tout le catalogue")));
+}
+
+/* --- #catalogue --- */
+function catalogView(){
+  const q=st.q.toLowerCase(),P=i=>Number(i.price)||0;
+  const sel=(opts,val,fn,label)=>{const s=el("select",{"aria-label":label},opts.map(([v,t])=>el("option",{value:v},t)));s.value=val;s.addEventListener("change",()=>{fn(s.value);render()});return s};
+  const items=st.items.filter(i=>(st.cat==="Tous"||i.cat===st.cat)&&(st.shopF==="Tous"||i.sid===st.shopF)&&(st.type==="Tous"||i.type===st.type)&&(!q||(i.name+" "+i.desc+" "+((shopById(i.sid)||{}).nom||"")).toLowerCase().includes(q)));
+  items.sort({priorite:(a,b)=>byPrio(a,b)||dateDesc(a,b),prix_asc:(a,b)=>P(a)-P(b),prix_desc:(a,b)=>P(b)-P(a),nouveau:dateDesc}[st.sort]);
+  return el("div",{},crumb(["Accueil","accueil"],["Catalogue"]),el("h2",{class:"t",style:"margin-top:0"},"Catalogue"),
+    el("div",{class:"filters"},
+      sel([["Tous","Toutes catégories"],...Object.keys(CATS).map(c=>[c,c])],st.cat,v=>st.cat=v,"Catégorie"),
+      sel([["Tous","Toutes boutiques"],...st.shops.map(s=>[s.id,s.nom])],st.shopF,v=>st.shopF=v,"Boutique"),
+      sel([["Tous","Produits et services"],["produit","Produits"],["service","Services"]],st.type,v=>st.type=v,"Type"),
+      sel([["priorite","Tri : priorité"],["prix_asc","Prix croissant"],["prix_desc","Prix décroissant"],["nouveau","Nouveautés"]],st.sort,v=>st.sort=v,"Tri")),
+    el("p",{class:"meta"},items.length+" résultat(s)"+(st.q?" pour « "+st.q+" »":"")),grid(items,false,"Aucun article ne correspond."));
+}
+
+/* --- #produit/:id --- */
+function productView(id){
+  const it=find(id);
+  if(!it)return el("div",{},crumb(["Accueil","accueil"],["Catalogue","catalogue"],["Introuvable"]),el("div",{class:"empty"},st.loading?"Chargement…":"Cet article n’existe plus."));
+  const shop=shopById(it.sid),opts=sizeOpts(it);let size=opts.length===1?opts[0]:"",qty=1;
+  const main=el("img",{class:"gmain",src:it.imgs[0]||"",alt:it.name});
+  const gal=it.imgs.length?el("div",{},main,el("div",{class:"thumbs"},it.imgs.map((s,i)=>el("img",{class:"gth",src:s,alt:"Photo "+(i+1),onclick:()=>{main.src=s}})))):el("div",{class:"ph"},el("div",{class:"nop"},"Pas de photo"));
+  const sz=el("div",{class:"chips",style:"flex-wrap:wrap"});
+  if(opts.length>1)opts.forEach(o=>sz.append(el("button",{class:"chip","aria-pressed":"false",onclick:e=>{size=o;sz.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c===e.currentTarget)))}},o)));
+  const qv=el("b",{},"1");
+  const need=()=>{if(opts.length>1&&!size){toast("Choisissez une option.");return false}return true};
+  const put=()=>{const l=cart.find(x=>x.id===it.id&&x.size===size);if(l)l.qty+=qty;else cart.push({id:it.id,size,qty});updateBar();const b=$("#cartbtn");if(b)b.textContent="🛒 Panier ("+count()+")"};
+  const panel=el("div",{class:"desc"}),tabs=el("div",{class:"chips"});
+  const show=k=>{
+    tabs.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.k===k)));
+    panel.replaceChildren();
+    if(k==="d")panel.append(it.desc||"Pas de description.");
+    else{const f=(it.feats||[]).filter(x=>x.n&&x.v);panel.append(f.length?el("dl",{class:"dl"},f.flatMap(x=>[el("dt",{},x.n),el("dd",{},x.v)])):"Aucune caractéristique renseignée.")}
+  };
+  [["d","Description"],["c","Caractéristiques"]].forEach(([k,l])=>tabs.append(el("button",{class:"chip","data-k":k,"aria-pressed":"false",onclick:()=>show(k)},l)));
+  show("d");
+  return el("div",{},crumb(["Accueil","accueil"],["Catalogue","catalogue"],[it.name]),
+    el("div",{class:"pg"},gal,el("div",{},
+      el("h2",{style:"margin:0 0 4px;font:600 22px/1.2 'Unbounded',system-ui,sans-serif"},it.name),el("div",{class:"pr",style:"font-size:20px"},money(it.price)),
+      el("div",{class:"meta"},typeLabel(it.type)+" · "+it.cat),
+      shop?el("div",{class:"hero",style:"margin:12px 0;padding:12px"},el("small",{class:"tag"},"Vendu par"),el("div",{},el("b",{},shop.nom)," ",el("button",{class:"link",onclick:()=>goto("boutique/"+shop.slug)},"Voir la boutique"))):null,
+      opts.length>1?el("label",{},"Option / taille"):null,opts.length>1?sz:null,
+      el("div",{class:"qc"},el("span",{},"Quantité"),el("button",{"aria-label":"Moins",onclick:()=>{if(qty>1){qty--;qv.textContent=qty}}},"−"),qv,el("button",{"aria-label":"Plus",onclick:()=>{qty++;qv.textContent=qty}},"+")),
+      el("button",{class:"btn full",onclick:()=>{if(need()){put();toast("Ajouté au panier ✓")}}},"Ajouter au panier"),
+      el("button",{class:"btn sec full",style:"margin-top:8px",onclick:()=>{if(!need())return;put();ck.sid=it.sid||"";ck.step=1;goto("commande")}},"Commander maintenant"),
+      shop?el("button",{class:"btn sec full",style:"margin-top:8px",onclick:()=>openChat(shop)},"💬 Discuter avec le vendeur"):null,
+      el("div",{style:"margin-top:10px"},el("button",{class:"link",onclick:()=>reportModal("produit",it.id,it.name)},"Signaler ce produit ou un abus")))),
+    tabs,panel);
+}
+
+/* --- #panier --- */
+function cartView(){
+  cleanCart();persist();const g=cartShops(),ids=Object.keys(g);
+  const box=el("div",{},crumb(["Accueil","accueil"],["Panier"]),el("h2",{class:"t",style:"margin-top:0"},"Mon panier"));
+  if(!ids.length){box.append(el("div",{class:"empty"},"Votre panier est vide."),el("button",{class:"btn",onclick:()=>goto("catalogue")},"Voir le catalogue"));return box}
+  const chg=(l,d)=>{l.qty+=d;cleanCart();persist();render()};
+  ids.forEach(sid=>{
+    const shop=shopById(sid),lines=g[sid];
+    box.append(el("h3",{class:"gt"},shop?shop.nom:BRAND));
+    lines.forEach(l=>{
+      const it=find(l.id),im=it.imgs[0];
+      box.append(el("div",{class:"line"},im?el("img",{src:im,alt:it.name}):el("div",{class:"nop"},"–"),
+        el("div",{},el("p",{},it.name),l.size?el("p",{class:"meta"},"Option : "+l.size):null,el("div",{class:"qty"},el("button",{"aria-label":"Retirer un",onclick:()=>chg(l,-1)},"−"),el("span",{},String(l.qty)),el("button",{"aria-label":"Ajouter un",onclick:()=>chg(l,1)},"+"))),
+        el("strong",{},fmt(lineTotal(l)))));
+    });
+    box.append(el("div",{class:"tot"},el("span",{},"Sous-total"),el("span",{},fmt(lines.reduce((s,l)=>s+lineTotal(l),0)))),
+      el("button",{class:"btn full",onclick:()=>{ck.sid=sid;ck.step=1;goto("commande")}},"Commander auprès de "+(shop?shop.nom:BRAND)));
+  });
+  box.append(el("div",{class:"tot",style:"margin-top:24px"},el("span",{},"Total du panier"),el("span",{},fmt(total()))),el("button",{class:"btn sec sm",onclick:()=>{cart=[];persist();render()}},"Vider le panier"));
+  return box;
+}
+
+/* --- #commande : Livraison -> Paiement -> Confirmation --- */
+function checkoutView(){
+  cleanCart();const g=cartShops(),ids=Object.keys(g);
+  if(!g[ck.sid]&&ids.length===1)ck.sid=ids[0];
+  if(!g[ck.sid])return el("div",{},crumb(["Accueil","accueil"],["Panier","panier"],["Commande"]),el("div",{class:"empty"},ids.length?"Choisissez d’abord la boutique à commander depuis votre panier.":"Votre panier est vide."),el("button",{class:"btn",onclick:()=>goto(ids.length?"panier":"catalogue")},ids.length?"Retour au panier":"Voir le catalogue"));
+  const shop=shopById(ck.sid),lines=g[ck.sid];if(!ck.phone)ck.phone=phoneOfUser();
+  const field=(l,k,ph,type)=>{const i=el(type==="area"?"textarea":"input",{placeholder:ph,value:ck[k]||"",rows:"2"});if(type==="area")i.value=ck[k]||"";i.addEventListener("input",()=>{ck[k]=i.value});return[el("label",{},l),i]};
+  const step=n=>{ck.step=n;render()};
+  const body=el("div");
+  if(ck.step===1){
+    body.append(el("h3",{},"Livraison"),...field("Nom complet","name","Votre nom"),...field("Téléphone (WhatsApp)","phone","+237 6XX XX XX XX"),...field("Ville / quartier","city","Douala, Akwa"),...field("Adresse ou point de repère","addr","Près de…"),...field("Note pour le vendeur (facultatif)","note","","area"),
+      el("button",{class:"btn full",style:"margin-top:16px",onclick:()=>{if(ck.name.trim().length<2||ck.phone.replace(/\D/g,"").length<8||!ck.city.trim()){toast("Renseignez nom, téléphone et ville.");return}step(2)}},"Continuer"));
+  }else if(ck.step===2){
+    body.append(el("h3",{},"Mode de paiement"));
+    ["Orange Money","MTN MoMo","Paiement à la livraison"].forEach(p=>{
+      const r=el("input",{type:"radio",name:"pay",value:p});r.checked=ck.pay===p;r.addEventListener("change",()=>{ck.pay=p});
+      body.append(el("label",{class:"opt"},r,p));
+    });
+    body.append(el("p",{class:"meta"},"Pour Orange Money et MTN MoMo, le vendeur vous enverra son numéro sur WhatsApp. Ne payez qu’après sa confirmation."),
+      el("div",{class:"row"},el("button",{class:"btn sec",onclick:()=>step(1)},"Retour"),el("button",{class:"btn",onclick:()=>step(3)},"Continuer")));
+  }else{
+    const d=(shop&&shop.whatsapp||"").replace(/\D/g,"");
+    body.append(el("h3",{},"Confirmation"));
+    lines.forEach(l=>{const it=find(l.id);body.append(el("div",{class:"tot",style:"font-weight:500;margin:6px 0"},el("span",{},l.qty+" × "+it.name+(l.size?" ("+l.size+")":"")),el("span",{},fmt(lineTotal(l)))))});
+    body.append(el("div",{class:"tot"},el("span",{},"Total"),el("span",{},fmt(lines.reduce((s,l)=>s+lineTotal(l),0)))),
+      el("p",{class:"meta"},"Livraison : "+ck.name+", "+ck.phone+", "+[ck.city,ck.addr].filter(Boolean).join(", ")),el("p",{class:"meta"},"Paiement : "+ck.pay));
+    if(!d)body.append(el("p",{class:"err"},"Cette boutique n’a pas de numéro WhatsApp : utilisez le chat avec le vendeur."));
+    body.append(el("div",{class:"row"},el("button",{class:"btn sec",onclick:()=>step(2)},"Retour"),
+      d?el("button",{class:"btn",onclick:()=>{
+        const msg=waMsg(shop,lines)+"\n\n— Client —\nNom : "+ck.name+"\nTéléphone : "+ck.phone+"\nLivraison : "+[ck.city,ck.addr].filter(Boolean).join(", ")+(ck.note?"\nNote : "+ck.note:"")+"\nPaiement : "+ck.pay;
+        window.open("https://wa.me/"+d+"?text="+encodeURIComponent(msg),"_blank","noopener");
+        cart=cart.filter(l=>!lines.includes(l));persist();ck.step=1;ck.sid="";toast("Commande envoyée sur WhatsApp.");goto("accueil");render();
+      }},"Envoyer la commande sur WhatsApp"):null));
+  }
+  return el("div",{},crumb(["Accueil","accueil"],["Panier","panier"],["Commande"]),el("h2",{class:"t",style:"margin-top:0"},"Commande · "+(shop?shop.nom:BRAND)),
+    el("div",{class:"steps"},["1. Livraison","2. Paiement","3. Confirmation"].map((t,i)=>el("span",{class:ck.step===i+1?"on":""},t))),body);
+}
+
+function render(){
+  const app=$("#app");app.replaceChildren();const r=route();let view;
+  if(r.v==="boutique"){
+    if(r.item){goto("produit/"+r.item);return}
+    const s=shopBySlug(r.slug);
+    view=s?shopView(s):el("div",{},el("button",{class:"btn sec sm",onclick:()=>goto("accueil")},"← Retour à l’accueil"),el("div",{class:"empty"},st.loading?"Chargement…":"Cette boutique n’existe pas ou a été supprimée."));
+  }else view=({accueil:homeView,catalogue:catalogView,produit:()=>productView(r.id),panier:cartView,commande:checkoutView})[r.v]();
+  app.append(header(),el("main",{},view),el("footer",{},el("button",{class:"link",onclick:()=>reportModal("site",null,"")},"Signaler un problème ou un abus"),el("div",{},"© "+BRAND)));
   updateBar();
-  if(!r.item)st.opened="";else if(st.opened!==r.item){const it=find(r.item);if(it){st.opened=r.item;openItem(it)}}
 }
 window.addEventListener("hashchange",()=>{window.scrollTo(0,0);render()});
 render();
 loadAll();
+loadSite();
 </script>
 </body>
 </html>
