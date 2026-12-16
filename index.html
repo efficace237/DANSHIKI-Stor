@@ -152,7 +152,9 @@ const closeModals=()=>document.querySelectorAll("#mod .ov").forEach(m=>m.remove(
 
 /* ===== Données ===== */
 const productFromRow=r=>({id:r.id,sid:r.boutique_id,name:r.nom,price:String(r.prix??""),type:r.type||"produit",cat:r.categorie||"Autre",desc:r.description||"",sizes:r.tailles||"",prio:r.priority||0,at:r.created_at||"",imgs:Array.isArray(r.photos)?r.photos:[],feats:(Array.isArray(r.caracteristiques)?r.caracteristiques:[]).map(c=>({n:c.nom,v:c.valeur}))});
+let loadGeneration=0;
 async function loadAll(){
+  const generation=++loadGeneration;
   if(!db){
     st.loading=false;
     render();
@@ -163,10 +165,16 @@ async function loadAll(){
       db.from("boutiques").select("*").order("created_at",{ascending:false}),
       db.from("produits").select("id,boutique_id,nom,prix,type,categorie,caracteristiques,description,tailles,photos,priority,created_at")
     ]);
+    if(generation!==loadGeneration)return;
     if(s.error)throw s.error;if(p.error)throw p.error;
-    st.shops=(s.data||[]).filter(shop=>!shop.suspended);
+    st.shops=(s.data||[]).filter(shop=>!shop.suspended||shop.owner_id===st.user?.id);
     st.items=(p.data||[]).map(productFromRow).filter(item=>!!shopById(item.sid)).reverse();
-  }catch(e){console.error("Chargement impossible :",e);toast("Impossible de charger le catalogue. Vérifiez le script SQL et les règles RLS.")}
+  }catch(e){
+    if(generation!==loadGeneration)return;
+    console.error("Chargement impossible :",e);
+    toast("Impossible de charger le catalogue. Vérifiez le script SQL et les règles RLS.");
+  }
+  if(generation!==loadGeneration)return;
   st.loading=false;render();
 }
 function storagePath(url){const mk="/storage/v1/object/public/photos/",i=url.indexOf(mk);return i<0?null:decodeURIComponent(url.slice(i+mk.length))}
@@ -324,8 +332,8 @@ function authModal(){
 
 async function loadProfile(){st.avatar="";st.role="";if(st.user){const {data}=await db.from("profiles").select("avatar_url,role").eq("id",st.user.id).maybeSingle();st.avatar=(data&&data.avatar_url)||"";st.role=(data&&data.role)||""}render()}
 if(db){
-  db.auth.onAuthStateChange((_e,session)=>{st.user=session?session.user:null;render();setTimeout(loadProfile,0)});
-  db.auth.getSession().then(({data})=>{st.user=data.session?data.session.user:null;render();loadProfile()});
+  db.auth.onAuthStateChange((_e,session)=>{st.user=session?session.user:null;render();setTimeout(loadAll,0);setTimeout(loadProfile,0)});
+  db.auth.getSession().then(({data})=>{st.user=data.session?data.session.user:null;render();loadAll();loadProfile()});
 }
 
 /* ===== Formulaires vendeur ===== */
@@ -787,7 +795,7 @@ function render(){
 }
 window.addEventListener("hashchange",()=>{window.scrollTo(0,0);render()});
 render();
-loadAll();
+if(!db)loadAll();
 loadSite();
 </script>
 </body>
