@@ -141,7 +141,7 @@ const slugify=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
 const shopById=id=>st.shops.find(s=>s.id===id);
 const shopBySlug=sl=>st.shops.find(s=>s.slug===sl);
 const myShop=()=>st.user?st.shops.find(s=>s.owner_id===st.user.id):null;
-const find=id=>st.items.find(i=>i.id===id);
+const find=id=>st.items.find(i=>String(i.id)===String(id));
 const sizeOpts=it=>(it.sizes||"").split(/[,;/]+/).map(s=>s.trim()).filter(Boolean);
 const typeLabel=t=>t==="service"?"Service":"Produit";
 const shareUrl=s=>location.origin+location.pathname+"#boutique/"+s.slug;
