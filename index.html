@@ -111,6 +111,9 @@ footer{padding:8px 16px 40px;text-align:center;color:var(--mut);font-size:14px}
 <div id="mod"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\\/script>')}
+</script>
+<script>
 "use strict";
 /* ===== Configuration Supabase (inchangée) ===== */
 const SUPABASE_URL="https://rybvizssxnmzcqutlvxy.supabase.co";

@@ -38,6 +38,9 @@ input,select{font:inherit;color:var(--fg);background:var(--surf);border:1px soli
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\\/script>')}
+</script>
+<script>
 "use strict";
 /* Même projet Supabase que le site. L'accès est protégé par les règles RLS : role = 'admin' dans profiles. */
 let db=null;
