@@ -132,6 +132,7 @@ const ACTS=["Mode & Danshiki","Services","Électronique","Alimentation","Beauté
 const st={shops:[],items:[],user:null,loading:true,q:"",act:"Tous"};
 let cart=[];
 try{cart=JSON.parse(localStorage.getItem("danshki-cart")||"[]")}catch(e){cart=[]}
+let catalogLoaded=false;
 
 const $=(s,p=document)=>p.querySelector(s);
 function el(t,p={},...k){const e=document.createElement(t);for(const a in p){if(a==="class")e.className=p[a];else if(a.startsWith("on"))e.addEventListener(a.slice(2),p[a]);else e.setAttribute(a,p[a])}for(const c of k.flat())if(c!=null)e.append(c);return e}
@@ -155,6 +156,7 @@ const productFromRow=r=>({id:r.id,sid:r.boutique_id,name:r.nom,price:String(r.pr
 let loadGeneration=0;
 async function loadAll(){
   const generation=++loadGeneration;
+  catalogLoaded=false;
   if(!db){
     st.loading=false;
     render();
@@ -169,6 +171,7 @@ async function loadAll(){
     if(s.error)throw s.error;if(p.error)throw p.error;
     st.shops=(s.data||[]).filter(shop=>!shop.suspended||shop.owner_id===st.user?.id);
     st.items=(p.data||[]).map(productFromRow).filter(item=>!!shopById(item.sid)).reverse();
+    catalogLoaded=true;
   }catch(e){
     if(generation!==loadGeneration)return;
     console.error("Chargement impossible :",e);
@@ -226,7 +229,7 @@ async function deleteProduct(it,btn){
 
 /* ===== Panier (groupé par boutique) ===== */
 function persist(){try{localStorage.setItem("danshki-cart",JSON.stringify(cart))}catch(e){}}
-function cleanCart(){cart=cart.filter(l=>find(l.id)&&l.qty>0)}
+function cleanCart(){if(catalogLoaded)cart=cart.filter(l=>find(l.id)&&l.qty>0)}
 const lineTotal=l=>(Number(find(l.id).price)||0)*l.qty;
 const total=()=>cart.reduce((s,l)=>s+lineTotal(l),0);
 const count=()=>cart.reduce((s,l)=>s+l.qty,0);
