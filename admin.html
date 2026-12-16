@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Administration – DANSHKI Stor</title>
+<link rel="icon" href="data:,">
 <style>
 :root{--bg:#f1f2f5;--fg:#13151c;--mut:#666b78;--surf:#fff;--line:#dcdee5;--ac:#2b3fd6;--acfg:#fff;--err:#a21c1c;box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1117;--fg:#eef0f6;--mut:#9aa0b0;--surf:#1a1d27;--line:#2c303d;--ac:#8c9bff;--acfg:#0f1117;--err:#ff9a9a}}
@@ -39,7 +40,11 @@ input,select{font:inherit;color:var(--fg);background:var(--surf);border:1px soli
 <script>
 "use strict";
 /* Même projet Supabase que le site. L'accès est protégé par les règles RLS : role = 'admin' dans profiles. */
-const db=window.supabase.createClient("https://rybvizssxnmzcqutlvxy.supabase.co","sb_publishable_wLBSG5H0erRK2Dyn2CroQQ_21olgeXV");
+let db=null;
+try{
+  if(!window.supabase||typeof window.supabase.createClient!=="function")throw new Error("SDK Supabase indisponible");
+  db=window.supabase.createClient("https://rybvizssxnmzcqutlvxy.supabase.co","sb_publishable_wLBSG5H0erRK2Dyn2CroQQ_21olgeXV");
+}catch(e){console.error("Initialisation Supabase :",e)}
 const $=(s,p=document)=>p.querySelector(s);
 function el(t,p={},...k){const e=document.createElement(t);for(const a in p){if(a==="class")e.className=p[a];else if(a.startsWith("on"))e.addEventListener(a.slice(2),p[a]);else e.setAttribute(a,p[a])}for(const c of k.flat())if(c!=null)e.append(c);return e}
 const toast=m=>{const t=el("div",{class:"toast",role:"status"},m);document.body.append(t);setTimeout(()=>t.remove(),3000)};
@@ -65,6 +70,10 @@ function showLogin(msg){
   app.replaceChildren(el("div",{class:"login"},el("h1",{},"Administration"),el("label",{},"Identifiant"),idf,el("label",{},"Mot de passe"),el("div",{class:"pw"},pw,eye),err,go));
 }
 async function start(){
+  if(!db){
+    app.replaceChildren(el("div",{class:"login"},el("h1",{},"Administration"),el("p",{class:"err"},"Le service de données n’a pas pu être chargé."),el("button",{class:"btn",style:"width:100%;margin-top:16px",onclick:()=>location.reload()},"Réessayer")));
+    return;
+  }
   const {data:{session}}=await db.auth.getSession();
   if(!session)return showLogin();
   const {data}=await db.from("profiles").select("role").eq("id",session.user.id).maybeSingle();

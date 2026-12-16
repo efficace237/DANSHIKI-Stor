@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Marketplace locale pour acheter et vendre des produits et services au Cameroun.">
 <title>DANSHKI Stor – Marketplace</title>
+<link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -113,7 +115,13 @@ footer{padding:8px 16px 40px;text-align:center;color:var(--mut);font-size:14px}
 /* ===== Configuration Supabase (inchangée) ===== */
 const SUPABASE_URL="https://rybvizssxnmzcqutlvxy.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_wLBSG5H0erRK2Dyn2CroQQ_21olgeXV";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+let db=null;
+try{
+  if(!window.supabase||typeof window.supabase.createClient!=="function")throw new Error("SDK Supabase indisponible");
+  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+}catch(e){
+  console.error("Initialisation Supabase :",e);
+}
 
 /* ===== État et utilitaires ===== */
 const CUR="FCFA";let BRAND="DANSHKI Stor",SITE_LOGO="";
@@ -142,13 +150,19 @@ const closeModals=()=>document.querySelectorAll("#mod .ov").forEach(m=>m.remove(
 /* ===== Données ===== */
 const productFromRow=r=>({id:r.id,sid:r.boutique_id,name:r.nom,price:String(r.prix??""),type:r.type||"produit",cat:r.categorie||"Autre",desc:r.description||"",sizes:r.tailles||"",prio:r.priority||0,at:r.created_at||"",imgs:Array.isArray(r.photos)?r.photos:[],feats:(Array.isArray(r.caracteristiques)?r.caracteristiques:[]).map(c=>({n:c.nom,v:c.valeur}))});
 async function loadAll(){
+  if(!db){
+    st.loading=false;
+    render();
+    return;
+  }
   try{
     const [s,p]=await Promise.all([
       db.from("boutiques").select("*").order("created_at",{ascending:false}),
       db.from("produits").select("id,boutique_id,nom,prix,type,categorie,caracteristiques,description,tailles,photos,priority,created_at")
     ]);
     if(s.error)throw s.error;if(p.error)throw p.error;
-    st.shops=s.data;st.items=p.data.map(productFromRow).reverse();
+    st.shops=(s.data||[]).filter(shop=>!shop.suspended);
+    st.items=(p.data||[]).map(productFromRow).filter(item=>!!shopById(item.sid)).reverse();
   }catch(e){console.error("Chargement impossible :",e);toast("Impossible de charger le catalogue. Vérifiez le script SQL et les règles RLS.")}
   st.loading=false;render();
 }
@@ -306,8 +320,10 @@ function authModal(){
 }
 
 async function loadProfile(){st.avatar="";st.role="";if(st.user){const {data}=await db.from("profiles").select("avatar_url,role").eq("id",st.user.id).maybeSingle();st.avatar=(data&&data.avatar_url)||"";st.role=(data&&data.role)||""}render()}
-db.auth.onAuthStateChange((_e,session)=>{st.user=session?session.user:null;render();setTimeout(loadProfile,0)});
-db.auth.getSession().then(({data})=>{st.user=data.session?data.session.user:null;render();loadProfile()});
+if(db){
+  db.auth.onAuthStateChange((_e,session)=>{st.user=session?session.user:null;render();setTimeout(loadProfile,0)});
+  db.auth.getSession().then(({data})=>{st.user=data.session?data.session.user:null;render();loadProfile()});
+}
 
 /* ===== Formulaires vendeur ===== */
 const CATS={"Mode & Vêtements":["Tailles","Matière / tissu","Couleur","Genre"],"Téléphones & Électronique":["Marque","Modèle","Stockage (Go)","État","Garantie"],"Beauté & Cosmétique":[],"Alimentation":[],"Services & Prestations":["Délai / disponibilité","Zone d’intervention","Mode"],"Autre":[]};
@@ -592,7 +608,7 @@ const phoneOfUser=()=>{const m=((st.user&&st.user.email)||"").match(/^(\d+)@tel\
 let ck={sid:"",step:1,name:"",phone:"",city:"",addr:"",note:"",pay:"Orange Money"};
 const crumb=(...p)=>el("nav",{class:"crumb","aria-label":"Fil d’Ariane"},p.flatMap((x,i)=>[i?el("span",{},"›"):null,x[1]?el("a",{href:"#"+x[1]},x[0]):el("b",{},x[0])]));
 const shopCard=s=>el("button",{class:"shop",onclick:()=>goto("boutique/"+s.slug)},s.logo_url?el("img",{class:"lg",src:s.logo_url,alt:""}):null,el("b",{},s.nom),el("span",{class:"tag"},(pr(s)>0?"⭐ ":"")+s.activite));
-async function loadSite(){try{const {data}=await db.from("site_settings").select("site_name,logo_url").eq("id",1).maybeSingle();if(data){BRAND=data.site_name||BRAND;SITE_LOGO=data.logo_url||"";document.title=BRAND;render()}}catch(e){}}
+async function loadSite(){if(!db)return;try{const {data}=await db.from("site_settings").select("site_name,logo_url").eq("id",1).maybeSingle();if(data){BRAND=data.site_name||BRAND;SITE_LOGO=data.logo_url||"";document.title=BRAND;render()}}catch(e){}}
 
 /* --- Signalement --- */
 function reportModal(tt,tid,label){
@@ -742,7 +758,8 @@ function checkoutView(){
     body.append(el("div",{class:"row"},el("button",{class:"btn sec",onclick:()=>step(2)},"Retour"),
       d?el("button",{class:"btn",onclick:()=>{
         const msg=waMsg(shop,lines)+"\n\n— Client —\nNom : "+ck.name+"\nTéléphone : "+ck.phone+"\nLivraison : "+[ck.city,ck.addr].filter(Boolean).join(", ")+(ck.note?"\nNote : "+ck.note:"")+"\nPaiement : "+ck.pay;
-        window.open("https://wa.me/"+d+"?text="+encodeURIComponent(msg),"_blank","noopener");
+        const opened=window.open("https://wa.me/"+d+"?text="+encodeURIComponent(msg),"_blank","noopener");
+        if(!opened){toast("La fenêtre WhatsApp a été bloquée. Autorisez les fenêtres puis réessayez.");return}
         cart=cart.filter(l=>!lines.includes(l));persist();ck.step=1;ck.sid="";toast("Commande envoyée sur WhatsApp.");goto("accueil");render();
       }},"Envoyer la commande sur WhatsApp"):null));
   }
@@ -752,6 +769,11 @@ function checkoutView(){
 
 function render(){
   const app=$("#app");app.replaceChildren();const r=route();let view;
+  if(!db){
+    view=el("div",{class:"empty"},el("h2",{},"Chargement du site impossible"),
+      el("p",{},"Le service de données n’a pas pu être chargé."),
+      el("button",{class:"btn",onclick:()=>location.reload()},"Réessayer"));
+  }else
   if(r.v==="boutique"){
     if(r.item){goto("produit/"+r.item);return}
     const s=shopBySlug(r.slug);
