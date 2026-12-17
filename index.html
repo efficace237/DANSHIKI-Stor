@@ -133,6 +133,7 @@ const st={shops:[],items:[],user:null,loading:true,q:"",act:"Tous"};
 let cart=[];
 try{cart=JSON.parse(localStorage.getItem("danshki-cart")||"[]")}catch(e){cart=[]}
 let catalogLoaded=false;
+let catalogError="";
 
 const $=(s,p=document)=>p.querySelector(s);
 function el(t,p={},...k){const e=document.createElement(t);for(const a in p){if(a==="class")e.className=p[a];else if(a.startsWith("on"))e.addEventListener(a.slice(2),p[a]);else e.setAttribute(a,p[a])}for(const c of k.flat())if(c!=null)e.append(c);return e}
@@ -154,18 +155,25 @@ const closeModals=()=>document.querySelectorAll("#mod .ov").forEach(m=>m.remove(
 /* ===== Données ===== */
 const productFromRow=r=>({id:r.id,sid:r.boutique_id,name:r.nom,price:String(r.prix??""),type:r.type||"produit",cat:r.categorie||"Autre",desc:r.description||"",sizes:r.tailles||"",prio:r.priority||0,at:r.created_at||"",imgs:Array.isArray(r.photos)?r.photos:[],feats:(Array.isArray(r.caracteristiques)?r.caracteristiques:[]).map(c=>({n:c.nom,v:c.valeur}))});
 let loadGeneration=0;
+const CATALOG_TIMEOUT_MS=15000;
 async function loadAll(){
   const generation=++loadGeneration;
   catalogLoaded=false;
+  catalogError="";
+  st.loading=true;
   if(!db){
     st.loading=false;
     render();
     return;
   }
+  let timeout;
   try{
-    const [s,p]=await Promise.all([
-      db.from("boutiques").select("*").order("created_at",{ascending:false}),
-      db.from("produits").select("id,boutique_id,nom,prix,type,categorie,caracteristiques,description,tailles,photos,priority,created_at")
+    const [s,p]=await Promise.race([
+      Promise.all([
+        db.from("boutiques").select("*").order("created_at",{ascending:false}),
+        db.from("produits").select("id,boutique_id,nom,prix,type,categorie,caracteristiques,description,tailles,photos,priority,created_at")
+      ]),
+      new Promise((_,reject)=>{timeout=setTimeout(()=>reject(new Error("CATALOG_TIMEOUT")),CATALOG_TIMEOUT_MS)})
     ]);
     if(generation!==loadGeneration)return;
     if(s.error)throw s.error;if(p.error)throw p.error;
@@ -175,10 +183,25 @@ async function loadAll(){
   }catch(e){
     if(generation!==loadGeneration)return;
     console.error("Chargement impossible :",e);
-    toast("Impossible de charger le catalogue. Vérifiez le script SQL et les règles RLS.");
+    catalogError=e.message==="CATALOG_TIMEOUT"
+      ?"Le catalogue met trop de temps à répondre. Vérifiez votre connexion puis réessayez."
+      :"Impossible de charger le catalogue. Vérifiez votre connexion puis réessayez.";
+  }finally{
+    clearTimeout(timeout);
   }
   if(generation!==loadGeneration)return;
   st.loading=false;render();
+}
+function catalogNotice(emptyMessage){
+  const box=el("div",{class:"empty",role:"status"});
+  if(st.loading){box.textContent="Chargement…";return box}
+  if(catalogError){
+    const retry=el("button",{class:"btn",onclick:()=>{retry.disabled=true;loadAll()} },"Réessayer");
+    box.append(el("p",{},catalogError),retry);
+    return box;
+  }
+  box.textContent=emptyMessage;
+  return box;
 }
 function storagePath(url){const mk="/storage/v1/object/public/photos/",i=url.indexOf(mk);return i<0?null:decodeURIComponent(url.slice(i+mk.length))}
 async function uploadPhoto(dataUrl){
@@ -584,7 +607,7 @@ function productCard(it,mine){
 }
 function grid(items,mine,emptyMsg){
   const g=el("div",{class:"grid"});
-  if(!items.length){g.style.display="block";g.append(el("div",{class:"empty"},st.loading?"Chargement…":emptyMsg))}
+  if(!items.length){g.style.display="block";g.append(catalogNotice(emptyMsg))}
   else items.forEach(i=>g.append(productCard(i,mine)));
   return g;
 }
@@ -665,7 +688,7 @@ function homeView(){
       el("div",{class:"row"},el("button",{class:"btn sec",onclick:()=>goto("catalogue")},"Voir le catalogue"),st.user&&!myShop()?el("button",{class:"btn sec",onclick:()=>shopForm(null)},"Créer ma boutique"):null)),
     el("div",{class:"pts"},pts.map(([i,t,d])=>el("div",{class:"pt"},el("span",{},i),el("b",{},t),el("small",{},d)))),
     el("h2",{class:"t"},"Boutiques mises en avant"),
-    shops.length?el("div",{class:"shops"},shops.map(shopCard)):el("div",{class:"empty"},st.loading?"Chargement…":"Aucune boutique pour l’instant."),
+    shops.length?el("div",{class:"shops"},shops.map(shopCard)):catalogNotice("Aucune boutique pour l’instant."),
     el("h2",{class:"t"},"Produits et services à la une"),grid(items,false,"Aucun article pour l’instant."),
     el("div",{style:"text-align:center;margin-top:16px"},el("button",{class:"btn sec",onclick:()=>goto("catalogue")},"Voir tout le catalogue")));
 }
@@ -688,7 +711,7 @@ function catalogView(){
 /* --- #produit/:id --- */
 function productView(id){
   const it=find(id);
-  if(!it)return el("div",{},crumb(["Accueil","accueil"],["Catalogue","catalogue"],["Introuvable"]),el("div",{class:"empty"},st.loading?"Chargement…":"Cet article n’existe plus."));
+  if(!it)return el("div",{},crumb(["Accueil","accueil"],["Catalogue","catalogue"],["Introuvable"]),catalogNotice("Cet article n’existe plus."));
   const shop=shopById(it.sid),opts=sizeOpts(it);let size=opts.length===1?opts[0]:"",qty=1;
   const main=el("img",{class:"gmain",src:it.imgs[0]||"",alt:it.name});
   const gal=it.imgs.length?el("div",{},main,el("div",{class:"thumbs"},it.imgs.map((s,i)=>el("img",{class:"gth",src:s,alt:"Photo "+(i+1),onclick:()=>{main.src=s}})))):el("div",{class:"ph"},el("div",{class:"nop"},"Pas de photo"));
@@ -791,7 +814,7 @@ function render(){
   if(r.v==="boutique"){
     if(r.item){goto("produit/"+r.item);return}
     const s=shopBySlug(r.slug);
-    view=s?shopView(s):el("div",{},el("button",{class:"btn sec sm",onclick:()=>goto("accueil")},"← Retour à l’accueil"),el("div",{class:"empty"},st.loading?"Chargement…":"Cette boutique n’existe pas ou a été supprimée."));
+    view=s?shopView(s):el("div",{},el("button",{class:"btn sec sm",onclick:()=>goto("accueil")},"← Retour à l’accueil"),catalogNotice("Cette boutique n’existe pas ou a été supprimée."));
   }else view=({accueil:homeView,catalogue:catalogView,produit:()=>productView(r.id),panier:cartView,commande:checkoutView})[r.v]();
   app.append(header(),el("main",{},view),el("footer",{},el("button",{class:"link",onclick:()=>reportModal("site",null,"")},"Signaler un problème ou un abus"),el("div",{},"© "+BRAND)));
   updateBar();
