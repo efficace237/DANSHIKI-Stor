@@ -178,7 +178,7 @@ async function loadAll(){
     if(generation!==loadGeneration)return;
     if(s.error)throw s.error;if(p.error)throw p.error;
     st.shops=(s.data||[]).filter(shop=>!shop.suspended||shop.owner_id===st.user?.id);
-    st.items=(p.data||[]).map(productFromRow).filter(item=>!!shopById(item.sid)).reverse();
+    st.items=(p.data||[]).map(productFromRow).reverse();
     catalogLoaded=true;
   }catch(e){
     if(generation!==loadGeneration)return;
