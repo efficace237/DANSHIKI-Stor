@@ -51,10 +51,11 @@ label{display:block;font-size:13.5px;font-weight:600;margin:12px 0 4px}
 .color-inputs input[type=text]{width:100px;padding:6px 8px;font-size:12.5px}
 .preset{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .preset button{border:1px solid var(--line);background:var(--surf);color:var(--fg);border-radius:8px;padding:6px 10px;font-size:12.5px;cursor:pointer}
-.login-preview{position:relative;height:170px;border-radius:12px;overflow:hidden;border:1px solid var(--line);display:grid;place-items:center;color:#fff;text-align:center;font-weight:700}
+.login-preview{position:relative;height:170px;border-radius:12px;overflow:hidden;border:1px solid var(--line);display:grid;place-items:center;color:#fff;text-align:center;font-weight:700;background:linear-gradient(135deg,#ff6600,#ff8c3a)}
 .login-preview video,.login-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
 .login-preview .overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,0,0,.55),rgba(0,0,0,.35));z-index:1}
 .login-preview .content{position:relative;z-index:2;padding:10px;max-width:80%}
+.thumb-prev{width:140px;height:80px;border-radius:8px;object-fit:cover;background:var(--bg);display:block;margin-top:6px}
 .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700}
 .badge.en_attente{background:#fff4e5;color:#b26a00}
 .badge.confirme{background:#e6f4ea;color:#0a7d32}
@@ -74,26 +75,47 @@ label{display:block;font-size:13.5px;font-weight:600;margin:12px 0 4px}
 <script>if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\\/script>')}</script>
 <script>
 "use strict";
+
+/* ========== CONFIG ========== */
+const SUPA_URL="https://rybvizssxnmzcqutlvxy.supabase.co";
+const SUPA_KEY="sb_publishable_wLBSG5H0erRK2Dyn2CroQQ_21olgeXV";
 let db=null;
 try{
   if(!window.supabase||typeof window.supabase.createClient!=="function")throw new Error("SDK Supabase indisponible");
-  db=window.supabase.createClient("https://rybvizssxnmzcqutlvxy.supabase.co","sb_publishable_wLBSG5H0erRK2Dyn2CroQQ_21olgeXV");
-}catch(e){console.error("Initialisation Supabase :",e)}
+  db=window.supabase.createClient(SUPA_URL,SUPA_KEY);
+}catch(e){console.error("Init Supabase :",e)}
+
+/* ========== STATE ========== */
+let me=null, tab="stats", SITE={};
+const app=document.getElementById("app");
+
+/* ========== HELPERS ========== */
 const $=(s,p=document)=>p.querySelector(s);
-function el(t,p={},...k){const e=document.createElement(t);for(const a in p){const v=p[a];if(v==null||v===false)continue;if(a==="class")e.className=v;else if(a==="style")e.style.cssText=v;else if(a.startsWith("on"))e.addEventListener(a.slice(2),v);else if(v===true)e.setAttribute(a,"");else e.setAttribute(a,v)}for(const c of k.flat())if(c!=null)e.append(c);return e}
+function el(t,p={},...k){
+  const e=document.createElement(t);
+  for(const a in p){
+    const v=p[a];if(v==null||v===false)continue;
+    if(a==="class")e.className=v;
+    else if(a==="style")e.style.cssText=v;
+    else if(a.startsWith("on"))e.addEventListener(a.slice(2),v);
+    else if(v===true)e.setAttribute(a,"");
+    else e.setAttribute(a,v);
+  }
+  for(const c of k.flat())if(c!=null)e.append(c);
+  return e;
+}
 const toast=m=>{const t=el("div",{class:"toast",role:"status"},m);document.body.append(t);setTimeout(()=>t.remove(),3000)};
 const uid=()=>{try{return crypto.randomUUID()}catch(e){return Date.now()+"-"+Math.random().toString(36).slice(2)}};
-const app=$("#app");let me=null,tab="stats",SITE={};
 const storagePath=u=>{const k="/storage/v1/object/public/photos/",i=(u||"").indexOf(k);return i<0?null:decodeURIComponent(u.slice(i+k.length))};
-function toLogin(id){
-  id=id.trim();if(id.includes("@"))return id.toLowerCase();
-  const d=id.replace(/[^\d+]/g,"");let x=d.startsWith("+")?d.slice(1):d.startsWith("00")?d.slice(2):"237"+d.replace(/^0+/,"");
-  x=x.replace(/\D/g,"");return x.length>=8&&x.length<=15?x+"@tel.danshki-stor.app":null;
-}
-async function fetchSite(){try{const {data}=await db.from("site_settings").select("*").eq("id",1).maybeSingle();SITE=data||{}}catch(e){console.error("site_settings :",e)}}
+const fileToDataUrl=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
+
+/* ========== UPLOAD ========== */
 async function uploadImg(dataUrl){
-  const blob=await(await fetch(dataUrl)).blob(),path=me.id+"/"+uid()+".jpg";
-  const {error}=await db.storage.from("photos").upload(path,blob,{contentType:"image/jpeg",cacheControl:"3600"});
+  const blob=await(await fetch(dataUrl)).blob();
+  const map={"image/gif":["gif","image/gif"],"image/png":["png","image/png"],"image/webp":["webp","image/webp"]};
+  const [ext,ct]=map[blob.type]||["jpg","image/jpeg"];
+  const path=me.id+"/"+uid()+"."+ext;
+  const {error}=await db.storage.from("photos").upload(path,blob,{contentType:ct,cacheControl:"3600"});
   if(error)throw error;
   return db.storage.from("photos").getPublicUrl(path).data.publicUrl;
 }
@@ -113,34 +135,65 @@ async function shrinkImg(file,max=1200){
   c.getContext("2d").drawImage(src,0,0,c.width,c.height);
   return c.toDataURL("image/jpeg",.85);
 }
+// GIF et WebP (potentiellement animés) : pas de compression, on garde l'animation intacte
+async function processImageFile(file,maxW){
+  if(file.size>8*1024*1024)throw new Error("Image trop lourde (max 8 Mo)");
+  return (file.type==="image/gif"||file.type==="image/webp")?await fileToDataUrl(file):await shrinkImg(file,maxW);
+}
+
+/* ========== LOGIN ========== */
+function toLogin(id){
+  id=id.trim();if(!id)return null;
+  if(id.includes("@"))return id.toLowerCase();
+  const d=id.replace(/[^\d+]/g,"");let x=d.startsWith("+")?d.slice(1):d.startsWith("00")?d.slice(2):"237"+d.replace(/^0+/,"");
+  x=x.replace(/\D/g,"");return x.length>=8&&x.length<=15?x+"@tel.danshki-stor.app":null;
+}
+async function fetchSite(){try{const {data}=await db.from("site_settings").select("*").eq("id",1).maybeSingle();SITE=data||{}}catch(e){console.error("site_settings:",e)}}
+
 function clearLoginBg(){const n=document.getElementById("login-bg");if(n)n.remove()}
 function applyLoginBg(){
   clearLoginBg();
   const t=SITE.login_bg_type||"gradient";
+  const vUrl=(SITE.login_bg_video_url||"").trim();
+  const iUrl=(SITE.login_bg_url||"").trim();
   let media=null;
-  if(t==="video"&&SITE.login_bg_video_url)media=el("video",{src:SITE.login_bg_video_url,autoplay:true,muted:true,loop:true,playsinline:true});
-  else if(t==="image"&&SITE.login_bg_url)media=el("img",{src:SITE.login_bg_url,alt:""});
+  if(t==="video"&&vUrl&&/\.gif(\?|$)/i.test(vUrl)){
+    // URL de type .gif dans le champ vidéo → on l'affiche en <img> (le GIF s'anime)
+    media=document.createElement("img");media.src=vUrl;media.alt="";
+  }else if(t==="video"&&vUrl){
+    media=document.createElement("video");
+    media.muted=true;media.defaultMuted=true;media.setAttribute("muted","");
+    media.playsInline=true;media.setAttribute("playsinline","");media.setAttribute("webkit-playsinline","");
+    media.loop=true;media.autoplay=true;media.preload="auto";
+    if(iUrl)media.poster=iUrl;
+    media.src=vUrl;
+  }else if(t==="image"&&iUrl){
+    media=document.createElement("img");media.src=iUrl;media.alt="";
+  }
   if(!media)return;
   media.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover";
   const ov=el("div",{style:"position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,0,0,.55),rgba(0,0,0,.35))"});
   const layer=el("div",{id:"login-bg",style:"position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none"},media,ov);
   document.body.insertBefore(layer,document.body.firstChild);
+  if(media.tagName==="VIDEO"){try{const p=media.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 }
+
 function showLogin(msg){
   clearLoginBg();applyLoginBg();
   const idf=el("input",{autocomplete:"username",placeholder:"E-mail ou numéro (+237 par défaut)",autocapitalize:"none"}),
     pw=el("input",{type:"password",autocomplete:"current-password",placeholder:"Mot de passe"}),
     eye=el("button",{type:"button",class:"eye","aria-label":"Afficher le mot de passe",onclick:()=>{const s=pw.type==="password";pw.type=s?"text":"password";eye.textContent=s?"🙈":"👁"}},"👁"),
-    err=el("p",{class:"err",role:"alert"},msg||""),go=el("button",{class:"btn",style:"width:100%;margin-top:16px"},"Se connecter");
+    err=el("p",{class:"err",role:"alert"},msg||""),
+    go=el("button",{class:"btn",style:"width:100%;margin-top:16px"},"Se connecter");
   go.addEventListener("click",async()=>{
     const email=toLogin(idf.value);if(!email){err.textContent="Identifiant invalide.";return}
     go.disabled=true;err.textContent="";
     const {error}=await db.auth.signInWithPassword({email,password:pw.value});
-    go.disabled=false;if(error){err.textContent="Identifiant ou mot de passe incorrect.";return}
+    go.disabled=false;
+    if(error){err.textContent="Identifiant ou mot de passe incorrect.";return}
     start();
   });
-  const title=SITE.login_title||"Administration";
-  const sub=SITE.login_subtitle||"";
+  const title=SITE.login_title||"Administration", sub=SITE.login_subtitle||"";
   app.replaceChildren(el("div",{class:"login"},
     el("h1",{style:"text-align:center"},title),
     sub?el("p",{style:"text-align:center;color:var(--mut);margin:0 0 8px"},sub):null,
@@ -148,6 +201,7 @@ function showLogin(msg){
     el("label",{},"Mot de passe"),el("div",{class:"pw"},pw,eye),
     err,go));
 }
+
 async function start(){
   clearLoginBg();
   if(!db){
@@ -163,6 +217,8 @@ async function start(){
   if(!data||data.role!=="admin"){await db.auth.signOut();return showLogin("Accès refusé : ce compte n’est pas administrateur.")}
   me=session.user;dash();
 }
+
+/* ========== DASHBOARD ========== */
 function dash(){
   clearLoginBg();
   const tabs=[
@@ -186,6 +242,8 @@ function dash(){
   app.replaceChildren(head,body);
   ({stats,appearance,content,boutiques,produits,bookings,users,reports,settings,exportTab})[tab](body);
 }
+
+/* ========== TAB : STATS ========== */
 async function stats(box){
   const tables=[["profiles","Utilisateurs"],["boutiques","Boutiques"],["produits","Produits / services"],
     ["service_bookings","Réservations"],["conversations","Conversations"],["messages","Messages"],["reports","Signalements"]];
@@ -209,6 +267,8 @@ async function stats(box){
     box.append(c);
   }
 }
+
+/* ========== TAB : APPARENCE ========== */
 async function appearance(box){
   const theme=Object.assign({
     primary:"#ff6600",primary_fg:"#ffffff",primary_soft:"#fff2e8",
@@ -216,12 +276,25 @@ async function appearance(box){
     dark_primary:"#ff7a1a",dark_bg:"#0f1117",dark_fg:"#eef0f6",dark_surface:"#1a1d27",
     dark_border:"#2c303d",dark_muted:"#9aa0b0"
   },SITE.theme||{});
+
+  /* --- Logo --- */
   let logo=SITE.logo_url||"";const oldLogo=logo;
-  const logoPrev=el("img",{alt:"Logo",style:"width:80px;height:80px;border-radius:12px;object-fit:cover;background:var(--bg);display:"+(logo?"":"none")});
+  const logoPrev=el("img",{alt:"Logo",class:"thumb-prev"});
+  logoPrev.style.width="80px";logoPrev.style.height="80px";logoPrev.style.borderRadius="12px";
+  logoPrev.style.display=logo?"block":"none";
   if(logo)logoPrev.src=logo;
   const logoFile=el("input",{type:"file",accept:"image/*","aria-label":"Nouveau logo"});
-  logoFile.addEventListener("change",async()=>{if(!logoFile.files[0])return;try{logo=await shrinkImg(logoFile.files[0],400);logoPrev.src=logo;logoPrev.style.display=""}catch(e){toast("Image illisible.")}});
+  logoFile.addEventListener("change",async()=>{
+    if(!logoFile.files[0])return;
+    try{
+      logo=await processImageFile(logoFile.files[0],400);
+      logoPrev.src=logo;logoPrev.style.display="block";
+    }catch(e){toast("Image illisible.")}
+  });
+
   const nameIn=el("input",{value:SITE.site_name||"DANSHKI Stor","aria-label":"Nom du site"});
+
+  /* --- Couleurs --- */
   const rows=[
     ["Couleur d’accent (boutons, prix)","primary"],
     ["Texte sur accent","primary_fg"],
@@ -265,32 +338,61 @@ async function appearance(box){
     }},name));
   });
   colorBox.append(el("label",{},"Presets rapides"),presetRow);
+
+  /* --- Fond de connexion (image / GIF / vidéo / dégradé) --- */
   const bgType=el("select",{},el("option",{value:"gradient"},"Dégradé animé (par défaut)"),
-    el("option",{value:"image"},"Image"),el("option",{value:"video"},"Vidéo"));
+    el("option",{value:"image"},"Image (ou GIF animé)"),el("option",{value:"video"},"Vidéo (MP4)"));
   bgType.value=SITE.login_bg_type||"gradient";
   let loginImg=SITE.login_bg_url||"",loginVid=SITE.login_bg_video_url||"";
   const oldImg=loginImg,oldVid=loginVid;
   const imgFile=el("input",{type:"file",accept:"image/*"});
-  const imgPrev=el("img",{style:"width:120px;height:70px;border-radius:8px;object-fit:cover;background:var(--bg);display:"+(loginImg?"":"none")});
+  const imgPrev=el("img",{class:"thumb-prev"});
+  imgPrev.style.display=loginImg?"block":"none";
   if(loginImg)imgPrev.src=loginImg;
-  imgFile.addEventListener("change",async()=>{if(!imgFile.files[0])return;try{loginImg=await shrinkImg(imgFile.files[0],1600);imgPrev.src=loginImg;imgPrev.style.display="";drawPreview()}catch(e){toast("Image illisible.")}});
-  const vidUrl=el("input",{type:"url",value:loginVid,placeholder:"https://… (mp4)"});
+  imgFile.addEventListener("change",async()=>{
+    if(!imgFile.files[0])return;
+    try{
+      loginImg=await processImageFile(imgFile.files[0],1600);
+      imgPrev.src=loginImg;imgPrev.style.display="block";drawPreview();
+    }catch(e){toast(e.message||"Image illisible.")}
+  });
+  const vidUrl=el("input",{type:"url",value:loginVid,placeholder:"https://…/video.mp4 (ou .gif)"});
   vidUrl.addEventListener("input",()=>{loginVid=vidUrl.value.trim();drawPreview()});
-  const vidFile=el("input",{type:"file",accept:"video/*"});
+  const vidFile=el("input",{type:"file",accept:"video/*,image/gif"});
   vidFile.addEventListener("change",async()=>{
     if(!vidFile.files[0])return;
+    const f=vidFile.files[0];
+    if(f.type==="image/gif"){
+      // GIF déposé dans le champ vidéo → on le traite comme image animée
+      try{loginVid=await fileToDataUrl(f);vidUrl.value="";drawPreview();toast("GIF chargé. Cliquez Enregistrer.")}catch(e){toast("GIF illisible.")}
+      return;
+    }
     toast("Envoi de la vidéo…");
-    try{loginVid=await uploadVideo(vidFile.files[0]);vidUrl.value=loginVid;drawPreview();toast("Vidéo envoyée.")}
+    try{loginVid=await uploadVideo(f);vidUrl.value=loginVid;drawPreview();toast("Vidéo envoyée.")}
     catch(e){console.error(e);toast("Envoi impossible. Max 25 Mo.")}
   });
   const loginTitle=el("input",{value:SITE.login_title||"",placeholder:"Bienvenue sur DANSHKI Stor"});
   const loginSub=el("input",{value:SITE.login_subtitle||"",placeholder:"Achetez et vendez près de chez vous"});
+
   const preview=el("div",{class:"login-preview"});
   function drawPreview(){
-    preview.replaceChildren();
-    if(bgType.value==="image"&&loginImg){preview.append(el("img",{src:loginImg,alt:""}))}
-    else if(bgType.value==="video"&&loginVid){preview.append(el("video",{src:loginVid,autoplay:true,muted:true,loop:true,playsinline:true}))}
-    else{preview.style.background="linear-gradient(135deg,#ff6600,#ff8c3a)"}
+    preview.replaceChildren();preview.style.background="";
+    const isGifUrl=v=>/\.gif(\?|$)/i.test(v||"");
+    if(bgType.value==="image"&&loginImg){
+      preview.append(el("img",{src:loginImg,alt:""}));
+    }else if(bgType.value==="video"&&loginVid&&isGifUrl(loginVid)){
+      preview.append(el("img",{src:loginVid,alt:""}));
+    }else if(bgType.value==="video"&&loginVid){
+      const v=document.createElement("video");
+      v.muted=true;v.defaultMuted=true;v.setAttribute("muted","");
+      v.playsInline=true;v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");
+      v.loop=true;v.autoplay=true;v.preload="auto";
+      v.src=loginVid;
+      preview.append(v);
+      try{const p=v.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+    }else{
+      preview.style.background="linear-gradient(135deg,#ff6600,#ff8c3a)";
+    }
     preview.append(el("div",{class:"overlay"}));
     preview.append(el("div",{class:"content"},
       el("div",{},loginTitle.value||"Bienvenue"),
@@ -300,13 +402,17 @@ async function appearance(box){
   loginTitle.addEventListener("input",drawPreview);
   loginSub.addEventListener("input",drawPreview);
   drawPreview();
+
   const loginBox=el("div",{class:"section"},el("h3",{},"🖼️ Page de connexion / inscription"),
+    el("p",{style:"color:var(--mut);margin:0 0 8px;font-size:13px"},"Un GIF animé fonctionne dans les deux champs « Image » et « Vidéo »."),
     el("label",{},"Type de fond"),bgType,
-    el("label",{},"Image de fond"),imgPrev,imgFile,
-    el("label",{},"URL de la vidéo de fond (ou fichier ci-dessous)"),vidUrl,vidFile,
+    el("label",{},"Image de fond (JPG, PNG, GIF animé, WebP)"),imgPrev,imgFile,
+    el("label",{},"Vidéo de fond (MP4) — ou URL directe vers un GIF"),vidUrl,vidFile,
     el("label",{},"Titre"),loginTitle,
     el("label",{},"Sous-titre"),loginSub,
     el("label",{},"Aperçu"),preview);
+
+  /* --- Enregistrement --- */
   const save=el("button",{class:"btn"},"💾 Enregistrer les paramètres d’apparence");
   save.addEventListener("click",async()=>{
     save.disabled=true;
@@ -315,6 +421,9 @@ async function appearance(box){
       if(logoUrl.startsWith("data:"))logoUrl=await uploadImg(logoUrl);
       let imgUrl=loginImg;
       if(imgUrl.startsWith("data:"))imgUrl=await uploadImg(imgUrl);
+      let vidUrlToSave=loginVid;
+      // Si c'est un GIF collé/déposé dans le champ "vidéo" → on le convertit en fichier image stocké
+      if(vidUrlToSave&&vidUrlToSave.startsWith("data:"))vidUrlToSave=await uploadImg(vidUrlToSave);
       const row={
         id:1,
         site_name:nameIn.value.trim()||"DANSHKI Stor",
@@ -322,7 +431,7 @@ async function appearance(box){
         theme,
         login_bg_type:bgType.value,
         login_bg_url:imgUrl||null,
-        login_bg_video_url:loginVid||null,
+        login_bg_video_url:vidUrlToSave||null,
         login_title:loginTitle.value.trim()||null,
         login_subtitle:loginSub.value.trim()||null,
         updated_at:new Date().toISOString()
@@ -331,19 +440,21 @@ async function appearance(box){
       if(error)throw error;
       if(oldLogo&&oldLogo!==logoUrl){const p=storagePath(oldLogo);if(p)db.storage.from("photos").remove([p])}
       if(oldImg&&oldImg!==imgUrl){const p=storagePath(oldImg);if(p)db.storage.from("photos").remove([p])}
-      if(oldVid&&oldVid!==loginVid){const p=storagePath(oldVid);if(p)db.storage.from("photos").remove([p])}
+      if(oldVid&&oldVid!==vidUrlToSave){const p=storagePath(oldVid);if(p)db.storage.from("photos").remove([p])}
       SITE=Object.assign(SITE,row);
       toast("Apparence enregistrée. Le site applique le thème au prochain chargement.");
     }catch(e){console.error(e);toast("Enregistrement impossible. Migration SQL exécutée ?")}
     save.disabled=false;
   });
+
   box.append(el("div",{class:"section"},el("h3",{},"🏷️ Identité du site"),
     el("label",{},"Nom du site"),nameIn,
-    el("label",{},"Logo"),logoPrev,logoFile));
+    el("label",{},"Logo (JPG, PNG, GIF)"),logoPrev,logoFile));
   box.append(colorBox);
   box.append(loginBox);
   box.append(save);
 }
+/* ========== TAB : CONTENU ========== */
 async function content(box){
   const metaDesc=el("textarea",{rows:"2",placeholder:"Description pour les moteurs de recherche"});metaDesc.value=SITE.meta_description||"";
   const metaKey=el("input",{value:SITE.meta_keywords||"",placeholder:"marketplace, cameroun, danshki"});
@@ -353,6 +464,7 @@ async function content(box){
   const catT=el("textarea",{rows:"7",placeholder:"Une catégorie par ligne"});catT.value=(SITE.categories||[]).join("\n");
   const contactEmail=el("input",{type:"email",value:SITE.contact_email||"",placeholder:"contact@danshki.cm"});
   const contactPhone=el("input",{type:"tel",value:SITE.contact_phone||"",placeholder:"+237 ..."});
+
   const save=el("button",{class:"btn"},"💾 Enregistrer le contenu");
   save.addEventListener("click",async()=>{
     save.disabled=true;
@@ -376,6 +488,7 @@ async function content(box){
     }catch(e){console.error(e);toast("Enregistrement impossible.")}
     save.disabled=false;
   });
+
   box.append(el("div",{class:"section"},el("h3",{},"🌐 SEO & contact"),
     el("label",{},"Description (SEO)"),metaDesc,
     el("label",{},"Mots-clés (SEO)"),metaKey,
@@ -391,17 +504,24 @@ async function content(box){
     el("label",{},"Catégories"),catT));
   box.append(save);
 }
+
+/* ========== TAB : BOUTIQUES ========== */
 async function boutiques(box){
   const q=el("input",{placeholder:"Rechercher une boutique…","aria-label":"Rechercher"});
   const list=el("div");box.append(q,list);
   const {data,error}=await db.from("boutiques").select("id,nom,slug,activite,suspended,logo_url,banner_url,created_at,priority").order("priority",{ascending:false}).order("created_at",{ascending:false}).limit(300);
   if(error)return list.append(el("p",{class:"err"},"Chargement impossible."));
+
   const draw=()=>{
     list.replaceChildren();
     const rows=data.filter(s=>!q.value||s.nom.toLowerCase().includes(q.value.toLowerCase()));
     if(!rows.length)return list.append(el("p",{},"Aucune boutique."));
     rows.forEach(s=>{
-      const sus=el("button",{class:"btn sec sm",onclick:async e=>{e.currentTarget.disabled=true;const {error}=await db.from("boutiques").update({suspended:!s.suspended}).eq("id",s.id);if(error)toast("Action impossible.");else dash()}},s.suspended?"Réactiver":"Suspendre");
+      const sus=el("button",{class:"btn sec sm",onclick:async e=>{
+        e.currentTarget.disabled=true;
+        const {error}=await db.from("boutiques").update({suspended:!s.suspended}).eq("id",s.id);
+        if(error)toast("Action impossible.");else dash();
+      }},s.suspended?"Réactiver":"Suspendre");
       const del=el("button",{class:"btn red sm"},"Supprimer");let a=false;
       del.addEventListener("click",async()=>{
         if(!a){a=true;del.textContent="Confirmer ?";setTimeout(()=>{a=false;del.textContent="Supprimer"},4000);return}
@@ -420,13 +540,17 @@ async function boutiques(box){
   };
   q.addEventListener("input",draw);draw();
 }
+
+/* ========== TAB : PRODUITS / SERVICES ========== */
 async function produits(box){
   const q=el("input",{placeholder:"Rechercher un produit ou un service","aria-label":"Rechercher"});
   const typeF=el("select",{style:"max-width:200px"},el("option",{value:""},"Tous types"),el("option",{value:"produit"},"Produits"),el("option",{value:"service"},"Services"));
-  const list=el("div");box.append(el("div",{style:"display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"},q,typeF),list);
+  const list=el("div");
+  box.append(el("div",{style:"display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"},q,typeF),list);
   const {data,error}=await db.from("produits").select("id,nom,prix,type,categorie,photos,boutique_id,priority,service_days,service_hours,service_duration").order("nom").limit(500);
   if(error)return list.append(el("p",{class:"err"},"Chargement impossible."));
   const {data:sh}=await db.from("boutiques").select("id,nom");const names=Object.fromEntries((sh||[]).map(s=>[s.id,s.nom]));
+
   const draw=()=>{
     list.replaceChildren();
     const rows=data.filter(p=>(!q.value||p.nom.toLowerCase().includes(q.value.toLowerCase()))&&(!typeF.value||p.type===typeF.value));
@@ -435,9 +559,11 @@ async function produits(box){
       const del=el("button",{class:"btn red sm"},"Supprimer");let a=false;
       del.addEventListener("click",async()=>{
         if(!a){a=true;del.textContent="Confirmer ?";setTimeout(()=>{a=false;del.textContent="Supprimer"},4000);return}
-        del.disabled=true;const {error}=await db.from("produits").delete().eq("id",p.id);
+        del.disabled=true;
+        const {error}=await db.from("produits").delete().eq("id",p.id);
         if(error){toast("Suppression impossible.");del.disabled=false;return}
-        const paths=(p.photos||[]).map(storagePath).filter(Boolean);if(paths.length)await db.storage.from("photos").remove(paths);
+        const paths=(p.photos||[]).map(storagePath).filter(Boolean);
+        if(paths.length)await db.storage.from("photos").remove(paths);
         data.splice(data.indexOf(p),1);draw();
       });
       const extra=p.type==="service"&&p.service_hours?(" · "+p.service_hours.open+"–"+p.service_hours.close+" · "+p.service_duration+" min"):"";
@@ -448,19 +574,26 @@ async function produits(box){
   };
   q.addEventListener("input",draw);typeF.addEventListener("change",draw);draw();
 }
+
+/* ========== TAB : RÉSERVATIONS ========== */
 async function bookings(box){
-  const fStatus=el("select",{style:"max-width:200px"},el("option",{value:""},"Tous les statuts"),el("option",{value:"en_attente"},"En attente"),el("option",{value:"confirme"},"Confirmé"),el("option",{value:"termine"},"Terminé"),el("option",{value:"annule"},"Annulé"));
+  const fStatus=el("select",{style:"max-width:200px"},el("option",{value:""},"Tous les statuts"),
+    el("option",{value:"en_attente"},"En attente"),el("option",{value:"confirme"},"Confirmé"),
+    el("option",{value:"termine"},"Terminé"),el("option",{value:"annule"},"Annulé"));
   const fDate=el("input",{type:"date",style:"max-width:200px"});
   const list=el("div");
   box.append(el("div",{style:"display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"},fStatus,fDate),list);
+
   const {data,error}=await db.from("service_bookings").select("*").order("booking_date",{ascending:false}).order("start_time",{ascending:false}).limit(500);
   if(error)return list.append(el("p",{class:"err"},"Chargement impossible. La migration service_bookings est-elle exécutée ?"));
   const data2=data||[];
+
   const sids=[...new Set(data2.map(b=>b.service_id))].filter(Boolean);
   const bids=[...new Set(data2.map(b=>b.boutique_id))].filter(Boolean);
   const prodNames={},shopNames={};
   if(sids.length){const {data:ps}=await db.from("produits").select("id,nom").in("id",sids);(ps||[]).forEach(p=>prodNames[p.id]=p.nom)}
   if(bids.length){const {data:bs}=await db.from("boutiques").select("id,nom").in("id",bids);(bs||[]).forEach(b=>shopNames[b.id]=b.nom)}
+
   const draw=()=>{
     list.replaceChildren();
     const rows=data2.filter(b=>{
@@ -470,10 +603,10 @@ async function bookings(box){
     });
     if(!rows.length)return list.append(el("p",{},"Aucune réservation correspondante."));
     rows.forEach(b=>{
-      const statusBtns=el("div",{style:"display:flex;gap:4px;flex-wrap:wrap"});
-      if(b.status!=="confirme")statusBtns.append(el("button",{class:"btn ok sm",onclick:()=>updStatus(b,"confirme",draw)},"Confirmer"));
-      if(b.status!=="termine")statusBtns.append(el("button",{class:"btn sec sm",onclick:()=>updStatus(b,"termine",draw)},"Terminé"));
-      if(b.status!=="annule")statusBtns.append(el("button",{class:"btn sec sm",onclick:()=>updStatus(b,"annule",draw)},"Annuler"));
+      const btns=el("div",{style:"display:flex;gap:4px;flex-wrap:wrap"});
+      if(b.status!=="confirme")btns.append(el("button",{class:"btn ok sm",onclick:()=>updStatus(b,"confirme",draw)},"Confirmer"));
+      if(b.status!=="termine")btns.append(el("button",{class:"btn sec sm",onclick:()=>updStatus(b,"termine",draw)},"Terminé"));
+      if(b.status!=="annule")btns.append(el("button",{class:"btn sec sm",onclick:()=>updStatus(b,"annule",draw)},"Annuler"));
       const delBtn=el("button",{class:"btn red sm"},"Supprimer");let armed=false;
       delBtn.addEventListener("click",async()=>{
         if(!armed){armed=true;delBtn.textContent="Confirmer ?";setTimeout(()=>{armed=false;delBtn.textContent="Supprimer"},4000);return}
@@ -481,29 +614,31 @@ async function bookings(box){
         if(error){toast("Suppression impossible.");return}
         data2.splice(data2.indexOf(b),1);draw();toast("Réservation supprimée.");
       });
-      statusBtns.append(delBtn);
+      btns.append(delBtn);
       list.append(el("div",{class:"rowi"},
         el("div",{style:"flex:1 1 260px"},
           el("b",{},prodNames[b.service_id]||"Service supprimé"),
           el("small",{},b.booking_date+" · "+String(b.start_time).slice(0,5)+"–"+String(b.end_time).slice(0,5)+" · "+b.client_name+" ("+b.client_phone+")"),
           el("small",{},"Boutique : "+(shopNames[b.boutique_id]||"—")+" · Créée "+new Date(b.created_at).toLocaleString("fr-FR"))),
         el("div",{style:"display:flex;flex-direction:column;gap:6px;align-items:flex-end"},
-          el("span",{class:"badge "+b.status},b.status),statusBtns)));
+          el("span",{class:"badge "+b.status},b.status),btns)));
     });
   };
-  fStatus.addEventListener("change",draw);fDate.addEventListener("change",draw);
-  draw();
+  fStatus.addEventListener("change",draw);fDate.addEventListener("change",draw);draw();
 }
 async function updStatus(b,status,draw){
   const {error}=await db.from("service_bookings").update({status}).eq("id",b.id);
   if(error){toast("Action impossible.");return}
   b.status=status;toast("Statut mis à jour.");draw();
 }
+
+/* ========== TAB : UTILISATEURS ========== */
 async function users(box){
   const q=el("input",{placeholder:"Rechercher un utilisateur…","aria-label":"Rechercher"});
   const list=el("div");box.append(q,list);
   const {data,error}=await db.from("profiles").select("id,email,phone,role,updated_at").order("updated_at",{ascending:false}).limit(500);
   if(error)return list.append(el("p",{class:"err"},"Chargement impossible."));
+
   const draw=()=>{
     list.replaceChildren();
     const rows=data.filter(u=>{
@@ -512,12 +647,15 @@ async function users(box){
     });
     if(!rows.length)return list.append(el("p",{},"Aucun utilisateur."));
     rows.forEach(u=>{
-      const own=u.id===me.id,sel=el("select",{"aria-label":"Rôle",style:"width:auto"},el("option",{value:"user"},"Utilisateur"),el("option",{value:"admin"},"Administrateur"));
+      const own=u.id===me.id;
+      const sel=el("select",{"aria-label":"Rôle",style:"width:auto"},
+        el("option",{value:"user"},"Utilisateur"),el("option",{value:"admin"},"Administrateur"));
       sel.value=u.role||"user";if(own)sel.disabled=true;
       sel.addEventListener("change",async()=>{
         if(!confirm("Changer le rôle de cet utilisateur en « "+sel.value+" » ?")){sel.value=u.role||"user";return}
         const {error}=await db.from("profiles").update({role:sel.value}).eq("id",u.id);
-        if(error){toast("Action impossible.");sel.value=u.role||"user"}else{u.role=sel.value;toast("Rôle mis à jour.")}
+        if(error){toast("Action impossible.");sel.value=u.role||"user"}
+        else{u.role=sel.value;toast("Rôle mis à jour.")}
       });
       const label=u.phone||(u.email&&!u.email.endsWith("@tel.danshki-stor.app")?u.email:"")||u.id.slice(0,8);
       list.append(el("div",{class:"rowi"},
@@ -526,34 +664,49 @@ async function users(box){
   };
   q.addEventListener("input",draw);draw();
 }
+
+/* ========== TAB : SIGNALEMENTS ========== */
 function prioSel(table,row){
-  const s=el("select",{"aria-label":"Priorité d’affichage",style:"width:auto"},el("option",{value:"0"},"Normal"),el("option",{value:"1"},"Mis en avant"),el("option",{value:"2"},"Priorité haute"));
+  const s=el("select",{"aria-label":"Priorité d’affichage",style:"width:auto"},
+    el("option",{value:"0"},"Normal"),el("option",{value:"1"},"Mis en avant"),el("option",{value:"2"},"Priorité haute"));
   s.value=String(row.priority||0);
   s.addEventListener("change",async()=>{
     const {error}=await db.from(table).update({priority:Number(s.value)}).eq("id",row.id);
-    if(error){toast("Action impossible.");s.value=String(row.priority||0)}else{row.priority=Number(s.value);toast("Priorité mise à jour.")}
+    if(error){toast("Action impossible.");s.value=String(row.priority||0)}
+    else{row.priority=Number(s.value);toast("Priorité mise à jour.")}
   });
   return s;
 }
 const TYPES={abus:"Abus ou arnaque",produit:"Produit ou service",technique:"Problème technique"};
 const STATUTS={nouveau:"Nouveau",en_cours:"En cours",resolu:"Résolu"};
+
 async function reports(box){
-  const f=el("select",{"aria-label":"Filtrer par statut",style:"max-width:220px"},el("option",{value:""},"Tous les statuts"),...Object.entries(STATUTS).map(([k,v])=>el("option",{value:k},v)));
+  const f=el("select",{"aria-label":"Filtrer par statut",style:"max-width:220px"},
+    el("option",{value:""},"Tous les statuts"),
+    ...Object.entries(STATUTS).map(([k,v])=>el("option",{value:k},v)));
   const list=el("div");box.append(f,list);
   const {data,error}=await db.from("reports").select("*").order("created_at",{ascending:false}).limit(300);
   if(error)return list.append(el("p",{class:"err"},"Chargement impossible. La migration reports est-elle exécutée ?"));
   const data2=data||[];
+
   const draw=()=>{
     list.replaceChildren();
     const rows=data2.filter(r=>!f.value||r.status===f.value);
     if(!rows.length)return list.append(el("p",{},"Aucun signalement."));
     rows.forEach(r=>{
-      const sel=el("select",{"aria-label":"Statut",style:"width:auto"},...Object.entries(STATUTS).map(([k,v])=>el("option",{value:k},v)));sel.value=r.status;
-      sel.addEventListener("change",async()=>{const {error}=await db.from("reports").update({status:sel.value}).eq("id",r.id);if(error){toast("Action impossible.");sel.value=r.status}else{r.status=sel.value;toast("Statut mis à jour.")}});
+      const sel=el("select",{"aria-label":"Statut",style:"width:auto"},
+        ...Object.entries(STATUTS).map(([k,v])=>el("option",{value:k},v)));
+      sel.value=r.status;
+      sel.addEventListener("change",async()=>{
+        const {error}=await db.from("reports").update({status:sel.value}).eq("id",r.id);
+        if(error){toast("Action impossible.");sel.value=r.status}
+        else{r.status=sel.value;toast("Statut mis à jour.")}
+      });
       const del=el("button",{class:"btn red sm"},"Supprimer");let a=false;
       del.addEventListener("click",async()=>{
         if(!a){a=true;del.textContent="Confirmer ?";setTimeout(()=>{a=false;del.textContent="Supprimer"},4000);return}
-        const {error}=await db.from("reports").delete().eq("id",r.id);if(error){toast("Suppression impossible.");return}
+        const {error}=await db.from("reports").delete().eq("id",r.id);
+        if(error){toast("Suppression impossible.");return}
         data2.splice(data2.indexOf(r),1);draw();
       });
       list.append(el("div",{class:"rowi"},
@@ -566,17 +719,23 @@ async function reports(box){
   };
   f.addEventListener("change",draw);draw();
 }
+
+/* ========== TAB : PARAMÈTRES ========== */
 async function settings(box){
   const maint=el("input",{type:"checkbox"});maint.checked=!!SITE.maintenance;
   const maintMsg=el("textarea",{rows:"3"});maintMsg.value=SITE.maintenance_message||"Le site est en maintenance. Revenez dans quelques minutes.";
   const waDefault=el("input",{type:"tel",value:SITE.whatsapp_default||"",placeholder:"237..."});
+
   const save=el("button",{class:"btn"},"💾 Enregistrer les paramètres");
   save.addEventListener("click",async()=>{
     save.disabled=true;
     try{
       const row={
-        id:1,maintenance:maint.checked,maintenance_message:maintMsg.value.trim()||null,
-        whatsapp_default:waDefault.value.trim()||null,updated_at:new Date().toISOString()
+        id:1,
+        maintenance:maint.checked,
+        maintenance_message:maintMsg.value.trim()||null,
+        whatsapp_default:waDefault.value.trim()||null,
+        updated_at:new Date().toISOString()
       };
       const {error}=await db.from("site_settings").upsert(row);
       if(error)throw error;
@@ -585,6 +744,7 @@ async function settings(box){
     }catch(e){console.error(e);toast("Enregistrement impossible.")}
     save.disabled=false;
   });
+
   box.append(el("div",{class:"section"},el("h3",{},"🛠️ Mode maintenance"),
     el("label",{style:"display:flex;gap:8px;align-items:center;font-weight:500;cursor:pointer"},maint,"Activer le mode maintenance (le site public affiche un message d’information ; les administrateurs y accèdent normalement)"),
     el("label",{},"Message affiché"),maintMsg));
@@ -593,13 +753,17 @@ async function settings(box){
     el("label",{},"Numéro (indicatif pays, sans +)"),waDefault));
   box.append(save);
 }
+
+/* ========== TAB : EXPORTS ========== */
 function downloadCSV(filename,rows){
   if(!rows.length){toast("Aucune donnée à exporter.");return}
   const head=Object.keys(rows[0]);
   const esc=v=>{if(v==null)return"";if(typeof v==="object")v=JSON.stringify(v);return'"'+String(v).replace(/"/g,'""')+'"'};
   const csv=[head.join(","),...rows.map(r=>head.map(h=>esc(r[h])).join(","))].join("\r\n");
   const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;document.body.append(a);a.click();a.remove();
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=filename;
+  document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),1500);
 }
 async function exportTab(box){
@@ -625,6 +789,7 @@ async function exportTab(box){
   box.append(sec);
 }
 
+/* ========== DÉMARRAGE ========== */
 start();
 </script>
 </body>
