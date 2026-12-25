@@ -7,58 +7,135 @@
 <title>Administration – DANSHKI Stor</title>
 <link rel="icon" href="data:,">
 <style>
-:root{--bg:#f1f2f5;--fg:#13151c;--mut:#666b78;--surf:#fff;--line:#dcdee5;--ac:#2b3fd6;--acfg:#fff;--err:#a21c1c;box-sizing:border-box}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1117;--fg:#eef0f6;--mut:#9aa0b0;--surf:#1a1d27;--line:#2c303d;--ac:#8c9bff;--acfg:#0f1117;--err:#ff9a9a}}
+:root{--bg:#f1f2f5;--fg:#13151c;--mut:#666b78;--surf:#fff;--line:#dcdee5;--ac:#2b3fd6;--acfg:#fff;--err:#a21c1c;--ok:#0a7d32;--warn:#b26a00;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1117;--fg:#eef0f6;--mut:#9aa0b0;--surf:#1a1d27;--line:#2c303d;--ac:#8c9bff;--acfg:#0f1117;--err:#ff9a9a;--ok:#6bd97f;--warn:#ffb84d}}
 *,*::before,*::after{box-sizing:inherit}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
 header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px;z-index:5}
 h1{font-size:20px;margin:0 0 8px}
-main{max-width:1000px;margin:0 auto;padding:16px}
-.tabs{display:flex;gap:8px;overflow-x:auto}
-.btn{border:0;border-radius:8px;padding:10px 14px;font:600 14px system-ui,sans-serif;background:var(--ac);color:var(--acfg);cursor:pointer}
-.btn.sec{background:transparent;color:var(--fg);border:1px solid var(--line)}
-.btn.sm{padding:6px 10px;font-size:13px}.btn.red{background:var(--err);color:#fff}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 64px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.btn{border:0;border-radius:8px;padding:10px 14px;font:600 14px system-ui,sans-serif;background:var(--ac);color:var(--acfg);cursor:pointer;white-space:nowrap}
+.btn.sec{background:var(--surf);color:var(--fg);border:1px solid var(--line)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn.red{background:var(--err);color:#fff}
+.btn.ok{background:var(--ok);color:#fff}
 .btn[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
-.btn:disabled{opacity:.5}
-input,select{font:inherit;color:var(--fg);background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+.btn:disabled{opacity:.5;cursor:default}
+input,select,textarea{font:inherit;color:var(--fg);background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+textarea{resize:vertical;min-height:42px}
+input[type=color]{padding:2px;height:38px;cursor:pointer}
+input[type=checkbox]{width:auto;accent-color:var(--ac)}
+label{display:block;font-size:13.5px;font-weight:600;margin:12px 0 4px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .card{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:16px}
 .card b{display:block;font-size:30px}
 .rowi{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
 .rowi small{color:var(--mut);display:block}
 .err{color:var(--err)}
-.login{max-width:420px;margin:48px auto;background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:22px}
+.ok{color:var(--ok)}
+.login{max-width:440px;margin:24px auto;background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:22px;position:relative;z-index:2}
 .login label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
 .pw{position:relative}.pw input{padding-right:48px}
 .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:none;font-size:18px;cursor:pointer}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:8px;z-index:20}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:8px;z-index:20;max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.section{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.section h3{margin:0 0 10px;font-size:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}}
+.color-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.color-row span{font-size:13.5px;font-weight:500}
+.color-inputs{display:flex;gap:6px;align-items:center}
+.color-inputs input[type=color]{width:44px}
+.color-inputs input[type=text]{width:100px;padding:6px 8px;font-size:12.5px}
+.preset{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.preset button{border:1px solid var(--line);background:var(--surf);color:var(--fg);border-radius:8px;padding:6px 10px;font-size:12.5px;cursor:pointer}
+.preset button:hover{border-color:var(--ac)}
+.login-preview{position:relative;height:170px;border-radius:12px;overflow:hidden;border:1px solid var(--line);display:grid;place-items:center;color:#fff;text-align:center;font-weight:700}
+.login-preview video,.login-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.login-preview .overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,0,0,.55),rgba(0,0,0,.35));z-index:1}
+.login-preview .content{position:relative;z-index:2;padding:10px;max-width:80%}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700}
+.badge.en_attente{background:#fff4e5;color:#b26a00}
+.badge.confirme{background:#e6f4ea;color:#0a7d32}
+.badge.annule{background:#fdecea;color:#a21c1c}
+.badge.termine{background:#e8eaf6;color:#3949ab}
+@media (prefers-color-scheme:dark){
+  .badge.en_attente{background:#3a2c10;color:#ffb84d}
+  .badge.confirme{background:#123a18;color:#6bd97f}
+  .badge.annule{background:#3a1212;color:#ff9a9a}
+  .badge.termine{background:#1e2140;color:#99a4ff}
+}
+.tag{display:inline-block;font-size:11.5px;color:var(--mut)}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\\/script>')}
-</script>
+<script>if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\\/script>')}</script>
 <script>
 "use strict";
-/* Même projet Supabase que le site. L'accès est protégé par les règles RLS : role = 'admin' dans profiles. */
+/* ===== Configuration Supabase ===== */
 let db=null;
 try{
   if(!window.supabase||typeof window.supabase.createClient!=="function")throw new Error("SDK Supabase indisponible");
   db=window.supabase.createClient("https://rybvizssxnmzcqutlvxy.supabase.co","sb_publishable_wLBSG5H0erRK2Dyn2CroQQ_21olgeXV");
 }catch(e){console.error("Initialisation Supabase :",e)}
+
+/* ===== Utilitaires ===== */
 const $=(s,p=document)=>p.querySelector(s);
-function el(t,p={},...k){const e=document.createElement(t);for(const a in p){if(a==="class")e.className=p[a];else if(a.startsWith("on"))e.addEventListener(a.slice(2),p[a]);else e.setAttribute(a,p[a])}for(const c of k.flat())if(c!=null)e.append(c);return e}
+function el(t,p={},...k){const e=document.createElement(t);for(const a in p){const v=p[a];if(v==null||v===false)continue;if(a==="class")e.className=v;else if(a==="style")e.style.cssText=v;else if(a.startsWith("on"))e.addEventListener(a.slice(2),v);else if(v===true)e.setAttribute(a,"");else e.setAttribute(a,v)}for(const c of k.flat())if(c!=null)e.append(c);return e}
 const toast=m=>{const t=el("div",{class:"toast",role:"status"},m);document.body.append(t);setTimeout(()=>t.remove(),3000)};
+const uid=()=>{try{return crypto.randomUUID()}catch(e){return Date.now()+"-"+Math.random().toString(36).slice(2)}};
 const app=$("#app");let me=null,tab="stats",SITE={};
+const storagePath=u=>{const k="/storage/v1/object/public/photos/",i=(u||"").indexOf(k);return i<0?null:decodeURIComponent(u.slice(i+k.length))};
 
 function toLogin(id){
   id=id.trim();if(id.includes("@"))return id.toLowerCase();
   const d=id.replace(/[^\d+]/g,"");let x=d.startsWith("+")?d.slice(1):d.startsWith("00")?d.slice(2):"237"+d.replace(/^0+/,"");
   x=x.replace(/\D/g,"");return x.length>=8&&x.length<=15?x+"@tel.danshki-stor.app":null;
 }
+async function fetchSite(){try{const {data}=await db.from("site_settings").select("*").eq("id",1).maybeSingle();SITE=data||{}}catch(e){console.error("site_settings :",e)}}
+async function uploadImg(dataUrl){
+  const blob=await(await fetch(dataUrl)).blob(),path=me.id+"/"+uid()+".jpg";
+  const {error}=await db.storage.from("photos").upload(path,blob,{contentType:"image/jpeg",cacheControl:"3600"});
+  if(error)throw error;
+  return db.storage.from("photos").getPublicUrl(path).data.publicUrl;
+}
+async function uploadVideo(file){
+  if(file.size>25*1024*1024)throw new Error("Vidéo > 25 Mo");
+  const path=me.id+"/vid-"+uid()+".mp4";
+  const {error}=await db.storage.from("photos").upload(path,file,{contentType:file.type||"video/mp4",cacheControl:"3600"});
+  if(error)throw error;
+  return db.storage.from("photos").getPublicUrl(path).data.publicUrl;
+}
+async function shrinkImg(file,max=1200){
+  let src,w,h;
+  try{src=await createImageBitmap(file,{imageOrientation:"from-image"});w=src.width;h=src.height}
+  catch(e){src=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=r.result};r.onerror=rej;r.readAsDataURL(file)});w=src.width;h=src.height}
+  const k=Math.min(1,max/Math.max(w,h)),c=document.createElement("canvas");
+  c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+  c.getContext("2d").drawImage(src,0,0,c.width,c.height);
+  return c.toDataURL("image/jpeg",.85);
+}
+
+/* ===== Page de connexion (utilise le fond défini par l'admin) ===== */
+function clearLoginBg(){const n=document.getElementById("login-bg");if(n)n.remove()}
+function applyLoginBg(){
+  clearLoginBg();
+  const t=SITE.login_bg_type||"gradient";
+  let media=null;
+  if(t==="video"&&SITE.login_bg_video_url)media=el("video",{src:SITE.login_bg_video_url,autoplay:true,muted:true,loop:true,playsinline:true});
+  else if(t==="image"&&SITE.login_bg_url)media=el("img",{src:SITE.login_bg_url,alt:""});
+  if(!media)return;
+  media.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover";
+  const ov=el("div",{style:"position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,0,0,.55),rgba(0,0,0,.35))"});
+  const layer=el("div",{id:"login-bg",style:"position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none"},media,ov);
+  document.body.insertBefore(layer,document.body.firstChild);
+}
 function showLogin(msg){
+  clearLoginBg();applyLoginBg();
   const idf=el("input",{autocomplete:"username",placeholder:"E-mail ou numéro (+237 par défaut)",autocapitalize:"none"}),
     pw=el("input",{type:"password",autocomplete:"current-password",placeholder:"Mot de passe"}),
     eye=el("button",{type:"button",class:"eye","aria-label":"Afficher le mot de passe",onclick:()=>{const s=pw.type==="password";pw.type=s?"text":"password";eye.textContent=s?"🙈":"👁"}},"👁"),
@@ -70,89 +147,437 @@ function showLogin(msg){
     go.disabled=false;if(error){err.textContent="Identifiant ou mot de passe incorrect.";return}
     start();
   });
-  app.replaceChildren(el("div",{class:"login"},el("h1",{},"Administration"),el("label",{},"Identifiant"),idf,el("label",{},"Mot de passe"),el("div",{class:"pw"},pw,eye),err,go));
+  const title=SITE.login_title||"Administration";
+  const sub=SITE.login_subtitle||"";
+  app.replaceChildren(el("div",{class:"login"},
+    el("h1",{style:"text-align:center"},title),
+    sub?el("p",{style:"text-align:center;color:var(--mut);margin:0 0 8px"},sub):null,
+    el("label",{},"Identifiant"),idf,
+    el("label",{},"Mot de passe"),el("div",{class:"pw"},pw,eye),
+    err,go));
 }
+
+/* ===== Point d'entrée ===== */
 async function start(){
+  clearLoginBg();
   if(!db){
-    app.replaceChildren(el("div",{class:"login"},el("h1",{},"Administration"),el("p",{class:"err"},"Le service de données n’a pas pu être chargé."),el("button",{class:"btn",style:"width:100%;margin-top:16px",onclick:()=>location.reload()},"Réessayer")));
+    app.replaceChildren(el("div",{class:"login"},el("h1",{},"Administration"),
+      el("p",{class:"err"},"Le service de données n’a pas pu être chargé."),
+      el("button",{class:"btn",style:"width:100%;margin-top:16px",onclick:()=>location.reload()},"Réessayer")));
     return;
   }
+  await fetchSite();
   const {data:{session}}=await db.auth.getSession();
   if(!session)return showLogin();
   const {data}=await db.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
   if(!data||data.role!=="admin"){await db.auth.signOut();return showLogin("Accès refusé : ce compte n’est pas administrateur.")}
-  me=session.user;{const {data:ss}=await db.from("site_settings").select("*").eq("id",1).maybeSingle();SITE=ss||{}}dash();
+  me=session.user;dash();
 }
+
+/* ===== Dashboard ===== */
 function dash(){
-  const tabs=[["stats","Statistiques"],["boutiques","Boutiques"],["produits","Produits / services"],["users","Utilisateurs"],["reports","Signalements"],["site","Paramètres du site"]];
+  clearLoginBg();
+  const tabs=[
+    ["stats","📊 Tableau de bord"],
+    ["appearance","🎨 Apparence"],
+    ["content","📝 Contenu du site"],
+    ["boutiques","🏪 Boutiques"],
+    ["produits","📦 Produits / services"],
+    ["bookings","📅 Réservations"],
+    ["users","👥 Utilisateurs"],
+    ["reports","🚩 Signalements"],
+    ["settings","⚙️ Paramètres"],
+    ["export","📤 Exports"]
+  ];
   const body=el("main");
-  const head=el("header",{},el("h1",{},(SITE.site_name||"DANSHKI Stor")+" · Administration"),
-    el("div",{class:"tabs"},tabs.map(([k,l])=>el("button",{class:"btn sec sm","aria-pressed":String(k===tab),onclick:()=>{tab=k;dash()}},l)),
+  const head=el("header",{},
+    el("h1",{},(SITE.site_name||"DANSHKI Stor")+" · Administration"),
+    el("div",{class:"tabs"},
+      tabs.map(([k,l])=>el("button",{class:"btn sec sm","aria-pressed":String(k===tab),onclick:()=>{tab=k;dash()}},l)),
       el("button",{class:"btn sec sm",onclick:async()=>{await db.auth.signOut();showLogin()}},"Déconnexion")));
   app.replaceChildren(head,body);
-  ({stats,boutiques,produits,users,reports,site})[tab](body);
+  ({stats,appearance,content,boutiques,produits,bookings,users,reports,settings,exportTab})[tab](body);
 }
-const storagePath=u=>{const k="/storage/v1/object/public/photos/",i=(u||"").indexOf(k);return i<0?null:decodeURIComponent(u.slice(i+k.length))};
 
+/* ===== 1. Tableau de bord ===== */
 async function stats(box){
-  const T=[["profiles","Utilisateurs"],["boutiques","Boutiques"],["produits","Produits / services"],["conversations","Conversations"],["messages","Messages"],["reports","Signalements"]];
+  const tables=[["profiles","Utilisateurs"],["boutiques","Boutiques"],["produits","Produits / services"],
+    ["service_bookings","Réservations"],["conversations","Conversations"],["messages","Messages"],["reports","Signalements"]];
   const grid=el("div",{class:"stats"});box.append(grid);
-  for(const [t,l] of T){const {count,error}=await db.from(t).select("id",{count:"exact",head:true});grid.append(el("div",{class:"card"},el("b",{},error?"–":String(count)),l))}
+  for(const [t,l] of tables){
+    const {count,error}=await db.from(t).select("*",{count:"exact",head:true});
+    grid.append(el("div",{class:"card"},el("b",{},error?"–":String(count)),l));
+  }
+  const today=new Date().toISOString().slice(0,10);
+  const {count:todayCount}=await db.from("service_bookings").select("*",{count:"exact",head:true}).eq("booking_date",today).neq("status","annule");
+  const {count:pending}=await db.from("service_bookings").select("*",{count:"exact",head:true}).eq("status","en_attente");
+  box.append(el("div",{class:"grid2",style:"margin-top:14px"},
+    el("div",{class:"card"},el("b",{},String(todayCount||0)),"Réservations aujourd’hui"),
+    el("div",{class:"card"},el("b",{},String(pending||0)),"Réservations en attente")));
+  const {data:recent}=await db.from("service_bookings").select("*").order("created_at",{ascending:false}).limit(5);
+  if(recent&&recent.length){
+    const c=el("div",{class:"section",style:"margin-top:14px"},el("h3",{},"Dernières réservations"));
+    recent.forEach(b=>c.append(el("div",{class:"rowi"},
+      el("div",{},el("b",{},b.client_name),el("small",{},b.booking_date+" · "+String(b.start_time).slice(0,5)+"–"+String(b.end_time).slice(0,5)+" · "+b.client_phone)),
+      el("span",{class:"badge "+b.status},b.status))));
+    box.append(c);
+  }
 }
-async function boutiques(box){
-  const {data,error}=await db.from("boutiques").select("id,nom,slug,activite,suspended,logo_url,banner_url,created_at,priority").order("priority",{ascending:false}).order("created_at",{ascending:false}).limit(300);
-  if(error)return box.append(el("p",{class:"err"},"Chargement impossible."));
-  if(!data.length)box.append(el("p",{},"Aucune boutique."));
-  data.forEach(s=>{
-    const sus=el("button",{class:"btn sec sm",onclick:async e=>{e.currentTarget.disabled=true;const {error}=await db.from("boutiques").update({suspended:!s.suspended}).eq("id",s.id);if(error)toast("Action impossible.");else dash()}},s.suspended?"Réactiver":"Suspendre");
-    const del=el("button",{class:"btn red sm"},"Supprimer");let a=false;
-    del.addEventListener("click",async()=>{
-      if(!a){a=true;del.textContent="Confirmer ?";setTimeout(()=>{a=false;del.textContent="Supprimer"},4000);return}
-      del.disabled=true;
-      const {data:ps}=await db.from("produits").select("photos").eq("boutique_id",s.id);
-      const paths=[s.logo_url,s.banner_url,...(ps||[]).flatMap(p=>p.photos||[])].map(storagePath).filter(Boolean);
-      const {error}=await db.from("boutiques").delete().eq("id",s.id);
-      if(error){toast("Suppression impossible.");del.disabled=false;return}
-      if(paths.length)await db.storage.from("photos").remove(paths);
-      dash();
-    });
-    box.append(el("div",{class:"rowi"},el("div",{},el("b",{},s.nom+(s.suspended?" (suspendue)":"")),el("small",{},s.activite+" · #boutique/"+s.slug)),el("div",{},prioSel("boutiques",s)," ",sus," ",del)));
+
+/* ===== 2. Apparence (thème + fond de connexion) ===== */
+async function appearance(box){
+  const theme=Object.assign({
+    primary:"#ff6600",primary_fg:"#ffffff",primary_soft:"#fff2e8",
+    bg:"#f5f6f8",fg:"#15171e",surface:"#ffffff",border:"#e5e7eb",muted:"#6b7280",
+    dark_primary:"#ff7a1a",dark_bg:"#0f1117",dark_fg:"#eef0f6",dark_surface:"#1a1d27",
+    dark_border:"#2c303d",dark_muted:"#9aa0b0"
+  },SITE.theme||{});
+
+  // Logo
+  let logo=SITE.logo_url||"";const oldLogo=logo;
+  const logoPrev=el("img",{alt:"Logo",style:"width:80px;height:80px;border-radius:12px;object-fit:cover;background:var(--bg);display:"+(logo?"":"none")});
+  if(logo)logoPrev.src=logo;
+  const logoFile=el("input",{type:"file",accept:"image/*","aria-label":"Nouveau logo"});
+  logoFile.addEventListener("change",async()=>{if(!logoFile.files[0])return;try{logo=await shrinkImg(logoFile.files[0],400);logoPrev.src=logo;logoPrev.style.display=""}catch(e){toast("Image illisible.")}});
+
+  const nameIn=el("input",{value:SITE.site_name||"DANSHKI Stor","aria-label":"Nom du site"});
+
+  // Couleurs
+  const rows=[
+    ["Couleur d’accent (boutons, prix)","primary"],
+    ["Texte sur accent","primary_fg"],
+    ["Fond doux (badges, focus)","primary_soft"],
+    ["Arrière-plan","bg"],
+    ["Texte principal","fg"],
+    ["Cartes / surfaces","surface"],
+    ["Bordures","border"],
+    ["Texte secondaire","muted"],
+    ["Accent (mode sombre)","dark_primary"],
+    ["Arrière-plan (mode sombre)","dark_bg"],
+    ["Texte (mode sombre)","dark_fg"],
+    ["Surfaces (mode sombre)","dark_surface"],
+    ["Bordures (mode sombre)","dark_border"],
+    ["Texte secondaire (mode sombre)","dark_muted"]
+  ];
+  const refs={};
+  const colorBox=el("div",{class:"section"},el("h3",{},"🎨 Couleurs du thème (clair / sombre)"));
+  rows.forEach(([label,key])=>{
+    const color=el("input",{type:"color",value:theme[key]||"#000000","aria-label":label});
+    const text=el("input",{type:"text",value:theme[key]||"",placeholder:"#RRGGBB"});
+    color.addEventListener("input",()=>{text.value=color.value;theme[key]=color.value});
+    text.addEventListener("input",()=>{if(/^#[0-9a-fA-F]{6}$/.test(text.value)){color.value=text.value;theme[key]=text.value}});
+    refs[key]={color,text};
+    colorBox.append(el("div",{class:"color-row"},el("span",{},label),el("div",{class:"color-inputs"},color,text)));
   });
+  const presets={
+    "Orange (défaut)":{primary:"#ff6600",primary_fg:"#ffffff",primary_soft:"#fff2e8",dark_primary:"#ff7a1a"},
+    "Bleu":{primary:"#2563eb",primary_fg:"#ffffff",primary_soft:"#eff6ff",dark_primary:"#60a5fa"},
+    "Vert":{primary:"#16a34a",primary_fg:"#ffffff",primary_soft:"#eefdf3",dark_primary:"#4ade80"},
+    "Rouge":{primary:"#dc2626",primary_fg:"#ffffff",primary_soft:"#fef2f2",dark_primary:"#f87171"},
+    "Violet":{primary:"#7c3aed",primary_fg:"#ffffff",primary_soft:"#f5f3ff",dark_primary:"#a78bfa"},
+    "Noir & Or":{primary:"#d4af37",primary_fg:"#111111",primary_soft:"#fdf6e3",dark_primary:"#ffd24a"}
+  };
+  const presetRow=el("div",{class:"preset"});
+  Object.entries(presets).forEach(([name,vals])=>{
+    presetRow.append(el("button",{type:"button",onclick:()=>{
+      Object.assign(theme,vals);
+      Object.keys(vals).forEach(k=>{if(refs[k]){refs[k].color.value=vals[k];refs[k].text.value=vals[k]}});
+      toast("Preset « "+name+" » appliqué. Cliquez Enregistrer.");
+    }},name));
+  });
+  colorBox.append(el("label",{},"Presets rapides"),presetRow);
+
+  // Fond de connexion
+  const bgType=el("select",{},el("option",{value:"gradient"},"Dégradé animé (par défaut)"),
+    el("option",{value:"image"},"Image"),el("option",{value:"video"},"Vidéo"));
+  bgType.value=SITE.login_bg_type||"gradient";
+  let loginImg=SITE.login_bg_url||"",loginVid=SITE.login_bg_video_url||"";
+  const oldImg=loginImg,oldVid=loginVid;
+  const imgFile=el("input",{type:"file",accept:"image/*"});
+  const imgPrev=el("img",{style:"width:120px;height:70px;border-radius:8px;object-fit:cover;background:var(--bg);display:"+(loginImg?"":"none")});
+  if(loginImg)imgPrev.src=loginImg;
+  imgFile.addEventListener("change",async()=>{if(!imgFile.files[0])return;try{loginImg=await shrinkImg(imgFile.files[0],1600);imgPrev.src=loginImg;imgPrev.style.display="";drawPreview()}catch(e){toast("Image illisible.")}});
+  const vidUrl=el("input",{type:"url",value:loginVid,placeholder:"https://… (mp4)"});
+  vidUrl.addEventListener("input",()=>{loginVid=vidUrl.value.trim();drawPreview()});
+  const vidFile=el("input",{type:"file",accept:"video/*"});
+  vidFile.addEventListener("change",async()=>{
+    if(!vidFile.files[0])return;
+    toast("Envoi de la vidéo…");
+    try{loginVid=await uploadVideo(vidFile.files[0]);vidUrl.value=loginVid;drawPreview();toast("Vidéo envoyée.")}
+    catch(e){console.error(e);toast("Envoi impossible. Max 25 Mo.")}
+  });
+  const loginTitle=el("input",{value:SITE.login_title||"",placeholder:"Bienvenue sur DANSHKI Stor"});
+  const loginSub=el("input",{value:SITE.login_subtitle||"",placeholder:"Achetez et vendez près de chez vous"});
+
+  const preview=el("div",{class:"login-preview"});
+  function drawPreview(){
+    preview.replaceChildren();
+    if(bgType.value==="image"&&loginImg){
+      preview.append(el("img",{src:loginImg,alt:""}));
+    }else if(bgType.value==="video"&&loginVid){
+      preview.append(el("video",{src:loginVid,autoplay:true,muted:true,loop:true,playsinline:true}));
+    }else{
+      preview.style.background="linear-gradient(135deg,#ff6600,#ff8c3a)";
+    }
+    if(bgType.value!=="gradient"||true)preview.append(el("div",{class:"overlay"}));
+    preview.append(el("div",{class:"content"},
+      el("div",{},loginTitle.value||"Bienvenue"),
+      loginSub.value?el("small",{style:"font-weight:400;display:block;margin-top:4px"},loginSub.value):null));
+  }
+  bgType.addEventListener("change",drawPreview);
+  loginTitle.addEventListener("input",drawPreview);
+  loginSub.addEventListener("input",drawPreview);
+  drawPreview();
+
+  const loginBox=el("div",{class:"section"},el("h3",{},"🖼️ Page de connexion / inscription"),
+    el("label",{},"Type de fond"),bgType,
+    el("label",{},"Image de fond"),imgPrev,imgFile,
+    el("label",{},"URL de la vidéo de fond (ou fichier ci-dessous)"),vidUrl,vidFile,
+    el("label",{},"Titre"),loginTitle,
+    el("label",{},"Sous-titre"),loginSub,
+    el("label",{},'Aperçu'),preview);
+
+  const save=el("button",{class:"btn"},"💾 Enregistrer les paramètres d’apparence");
+  save.addEventListener("click",async()=>{
+    save.disabled=true;
+    try{
+      let logoUrl=logo;
+      if(logoUrl.startsWith("data:"))logoUrl=await uploadImg(logoUrl);
+      let imgUrl=loginImg;
+      if(imgUrl.startsWith("data:"))imgUrl=await uploadImg(imgUrl);
+      const row={
+        id:1,
+        site_name:nameIn.value.trim()||"DANSHKI Stor",
+        logo_url:logoUrl||null,
+        theme,
+        login_bg_type:bgType.value,
+        login_bg_url:imgUrl||null,
+        login_bg_video_url:loginVid||null,
+        login_title:loginTitle.value.trim()||null,
+        login_subtitle:loginSub.value.trim()||null,
+        updated_at:new Date().toISOString()
+      };
+      const {error}=await db.from("site_settings").upsert(row);
+      if(error)throw error;
+      // Nettoyage des anciens fichiers remplacés
+      if(oldLogo&&oldLogo!==logoUrl){const p=storagePath(oldLogo);if(p)db.storage.from("photos").remove([p])}
+      if(oldImg&&oldImg!==imgUrl){const p=storagePath(oldImg);if(p)db.storage.from("photos").remove([p])}
+      if(oldVid&&oldVid!==loginVid){const p=storagePath(oldVid);if(p)db.storage.from("photos").remove([p])}
+      SITE=Object.assign(SITE,row);
+      toast("Apparence enregistrée. Le site applique le thème au prochain chargement.");
+    }catch(e){console.error(e);toast("Enregistrement impossible. Migration SQL exécutée ?")}
+    save.disabled=false;
+  });
+
+  box.append(el("div",{class:"section"},el("h3",{},"🏷️ Identité du site"),
+    el("label",{},"Nom du site"),nameIn,
+    el("label",{},"Logo"),logoPrev,logoFile));
+  box.append(colorBox);
+  box.append(loginBox);
+  box.append(save);
 }
-async function produits(box){
-  const q=el("input",{placeholder:"Rechercher un produit ou un service","aria-label":"Rechercher"}),list=el("div");box.append(q,list);
-  const {data,error}=await db.from("produits").select("id,nom,prix,type,categorie,photos,boutique_id,priority").order("nom").limit(500);
+
+/* ===== 3. Contenu du site ===== */
+async function content(box){
+  const metaDesc=el("textarea",{rows:"2",placeholder:"Description pour les moteurs de recherche"});metaDesc.value=SITE.meta_description||"";
+  const metaKey=el("input",{value:SITE.meta_keywords||"",placeholder:"marketplace, cameroun, danshki"});
+  const footerT=el("textarea",{rows:"2",placeholder:"Texte du pied de page"});footerT.value=SITE.footer_text||"";
+  const annT=el("textarea",{rows:"2",placeholder:"Annonce affichée en haut du site"});annT.value=SITE.announcement||"";
+  const annActive=el("input",{type:"checkbox"});annActive.checked=!!SITE.announcement_active;
+  const catT=el("textarea",{rows:"7",placeholder:"Une catégorie par ligne"});catT.value=(SITE.categories||[]).join("\n");
+  const contactEmail=el("input",{type:"email",value:SITE.contact_email||"",placeholder:"contact@danshki.cm"});
+  const contactPhone=el("input",{type:"tel",value:SITE.contact_phone||"",placeholder:"+237 ..."});
+
+  const save=el("button",{class:"btn"},"💾 Enregistrer le contenu");
+  save.addEventListener("click",async()=>{
+    save.disabled=true;
+    try{
+      const row={
+        id:1,
+        meta_description:metaDesc.value.trim()||null,
+        meta_keywords:metaKey.value.trim()||null,
+        footer_text:footerT.value.trim()||null,
+        announcement:annT.value.trim()||null,
+        announcement_active:annActive.checked,
+        categories:catT.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean),
+        contact_email:contactEmail.value.trim()||null,
+        contact_phone:contactPhone.value.trim()||null,
+        updated_at:new Date().toISOString()
+      };
+      const {error}=await db.from("site_settings").upsert(row);
+      if(error)throw error;
+      SITE=Object.assign(SITE,row);
+      toast("Contenu enregistré.");
+    }catch(e){console.error(e);toast("Enregistrement impossible.")}
+    save.disabled=false;
+  });
+
+  box.append(el("div",{class:"section"},el("h3",{},"🌐 SEO & contact"),
+    el("label",{},"Description (SEO)"),metaDesc,
+    el("label",{},"Mots-clés (SEO)"),metaKey,
+    el("label",{},"Texte du pied de page"),footerT,
+    el("div",{class:"grid2"},
+      el("div",{},el("label",{},"E-mail de contact"),contactEmail),
+      el("div",{},el("label",{},"Téléphone de contact"),contactPhone))));
+
+  box.append(el("div",{class:"section"},el("h3",{},"📣 Annonce globale"),
+    el("label",{},"Texte de l’annonce"),annT,
+    el("label",{style:"display:flex;gap:8px;align-items:center;font-weight:500;cursor:pointer"},annActive,"Afficher l’annonce en haut du site")));
+
+  box.append(el("div",{class:"section"},el("h3",{},"🗂️ Catégories personnalisées"),
+    el("p",{style:"color:var(--mut);margin:0 0 8px;font-size:13.5px"},"Une catégorie par ligne. Si laissé vide, les catégories par défaut du site seront utilisées."),
+    el("label",{},"Catégories"),catT));
+
+  box.append(save);
+}
+
+/* ===== 4. Boutiques ===== */
+async function boutiques(box){
+  const q=el("input",{placeholder:"Rechercher une boutique…","aria-label":"Rechercher"});
+  const list=el("div");box.append(q,list);
+  const {data,error}=await db.from("boutiques").select("id,nom,slug,activite,suspended,logo_url,banner_url,created_at,priority").order("priority",{ascending:false}).order("created_at",{ascending:false}).limit(300);
   if(error)return list.append(el("p",{class:"err"},"Chargement impossible."));
-  const {data:sh}=await db.from("boutiques").select("id,nom");const names=Object.fromEntries((sh||[]).map(s=>[s.id,s.nom]));
-  const draw=()=>{list.replaceChildren();data.filter(p=>!q.value||p.nom.toLowerCase().includes(q.value.toLowerCase())).forEach(p=>{
-    const del=el("button",{class:"btn red sm"},"Supprimer");let a=false;
-    del.addEventListener("click",async()=>{
-      if(!a){a=true;del.textContent="Confirmer ?";setTimeout(()=>{a=false;del.textContent="Supprimer"},4000);return}
-      del.disabled=true;const {error}=await db.from("produits").delete().eq("id",p.id);
-      if(error){toast("Suppression impossible.");del.disabled=false;return}
-      const paths=(p.photos||[]).map(storagePath).filter(Boolean);if(paths.length)await db.storage.from("photos").remove(paths);
-      data.splice(data.indexOf(p),1);draw();
+  const draw=()=>{
+    list.replaceChildren();
+    const rows=data.filter(s=>!q.value||s.nom.toLowerCase().includes(q.value.toLowerCase()));
+    if(!rows.length)return list.append(el("p",{},"Aucune boutique."));
+    rows.forEach(s=>{
+      const sus=el("button",{class:"btn sec sm",onclick:async e=>{e.currentTarget.disabled=true;const {error}=await db.from("boutiques").update({suspended:!s.suspended}).eq("id",s.id);if(error)toast("Action impossible.");else dash()}},s.suspended?"Réactiver":"Suspendre");
+      const del=el("button",{class:"btn red sm"},"Supprimer");let a=false;
+      del.addEventListener("click",async()=>{
+        if(!a){a=true;del.textContent="Confirmer ?";setTimeout(()=>{a=false;del.textContent="Supprimer"},4000);return}
+        del.disabled=true;
+        const {data:ps}=await db.from("produits").select("photos").eq("boutique_id",s.id);
+        const paths=[s.logo_url,s.banner_url,...(ps||[]).flatMap(p=>p.photos||[])].map(storagePath).filter(Boolean);
+        const {error}=await db.from("boutiques").delete().eq("id",s.id);
+        if(error){toast("Suppression impossible.");del.disabled=false;return}
+        if(paths.length)await db.storage.from("photos").remove(paths);
+        dash();
+      });
+      list.append(el("div",{class:"rowi"},
+        el("div",{},el("b",{},s.nom+(s.suspended?" (suspendue)":"")),el("small",{},s.activite+" · #boutique/"+s.slug)),
+        el("div",{style:"display:flex;gap:6px;flex-wrap:wrap"},prioSel("boutiques",s),sus,del)));
     });
-    list.append(el("div",{class:"rowi"},el("div",{},el("b",{},p.nom),el("small",{},(p.type==="service"?"Service":"Produit")+" · "+p.categorie+" · "+p.prix+" FCFA · "+(names[p.boutique_id]||"sans boutique"))),el("div",{},prioSel("produits",p)," ",del)));
-  })};
+  };
   q.addEventListener("input",draw);draw();
 }
-async function users(box){
-  const {data,error}=await db.from("profiles").select("id,email,phone,role").order("updated_at",{ascending:false}).limit(500);
-  if(error)return box.append(el("p",{class:"err"},"Chargement impossible."));
-  data.forEach(u=>{
-    const own=u.id===me.id,sel=el("select",{"aria-label":"Rôle",style:"width:auto",disabled:own?"":null},el("option",{value:"user"},"Utilisateur"),el("option",{value:"admin"},"Administrateur"));
-    sel.value=u.role;if(!own)sel.removeAttribute("disabled");
-    sel.addEventListener("change",async()=>{
-      if(!confirm("Changer le rôle de cet utilisateur en « "+sel.value+" » ?")){sel.value=u.role;return}
-      const {error}=await db.from("profiles").update({role:sel.value}).eq("id",u.id);
-      if(error){toast("Action impossible.");sel.value=u.role}else{u.role=sel.value;toast("Rôle mis à jour.")}
+
+/* ===== 5. Produits / services ===== */
+async function produits(box){
+  const q=el("input",{placeholder:"Rechercher un produit ou un service","aria-label":"Rechercher"});
+  const typeF=el("select",{style:"max-width:200px"},el("option",{value:""},"Tous types"),el("option",{value:"produit"},"Produits"),el("option",{value:"service"},"Services"));
+  const list=el("div");box.append(el("div",{style:"display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"},q,typeF),list);
+  const {data,error}=await db.from("produits").select("id,nom,prix,type,categorie,photos,boutique_id,priority,service_days,service_hours,service_duration").order("nom").limit(500);
+  if(error)return list.append(el("p",{class:"err"},"Chargement impossible."));
+  const {data:sh}=await db.from("boutiques").select("id,nom");const names=Object.fromEntries((sh||[]).map(s=>[s.id,s.nom]));
+  const draw=()=>{
+    list.replaceChildren();
+    const rows=data.filter(p=>(!q.value||p.nom.toLowerCase().includes(q.value.toLowerCase()))&&(!typeF.value||p.type===typeF.value));
+    if(!rows.length)return list.append(el("p",{},"Aucun article."));
+    rows.forEach(p=>{
+      const del=el("button",{class:"btn red sm"},"Supprimer");let a=false;
+      del.addEventListener("click",async()=>{
+        if(!a){a=true;del.textContent="Confirmer ?";setTimeout(()=>{a=false;del.textContent="Supprimer"},4000);return}
+        del.disabled=true;const {error}=await db.from("produits").delete().eq("id",p.id);
+        if(error){toast("Suppression impossible.");del.disabled=false;return}
+        const paths=(p.photos||[]).map(storagePath).filter(Boolean);if(paths.length)await db.storage.from("photos").remove(paths);
+        data.splice(data.indexOf(p),1);draw();
+      });
+      const extra=p.type==="service"&&p.service_hours?(" · "+p.service_hours.open+"–"+p.service_hours.close+" · "+p.service_duration+" min"):"";
+      list.append(el("div",{class:"rowi"},
+        el("div",{},el("b",{},p.nom),el("small",{},(p.type==="service"?"Service":"Produit")+" · "+p.categorie+" · "+p.prix+" FCFA · "+(names[p.boutique_id]||"sans boutique")+extra)),
+        el("div",{style:"display:flex;gap:6px;flex-wrap:wrap"},prioSel("produits",p),del)));
     });
-    const label=u.phone||(u.email&&!u.email.endsWith("@tel.danshki-stor.app")?u.email:"")||u.id.slice(0,8);
-    box.append(el("div",{class:"rowi"},el("div",{},el("b",{},label+(own?" (vous)":"")),el("small",{},u.email&&u.phone?u.phone:"")),sel));
-  });
+  };
+  q.addEventListener("input",draw);typeF.addEventListener("change",draw);draw();
 }
 
+/* ===== 6. Réservations de créneaux ===== */
+async function bookings(box){
+  const fStatus=el("select",{style:"max-width:200px"},el("option",{value:""},"Tous les statuts"),el("option",{value:"en_attente"},"En attente"),el("option",{value:"confirme"},"Confirmé"),el("option",{value:"termine"},"Terminé"),el("option",{value:"annule"},"Annulé"));
+  const fDate=el("input",{type:"date",style:"max-width:200px"});
+  const list=el("div");
+  box.append(el("div",{style:"display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"},fStatus,fDate),list);
+
+  const {data,error}=await db.from("service_bookings").select("*").order("booking_date",{ascending:false}).order("start_time",{ascending:false}).limit(500);
+  if(error)return list.append(el("p",{class:"err"},"Chargement impossible. La migration service_bookings est-elle exécutée ?"));
+  const data2=data||[];
+
+  const sids=[...new Set(data2.map(b=>b.service_id))].filter(Boolean);
+  const bids=[...new Set(data2.map(b=>b.boutique_id))].filter(Boolean);
+  const prodNames={},shopNames={};
+  if(sids.length){const {data:ps}=await db.from("produits").select("id,nom").in("id",sids);(ps||[]).forEach(p=>prodNames[p.id]=p.nom)}
+  if(bids.length){const {data:bs}=await db.from("boutiques").select("id,nom").in("id",bids);(bs||[]).forEach(b=>shopNames[b.id]=b.nom)}
+
+  const draw=()=>{
+    list.replaceChildren();
+    const rows=data2.filter(b=>{
+      if(fStatus.value&&b.status!==fStatus.value)return false;
+      if(fDate.value&&b.booking_date!==fDate.value)return false;
+      return true;
+    });
+    if(!rows.length)return list.append(el("p",{},"Aucune réservation correspondante."));
+    rows.forEach(b=>{
+      const statusBtns=el("div",{style:"display:flex;gap:4px;flex-wrap:wrap"});
+      if(b.status!=="confirme")statusBtns.append(el("button",{class:"btn ok sm",onclick:()=>updStatus(b,"confirme",draw)},"Confirmer"));
+      if(b.status!=="termine")statusBtns.append(el("button",{class:"btn sec sm",onclick:()=>updStatus(b,"termine",draw)},"Terminé"));
+      if(b.status!=="annule")statusBtns.append(el("button",{class:"btn sec sm",onclick:()=>updStatus(b,"annule",draw)},"Annuler"));
+      const delBtn=el("button",{class:"btn red sm"},"Supprimer");let armed=false;
+      delBtn.addEventListener("click",async()=>{
+        if(!armed){armed=true;delBtn.textContent="Confirmer ?";setTimeout(()=>{armed=false;delBtn.textContent="Supprimer"},4000);return}
+        const {error}=await db.from("service_bookings").delete().eq("id",b.id);
+        if(error){toast("Suppression impossible.");return}
+        data2.splice(data2.indexOf(b),1);draw();toast("Réservation supprimée.");
+      });
+      statusBtns.append(delBtn);
+      list.append(el("div",{class:"rowi"},
+        el("div",{style:"flex:1 1 260px"},
+          el("b",{},prodNames[b.service_id]||"Service supprimé"),
+          el("small",{},b.booking_date+" · "+String(b.start_time).slice(0,5)+"–"+String(b.end_time).slice(0,5)+" · "+b.client_name+" ("+b.client_phone+")"),
+          el("small",{},"Boutique : "+(shopNames[b.boutique_id]||"—")+" · Créée "+new Date(b.created_at).toLocaleString("fr-FR"))),
+        el("div",{style:"display:flex;flex-direction:column;gap:6px;align-items:flex-end"},
+          el("span",{class:"badge "+b.status},b.status),statusBtns)));
+    });
+  };
+  fStatus.addEventListener("change",draw);fDate.addEventListener("change",draw);
+  draw();
+}
+async function updStatus(b,status,draw){
+  const {error}=await db.from("service_bookings").update({status}).eq("id",b.id);
+  if(error){toast("Action impossible.");return}
+  b.status=status;toast("Statut mis à jour.");draw();
+}
+
+/* ===== 7. Utilisateurs ===== */
+async function users(box){
+  const q=el("input",{placeholder:"Rechercher un utilisateur…","aria-label":"Rechercher"});
+  const list=el("div");box.append(q,list);
+  const {data,error}=await db.from("profiles").select("id,email,phone,role,updated_at").order("updated_at",{ascending:false}).limit(500);
+  if(error)return list.append(el("p",{class:"err"},"Chargement impossible."));
+  const draw=()=>{
+    list.replaceChildren();
+    const rows=data.filter(u=>{
+      const txt=((u.email||"")+" "+(u.phone||"")).toLowerCase();
+      return !q.value||txt.includes(q.value.toLowerCase());
+    });
+    if(!rows.length)return list.append(el("p",{},"Aucun utilisateur."));
+    rows.forEach(u=>{
+      const own=u.id===me.id,sel=el("select",{"aria-label":"Rôle",style:"width:auto"},el("option",{value:"user"},"Utilisateur"),el("option",{value:"admin"},"Administrateur"));
+      sel.value=u.role||"user";if(own)sel.disabled=true;
+      sel.addEventListener("change",async()=>{
+        if(!confirm("Changer le rôle de cet utilisateur en « "+sel.value+" » ?")){sel.value=u.role||"user";return}
+        const {error}=await db.from("profiles").update({role:sel.value}).eq("id",u.id);
+        if(error){toast("Action impossible.");sel.value=u.role||"user"}else{u.role=sel.value;toast("Rôle mis à jour.")}
+      });
+      const label=u.phone||(u.email&&!u.email.endsWith("@tel.danshki-stor.app")?u.email:"")||u.id.slice(0,8);
+      list.append(el("div",{class:"rowi"},
+        el("div",{},el("b",{},label+(own?" (vous)":"")),el("small",{},u.email&&u.phone?u.phone:"")),sel));
+    });
+  };
+  q.addEventListener("input",draw);draw();
+}
+
+/* ===== 8. Signalements ===== */
 function prioSel(table,row){
   const s=el("select",{"aria-label":"Priorité d’affichage",style:"width:auto"},el("option",{value:"0"},"Normal"),el("option",{value:"1"},"Mis en avant"),el("option",{value:"2"},"Priorité haute"));
   s.value=String(row.priority||0);
@@ -162,14 +587,18 @@ function prioSel(table,row){
   });
   return s;
 }
-const TYPES={abus:"Abus ou arnaque",produit:"Produit ou service",technique:"Problème technique"},STATUTS={nouveau:"Nouveau",en_cours:"En cours",resolu:"Résolu"};
+const TYPES={abus:"Abus ou arnaque",produit:"Produit ou service",technique:"Problème technique"};
+const STATUTS={nouveau:"Nouveau",en_cours:"En cours",resolu:"Résolu"};
 async function reports(box){
-  const f=el("select",{"aria-label":"Filtrer par statut",style:"margin-bottom:8px"},el("option",{value:""},"Tous les statuts"),...Object.entries(STATUTS).map(([k,v])=>el("option",{value:k},v))),list=el("div");box.append(f,list);
+  const f=el("select",{"aria-label":"Filtrer par statut",style:"max-width:220px"},el("option",{value:""},"Tous les statuts"),...Object.entries(STATUTS).map(([k,v])=>el("option",{value:k},v)));
+  const list=el("div");box.append(f,list);
   const {data,error}=await db.from("reports").select("*").order("created_at",{ascending:false}).limit(300);
-  if(error)return list.append(el("p",{class:"err"},"Chargement impossible. La migration 4 a-t-elle été exécutée ?"));
+  if(error)return list.append(el("p",{class:"err"},"Chargement impossible. La migration reports est-elle exécutée ?"));
+  const data2=data||[];
   const draw=()=>{
-    list.replaceChildren();const rows=data.filter(r=>!f.value||r.status===f.value);
-    if(!rows.length)list.append(el("p",{},"Aucun signalement."));
+    list.replaceChildren();
+    const rows=data2.filter(r=>!f.value||r.status===f.value);
+    if(!rows.length)return list.append(el("p",{},"Aucun signalement."));
     rows.forEach(r=>{
       const sel=el("select",{"aria-label":"Statut",style:"width:auto"},...Object.entries(STATUTS).map(([k,v])=>el("option",{value:k},v)));sel.value=r.status;
       sel.addEventListener("change",async()=>{const {error}=await db.from("reports").update({status:sel.value}).eq("id",r.id);if(error){toast("Action impossible.");sel.value=r.status}else{r.status=sel.value;toast("Statut mis à jour.")}});
@@ -177,45 +606,81 @@ async function reports(box){
       del.addEventListener("click",async()=>{
         if(!a){a=true;del.textContent="Confirmer ?";setTimeout(()=>{a=false;del.textContent="Supprimer"},4000);return}
         const {error}=await db.from("reports").delete().eq("id",r.id);if(error){toast("Suppression impossible.");return}
-        data.splice(data.indexOf(r),1);draw();
+        data2.splice(data2.indexOf(r),1);draw();
       });
-      list.append(el("div",{class:"rowi"},el("div",{style:"flex:1 1 280px"},el("b",{},TYPES[r.type]||r.type),el("small",{},new Date(r.created_at).toLocaleString("fr-FR")+" · cible : "+(r.target_type||"site")+(r.target_id?" ("+r.target_id.slice(0,8)+")":"")+(r.user_id?" · compte connecté":" · visiteur")),el("p",{style:"margin:6px 0 0;white-space:pre-wrap"},r.description)),el("div",{},sel," ",del)));
+      list.append(el("div",{class:"rowi"},
+        el("div",{style:"flex:1 1 280px"},
+          el("b",{},TYPES[r.type]||r.type),
+          el("small",{},new Date(r.created_at).toLocaleString("fr-FR")+" · cible : "+(r.target_type||"site")+(r.target_id?" ("+String(r.target_id).slice(0,8)+")":"")+(r.user_id?" · compte connecté":" · visiteur")),
+          el("p",{style:"margin:6px 0 0;white-space:pre-wrap"},r.description)),
+        el("div",{},sel," ",del)));
     });
   };
   f.addEventListener("change",draw);draw();
 }
-async function site(box){
-  const {data}=await db.from("site_settings").select("*").eq("id",1).maybeSingle();
-  let logo=(data&&data.logo_url)||"";const old=logo;
-  const name=el("input",{value:(data&&data.site_name)||"DANSHKI Stor","aria-label":"Nom du site"}),
-    prev=el("img",{alt:"Logo",style:"width:80px;height:80px;border-radius:12px;object-fit:cover;background:var(--surf)"}),
-    file=el("input",{type:"file",accept:"image/*","aria-label":"Nouveau logo"}),
-    go=el("button",{class:"btn",style:"margin-top:16px"},"Enregistrer");
-  const show=()=>{prev.style.display=logo?"":"none";if(logo)prev.src=logo};show();
-  file.addEventListener("change",async()=>{
-    if(!file.files[0])return;
-    try{const b=await createImageBitmap(file.files[0],{imageOrientation:"from-image"}),k=Math.min(1,400/Math.max(b.width,b.height)),c=document.createElement("canvas");
-      c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext("2d").drawImage(b,0,0,c.width,c.height);logo=c.toDataURL("image/jpeg",.85);show()}
-    catch(e){toast("Image illisible.")}
-  });
-  go.addEventListener("click",async()=>{
-    if(!name.value.trim()){toast("Indiquez le nom du site.");return}
-    go.disabled=true;
+
+/* ===== 9. Paramètres (maintenance, WhatsApp par défaut) ===== */
+async function settings(box){
+  const maint=el("input",{type:"checkbox"});maint.checked=!!SITE.maintenance;
+  const maintMsg=el("textarea",{rows:"3"});maintMsg.value=SITE.maintenance_message||"Le site est en maintenance. Revenez dans quelques minutes.";
+  const waDefault=el("input",{type:"tel",value:SITE.whatsapp_default||"",placeholder:"237..."});
+  const save=el("button",{class:"btn"},"💾 Enregistrer les paramètres");
+  save.addEventListener("click",async()=>{
+    save.disabled=true;
     try{
-      let url=logo;
-      if(logo.startsWith("data:")){
-        const blob=await(await fetch(logo)).blob(),path=me.id+"/site-logo-"+crypto.randomUUID()+".jpg";
-        const {error}=await db.storage.from("photos").upload(path,blob,{contentType:"image/jpeg"});if(error)throw error;
-        url=db.storage.from("photos").getPublicUrl(path).data.publicUrl;
-      }
-      const {error}=await db.from("site_settings").upsert({id:1,site_name:name.value.trim(),logo_url:url||null,updated_at:new Date().toISOString()});
+      const row={
+        id:1,maintenance:maint.checked,maintenance_message:maintMsg.value.trim()||null,
+        whatsapp_default:waDefault.value.trim()||null,updated_at:new Date().toISOString()
+      };
+      const {error}=await db.from("site_settings").upsert(row);
       if(error)throw error;
-      const o=storagePath(old);if(o&&url!==old)db.storage.from("photos").remove([o]);
-      SITE={site_name:name.value.trim(),logo_url:url};toast("Paramètres enregistrés.");dash();
-    }catch(e){console.error(e);toast("Enregistrement impossible. La migration 4 a-t-elle été exécutée ?");go.disabled=false}
+      SITE=Object.assign(SITE,row);
+      toast("Paramètres enregistrés.");
+    }catch(e){console.error(e);toast("Enregistrement impossible.")}
+    save.disabled=false;
   });
-  box.append(el("div",{class:"card"},el("label",{style:"font-weight:600"},"Nom du site"),name,el("label",{style:"font-weight:600;display:block;margin-top:12px"},"Logo"),prev,file,go));
+  box.append(el("div",{class:"section"},el("h3",{},"🛠️ Mode maintenance"),
+    el("label",{style:"display:flex;gap:8px;align-items:center;font-weight:500;cursor:pointer"},maint,"Activer le mode maintenance (le site public affiche un message d’information ; les administrateurs y accèdent normalement)"),
+    el("label",{},"Message affiché"),maintMsg));
+  box.append(el("div",{class:"section"},el("h3",{},"📱 WhatsApp par défaut"),
+    el("p",{style:"color:var(--mut);margin:0 0 8px;font-size:13.5px"},"Utilisé lorsqu’une boutique n’a pas renseigné de numéro WhatsApp."),
+    el("label",{},"Numéro (indicatif pays, sans +)"),waDefault));
+  box.append(save);
 }
+
+/* ===== 10. Exports CSV ===== */
+function downloadCSV(filename,rows){
+  if(!rows.length){toast("Aucune donnée à exporter.");return}
+  const head=Object.keys(rows[0]);
+  const esc=v=>{if(v==null)return"";if(typeof v==="object")v=JSON.stringify(v);return'"'+String(v).replace(/"/g,'""')+'"'};
+  const csv=[head.join(","),...rows.map(r=>head.map(h=>esc(r[h])).join(","))].join("\r\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+}
+async function exportTab(box){
+  const tables=[
+    ["boutiques","Boutiques"],
+    ["produits","Produits / services"],
+    ["profiles","Utilisateurs"],
+    ["service_bookings","Réservations"],
+    ["reports","Signalements"]
+  ];
+  const sec=el("div",{class:"section"},el("h3",{},"📤 Exports CSV"),
+    el("p",{style:"color:var(--mut);margin:0 0 10px;font-size:13.5px"},"Téléchargez les données pour archivage ou analyse externe (UTF-8, compatible Excel)."));
+  tables.forEach(([t,l])=>{
+    const b=el("button",{class:"btn sec sm",style:"margin:4px",onclick:async()=>{
+      b.disabled=true;
+      const {data,error}=await db.from(t).select("*").limit(5000);
+      b.disabled=false;
+      if(error){toast("Export impossible.");return}
+      downloadCSV(t+"-"+new Date().toISOString().slice(0,10)+".csv",data||[]);
+    }},"Exporter "+l);
+    sec.append(b);
+  });
+  box.append(sec);
+}
+
 start();
 </script>
 </body>
