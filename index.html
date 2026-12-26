@@ -9,17 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#f5f6f8;--fg:#15171e;--mut:#6b7280;--surf:#fff;--line:#e5e7eb;
-  --ac:#ff6600;--acfg:#fff;--ac2:#fff2e8;--err:#c62828;
-  box-sizing:border-box;
-}
-@media (prefers-color-scheme:dark){
-  :root{
-    color-scheme:dark;--bg:#0f1117;--fg:#eef0f6;--mut:#9aa0b0;--surf:#1a1d27;
-    --line:#2c303d;--ac:#ff7a1a;--acfg:#111;--ac2:#2b1a0d;--err:#ff9a9a;
-  }
-}
+:root{--bg:#f5f6f8;--fg:#15171e;--mut:#6b7280;--surf:#fff;--line:#e5e7eb;--ac:#ff6600;--acfg:#fff;--ac2:#fff2e8;--err:#c62828;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1117;--fg:#eef0f6;--mut:#9aa0b0;--surf:#1a1d27;--line:#2c303d;--ac:#ff7a1a;--acfg:#111;--ac2:#2b1a0d;--err:#ff9a9a}}
 *,*::before,*::after{box-sizing:inherit}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 input,textarea,select{font:inherit;color:var(--fg);background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
@@ -55,7 +46,7 @@ h2.t{font:700 17px/1.2 "Unbounded",system-ui,sans-serif;margin:18px 0 10px;lette
 .desc{white-space:pre-wrap;margin:10px 0 14px}
 label{display:block;font-size:13.5px;font-weight:500;margin:12px 0 4px}
 .err{margin:10px 0 0;padding:10px 12px;border-radius:8px;border:1px solid var(--err);color:var(--err);font-size:13.5px}
-.toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:70;font-size:13.5px;max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:90;font-size:13.5px;max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 footer{padding:4px 16px 24px;text-align:center;color:var(--mut);font-size:12.5px}
 .cartbar{position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom,0px));max-width:520px;margin:0 auto;z-index:40;display:flex;justify-content:space-between;align-items:center;background:var(--ac);color:var(--acfg);border:0;border-radius:12px;padding:12px 16px;font:700 15px "DM Sans",system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(255,102,0,.35)}
 .line{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -101,12 +92,9 @@ footer{padding:4px 16px 24px;text-align:center;color:var(--mut);font-size:12.5px
 .gt{margin:18px 0 4px}
 .bk-card{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:var(--surf)}
 .bk-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
-.bk-time{font-weight:600}
-.bk-client{color:var(--mut);font-size:13.5px}
-.bk-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.bk-time{font-weight:600}.bk-client{color:var(--mut);font-size:13.5px}.bk-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .tag.err-tag{color:var(--err)}
-
-/* ====== NOUVEAU SHELL STYLE ALIBABA ====== */
+/* Shell Alibaba */
 .top-shell{position:sticky;top:0;z-index:20;background:var(--surf);border-bottom:1px solid var(--line)}
 .brandrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px 4px;max-width:780px;margin:0 auto}
 .brand{font:800 19px/1 "Unbounded",system-ui,sans-serif;letter-spacing:-.02em;cursor:pointer;display:flex;align-items:center;margin:0}
@@ -119,14 +107,10 @@ footer{padding:4px 16px 24px;text-align:center;color:var(--mut);font-size:12.5px
 @media(min-width:800px){.searchwrap{margin-left:auto;margin-right:auto}}
 .searchwrap input{border:0;background:transparent;padding:8px 4px;flex:1;min-width:0;outline:none}
 .sicon{width:34px;height:34px;border-radius:50%;border:0;background:transparent;color:var(--fg);cursor:pointer;display:grid;place-items:center;font-size:18px;flex:none}
-.sicon:active{background:var(--ac2)}
 .sgo{background:var(--ac);color:#fff;border:0;border-radius:11px;padding:9px 14px;font-weight:700;cursor:pointer;flex:none;display:inline-flex;align-items:center;gap:6px}
-
 .quickrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 12px}
 .qcard{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:11px 8px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:7px;color:var(--fg)}
-.qcard span{font-size:20px;flex:none}
-.qcard b{font-size:12.5px;line-height:1.25;font-weight:600}
-
+.qcard span{font-size:20px;flex:none}.qcard b{font-size:12.5px;line-height:1.25;font-weight:600}
 .featrow{display:flex;gap:10px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
 .featrow::-webkit-scrollbar{display:none}
 .fcard{flex:0 0 132px;background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;text-align:left;color:inherit}
@@ -134,23 +118,17 @@ footer{padding:4px 16px 24px;text-align:center;color:var(--mut);font-size:12.5px
 .fthumb img{width:100%;height:100%;object-fit:cover;display:block}
 .pricebadge{position:absolute;left:6px;bottom:6px;background:rgba(255,255,255,.95);color:#111;font-weight:800;font-size:11.5px;padding:3px 7px;border-radius:7px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .fcard b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;line-height:1.3;font-weight:600}
-
 .pillrow{display:flex;gap:8px;overflow-x:auto;padding:8px 0 4px;scrollbar-width:none}
 .pillrow::-webkit-scrollbar{display:none}
 .pill{flex:none;border-radius:999px;border:1px solid var(--line);background:var(--surf);padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer;color:var(--fg);display:inline-flex;align-items:center;gap:5px}
 .pill.on{background:var(--ac2);border-color:var(--ac);color:var(--ac)}
-
-/* Grille 2 colonnes type marketplace */
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 @media(min-width:700px){.grid{grid-template-columns:repeat(3,1fr);gap:14px}}
 .pcard{background:var(--surf);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;color:inherit;text-align:left;padding:0}
-.pcard:active{transform:scale(.99)}
 .pimg{position:relative;aspect-ratio:1/1;background:var(--bg);overflow:hidden}
 .pimg img{width:100%;height:100%;object-fit:cover;display:block}
 .pimg .nop{display:grid;place-items:center;height:100%;color:var(--mut);font-size:12.5px}
-.scanbtn{position:absolute;left:7px;bottom:7px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);color:#111;border:0;display:grid;place-items:center;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer}
 .pbadge{position:absolute;left:7px;top:7px;background:var(--ac);color:#fff;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px}
-.pbadge.dark{background:rgba(0,0,0,.68)}
 .pbody{padding:8px 9px 10px;display:flex;flex-direction:column;gap:3px;flex:1}
 .pname{font-size:13.5px;font-weight:500;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}
 .pprice{font-size:15.5px;font-weight:800;color:var(--fg);letter-spacing:-.01em}
@@ -158,50 +136,127 @@ footer{padding:4px 16px 24px;text-align:center;color:var(--mut);font-size:12.5px
 .psub{font-size:11.5px;color:var(--mut);display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .verified{color:#0a7d32;font-weight:700}
 .prow-actions{display:flex;gap:5px;margin-top:5px}
-
-/* Bottom nav */
 .b-nav{position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--surf);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));max-width:780px;margin:0 auto}
 .bnav-item{flex:1;background:none;border:0;padding:5px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mut);font-size:10.5px;font-weight:600;cursor:pointer;position:relative}
 .bnav-item svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .bnav-item.on{color:var(--ac)}
 .bnav-badge{position:absolute;top:2px;right:calc(50% - 20px);min-width:17px;height:17px;border-radius:999px;background:var(--ac);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;padding:0 4px;border:2px solid var(--surf)}
 .dot{position:absolute;top:5px;right:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:var(--ac);border:2px solid var(--surf)}
-
-/* Boutiques grid */
 .shops{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 @media(min-width:700px){.shops{grid-template-columns:repeat(3,1fr)}}
 .shop{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:left;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:4px}
 .shop b{font-size:14px}
+/* --- LOGIN transparent glassmorphism --- */
+.auth-screen{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto;font-family:"DM Sans",system-ui,sans-serif}
+.auth-bg{position:fixed;inset:0;z-index:0;overflow:hidden}
+.auth-bg.gradient{background:linear-gradient(135deg,var(--ac) 0%,var(--ac) 55%,#ff8c3a 100%)}
+.auth-bg.gradient::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 15%,rgba(255,255,255,.25) 0%,transparent 55%),radial-gradient(circle at 15% 85%,rgba(255,255,255,.15) 0%,transparent 50%)}
+.auth-bg img,.auth-bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.auth-bg .auth-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,0,0,.45),rgba(0,0,0,.30));z-index:1;pointer-events:none}
+.auth-content{position:relative;z-index:2;width:100%;max-width:420px;margin:auto;padding:8px 0}
+/* Carte de verre translucide : l'animation reste visible à travers */
+.auth-card{position:relative;background:rgba(20,20,30,.32);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:30px 24px 24px;box-shadow:0 24px 64px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.15);color:#fff;animation:authIn .35s cubic-bezier(.2,.9,.3,1)}
+@keyframes authIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.auth-close{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:20px;cursor:pointer;display:grid;place-items:center;line-height:1}
+.auth-brand{display:flex;align-items:center;justify-content:center;gap:8px;font:800 18px/1 "Unbounded",system-ui,sans-serif;letter-spacing:-.02em;margin-bottom:20px;color:#fff}
+.auth-brand img{width:36px;height:36px;border-radius:10px;object-fit:cover}
+.auth-title{font:800 26px/1.15 "Unbounded",system-ui,sans-serif;margin:0 0 6px;text-align:center;letter-spacing:-.01em;color:#fff}
+.auth-sub{color:rgba(255,255,255,.8);text-align:center;margin:0 0 20px;font-size:14px}
+.auth-tabs{display:flex;background:rgba(255,255,255,.1);border-radius:12px;padding:4px;margin-bottom:18px}
+.auth-tab{flex:1;padding:10px;border:0;background:none;color:rgba(255,255,255,.7);font-weight:700;font-size:13.5px;cursor:pointer;border-radius:9px;transition:all .2s}
+.auth-tab.on{background:rgba(255,255,255,.22);color:#fff;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+.auth-field{margin-bottom:14px}
+.auth-field label{display:block;font-size:11.5px;font-weight:800;color:rgba(255,255,255,.85);margin-bottom:6px;letter-spacing:.04em;text-transform:uppercase}
+.auth-phone-row{display:flex;gap:8px}
+.auth-phone-row .auth-cc{width:84px;flex:none;text-align:center;font-weight:700;font-size:14px;padding:12px 8px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.25);color:#fff}
+.auth-field input{width:100%;padding:13px 14px;border:1.5px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:15px;transition:border-color .15s,box-shadow .15s,background .15s;box-sizing:border-box}
+.auth-field input::placeholder{color:rgba(255,255,255,.5)}
+.auth-field input:focus{outline:none;border-color:rgba(255,255,255,.6);background:rgba(255,255,255,.18);box-shadow:0 0 0 3px rgba(255,255,255,.1)}
+.auth-pw-row{position:relative}
+.auth-pw-row input{padding-right:48px}
+.auth-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:none;color:#fff;font-size:18px;cursor:pointer;border-radius:50%}
+.auth-hint{font-size:11.5px;color:rgba(255,255,255,.7);margin:-6px 0 14px;padding-left:2px}
+.auth-err{background:rgba(255,80,80,.18);color:#ffdada;border:1px solid rgba(255,150,150,.35);padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:12px;animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.auth-submit{position:relative;overflow:hidden;width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--ac),#ff8c3a);color:#fff;font-weight:800;font-size:15px;cursor:pointer;margin-top:4px;box-shadow:0 10px 28px rgba(255,102,0,.35);transition:transform .1s}
+.auth-submit:hover{filter:brightness(1.05)}
+.auth-submit:active{transform:scale(.98)}
+.auth-submit:disabled{opacity:.6;cursor:default;box-shadow:none}
+.auth-terms{text-align:center;font-size:12px;color:rgba(255,255,255,.75);margin-top:14px;line-height:1.55}
+.auth-success{text-align:center;padding:16px 0}
+.auth-success-ico{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#0a7d32,#16a34a);color:#fff;font-size:32px;display:grid;place-items:center;margin:0 auto 16px;box-shadow:0 8px 24px rgba(10,125,50,.3)}
+/* --- Offres d'emploi --- */
+.job-card{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:4px;margin-bottom:10px;width:100%}
+.job-card:active{transform:scale(.99)}
+.job-title{font-weight:700;font-size:15px}
+.job-shop{font-size:13px;color:var(--mut)}
+.job-salary{font-size:13.5px;font-weight:700;color:var(--ac)}
+.job-status{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--ac2);color:var(--ac)}
+.job-status.closed{background:#fdecea;color:#a21c1c}
+.appl-card{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--surf)}
 </style>
+<script>
+/* Application immédiate du thème en cache (anti-flash au refresh) */
+(function(){
+  try{
+    var S=JSON.parse(localStorage.getItem("ds-site")||"null");
+    if(!S)return;
+    if(S.site_name)document.title=S.site_name;
+    var t=S.theme;
+    if(!t)return;
+    var map={primary:"--ac",primary_fg:"--acfg",primary_soft:"--ac2",bg:"--bg",fg:"--fg",surface:"--surf",border:"--line",muted:"--mut"};
+    var dmap={dark_primary:"--ac",dark_bg:"--bg",dark_fg:"--fg",dark_surface:"--surf",dark_border:"--line",dark_muted:"--mut"};
+    var light=":root{",dark=":root{color-scheme:dark;";
+    for(var k in map)if(t[k])light+=map[k]+":"+t[k]+";";
+    for(var k in dmap)if(t[k])dark+=dmap[k]+":"+t[k]+";";
+    light+="}";dark+="}";
+    var s=document.createElement("style");s.id="site-theme";
+    s.textContent=light+"@media (prefers-color-scheme:dark){"+dark+"}";
+    document.head.appendChild(s);
+  }catch(e){}
+})();
+</script>
 </head>
 <body>
 <div id="app"></div>
 <div id="mod"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\\/script>')}
-</script>
+<script>if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\\/script>')}</script>
 <script>
 "use strict";
-/* ===== Configuration Supabase ===== */
+
+/* ===== Config ===== */
 const SUPABASE_URL="https://rybvizssxnmzcqutlvxy.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_wLBSG5H0erRK2Dyn2CroQQ_21olgeXV";
 let db=null;
 try{
   if(!window.supabase||typeof window.supabase.createClient!=="function")throw new Error("SDK Supabase indisponible");
   db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-}catch(e){console.error("Initialisation Supabase :",e)}
+}catch(e){console.error("Init Supabase :",e)}
 
-/* ===== État et utilitaires ===== */
+/* ===== State ===== */
 const CUR="FCFA";let BRAND="DANSHKI Stor",SITE_LOGO="";
+let SITE={};
 const ACTS=["Mode & Danshiki","Services","Électronique","Alimentation","Beauté & soins","Maison","Autre"];
-const st={shops:[],items:[],user:null,loading:true,q:"",act:"Tous",avatar:"",role:"",cat:"Tous",shopF:"Tous",type:"Tous",sort:"priorite",homeFilter:"tous"};
+const st={shops:[],items:[],jobs:[],user:null,loading:true,q:"",act:"Tous",avatar:"",role:"",cat:"Tous",shopF:"Tous",type:"Tous",sort:"priorite",homeFilter:"tous"};
 let cart=[];
 try{cart=JSON.parse(localStorage.getItem("danshki-cart")||"[]")}catch(e){cart=[]}
 let catalogLoaded=false,catalogError="";
 
+/* ===== Utils DOM ===== */
 const $=(s,p=document)=>p.querySelector(s);
-function el(t,p={},...k){const e=document.createElement(t);for(const a in p){if(a==="class")e.className=p[a];else if(a.startsWith("on"))e.addEventListener(a.slice(2),p[a]);else e.setAttribute(a,p[a])}for(const c of k.flat())if(c!=null)e.append(c);return e}
+function el(t,p={},...k){
+  const e=document.createElement(t);
+  for(const a in p){const v=p[a];if(v==null||v===false)continue;
+    if(a==="class")e.className=v;
+    else if(a==="style")e.style.cssText=v;
+    else if(a.startsWith("on"))e.addEventListener(a.slice(2),v);
+    else if(v===true)e.setAttribute(a,"");
+    else e.setAttribute(a,v);
+  }
+  for(const c of k.flat())if(c!=null)e.append(c);
+  return e;
+}
 const fmt=n=>(isNaN(n)?0:n).toLocaleString("fr-FR")+" "+CUR;
 const money=p=>p===""||p==null?"":fmt(Number(p));
 const slugify=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
@@ -212,17 +267,33 @@ const find=id=>st.items.find(i=>String(i.id)===String(id));
 const sizeOpts=it=>(it.sizes||"").split(/[,;/]+/).map(s=>s.trim()).filter(Boolean);
 const typeLabel=t=>t==="service"?"Service":"Produit";
 const shareUrl=s=>location.origin+location.pathname+"#boutique/"+s.slug;
+const goto=h=>{location.hash=h};
+const uid=()=>{try{return crypto.randomUUID()}catch(e){return Date.now()+"-"+Math.random().toString(36).slice(2)}};
+
+/* Erreur lisible côté utilisateur */
+function userError(err){
+  if(!err)return "Une erreur est survenue. Réessayez.";
+  const code=err.code||"",msg=err.message||"";
+  if(code==="42501"||/row-level|permission denied/i.test(msg))return "Vous n’avez pas les droits nécessaires.";
+  if(code==="23505"||/duplicate/i.test(msg))return "Cet élément existe déjà.";
+  if(code==="23503"||/foreign key/i.test(msg))return "Élément lié introuvable.";
+  if(/COMPLET/i.test(msg))return "Ce créneau vient d’être pris.";
+  if(/SERVICE_INTROUVABLE/i.test(msg))return "Ce service n’existe plus.";
+  return "Une erreur est survenue. Réessayez dans un instant.";
+}
+
 function route(){
   const p=location.hash.replace(/^#\/?/,"").split("/").map(x=>{try{return decodeURIComponent(x)}catch(e){return x}});
   if(p[0]==="boutique")return{v:"boutique",slug:p[1],item:p[3]};
-  const known=["catalogue","produit","panier","commande","boutiques"];
+  if(p[0]==="emploi")return{v:"emploi",id:p[1]};
+  const known=["catalogue","produit","panier","commande","boutiques","emplois"];
   return{v:known.includes(p[0])?p[0]:"accueil",id:p[1]};
 }
 function toast(m){const t=el("div",{class:"toast",role:"status"},m);$("#mod").append(t);setTimeout(()=>t.remove(),3200)}
 function modal(body){const m=el("div",{class:"ov",onclick:e=>{if(e.target===m)m.remove()}},el("div",{class:"sheet"},el("button",{class:"x","aria-label":"Fermer",onclick:()=>m.remove()},"×"),body));$("#mod").append(m);return m}
 const closeModals=()=>document.querySelectorAll("#mod .ov").forEach(m=>m.remove());
 
-/* ===== Helpers date / créneaux ===== */
+/* ===== Helpers date/créneaux ===== */
 function addDays(d,n){const r=new Date(d);r.setDate(r.getDate()+n);return r}
 function dowISO(d){const g=d.getDay();return g===0?7:g}
 function localDateISO(d=new Date()){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -231,10 +302,11 @@ function formatServiceAvailability(it){
   const days=Array.isArray(it.service_days)&&it.service_days.length?it.service_days:[1,2,3,4,5,6];
   const hours=it.service_hours&&it.service_hours.open&&it.service_hours.close?it.service_hours:{open:"08:00",close:"18:00"};
   const dur=Math.max(5,Number(it.service_duration)||60);
+  const cap=Math.max(1,Number(it.service_capacity)||1);
   const names={1:"Lun",2:"Mar",3:"Mer",4:"Jeu",5:"Ven",6:"Sam",7:"Dim"};
   const dayStr=days.slice().sort((a,b)=>a-b).map(d=>names[d]).filter(Boolean).join(", ");
   const durStr=dur>=60?Math.floor(dur/60)+" h"+(dur%60?" "+dur%60+" min":""):dur+" min";
-  return dayStr+" · "+hours.open+"–"+hours.close+" · Durée : "+durStr;
+  return dayStr+" · "+hours.open+"–"+hours.close+" · Durée : "+durStr+" · Capacité : "+cap+" personne"+(cap>1?"s":"")+"/créneau";
 }
 
 /* ===== Données ===== */
@@ -245,7 +317,8 @@ const productFromRow=r=>({
   feats:(Array.isArray(r.caracteristiques)?r.caracteristiques:[]).map(c=>({n:c.nom,v:c.valeur})),
   service_days:Array.isArray(r.service_days)?r.service_days:null,
   service_hours:r.service_hours&&typeof r.service_hours==="object"?r.service_hours:null,
-  service_duration:r.service_duration!=null?Number(r.service_duration):null
+  service_duration:r.service_duration!=null?Number(r.service_duration):null,
+  service_capacity:r.service_capacity!=null?Math.max(1,Number(r.service_capacity)||1):1
 });
 let loadGeneration=0;
 const CATALOG_TIMEOUT_MS=15000;
@@ -255,10 +328,11 @@ async function loadAll(){
   if(!db){st.loading=false;render();return}
   let timeout;
   try{
-    const [s,p]=await Promise.race([
+    const [s,p,j]=await Promise.race([
       Promise.all([
         db.from("boutiques").select("*").order("created_at",{ascending:false}),
-        db.from("produits").select("id,boutique_id,nom,prix,type,categorie,caracteristiques,description,tailles,photos,priority,created_at,service_days,service_hours,service_duration")
+        db.from("produits").select("id,boutique_id,nom,prix,type,categorie,caracteristiques,description,tailles,photos,priority,created_at,service_days,service_hours,service_duration,service_capacity"),
+        db.from("job_offers").select("*").order("created_at",{ascending:false}).limit(200)
       ]),
       new Promise((_,reject)=>{timeout=setTimeout(()=>reject(new Error("CATALOG_TIMEOUT")),CATALOG_TIMEOUT_MS)})
     ]);
@@ -266,6 +340,7 @@ async function loadAll(){
     if(s.error)throw s.error;if(p.error)throw p.error;
     st.shops=(s.data||[]).filter(shop=>!shop.suspended||shop.owner_id===st.user?.id);
     st.items=(p.data||[]).map(productFromRow).reverse();
+    st.jobs=(j&&!j.error&&Array.isArray(j.data))?j.data:[];
     catalogLoaded=true;
   }catch(e){
     if(generation!==loadGeneration)return;
@@ -286,11 +361,10 @@ function catalogNotice(emptyMessage){
   }
   box.textContent=emptyMessage;return box;
 }
-function storagePath(url){const mk="/storage/v1/object/public/photos/",i=url.indexOf(mk);return i<0?null:decodeURIComponent(url.slice(i+mk.length))}
+function storagePath(url){const mk="/storage/v1/object/public/photos/",i=(url||"").indexOf(mk);return i<0?null:decodeURIComponent(url.slice(i+mk.length))}
 async function uploadPhoto(dataUrl){
   const blob=await(await fetch(dataUrl)).blob();
-  let uid;try{uid=crypto.randomUUID()}catch(e){uid=Date.now()+"-"+Math.random().toString(36).slice(2)}
-  const path=st.user.id+"/"+uid+".jpg";
+  const path=st.user.id+"/"+uid()+".jpg";
   const {error}=await db.storage.from("photos").upload(path,blob,{contentType:"image/jpeg",cacheControl:"3600"});
   if(error)throw error;
   return{path,url:db.storage.from("photos").getPublicUrl(path).data.publicUrl};
@@ -312,7 +386,8 @@ async function persistProduct(v,existing,shop,btn){
       nom:v.name,prix:v.price,type:v.type,categorie:v.cat,
       caracteristiques:v.feats.map(f=>({nom:f.n,valeur:f.v})),
       description:v.desc,tailles:v.sizes,photos,
-      service_days:v.service_days,service_hours:v.service_hours,service_duration:v.service_duration
+      service_days:v.service_days,service_hours:v.service_hours,
+      service_duration:v.service_duration,service_capacity:v.service_capacity
     };
     const res=existing
       ?await db.from("produits").update(row).eq("id",existing.id).select("id").single()
@@ -325,21 +400,20 @@ async function persistProduct(v,existing,shop,btn){
     render();return true;
   }catch(e){
     if(uploaded.length)await db.storage.from("photos").remove(uploaded);
-    console.error("Enregistrement impossible :",e);
-    toast("Enregistrement impossible. Vérifiez que vous êtes connecté(e) et que la migration SQL a été exécutée.");
+    console.error("persistProduct :",e);
+    toast(userError(e));
     btn.disabled=false;return false;
   }
 }
 async function deleteProduct(it,btn){
   btn.disabled=true;
   const {error}=await db.from("produits").delete().eq("id",it.id);
-  if(error){console.error(error);toast("Suppression impossible.");btn.disabled=false;return}
+  if(error){console.error(error);toast(userError(error));btn.disabled=false;return}
   st.items=st.items.filter(p=>p.id!==it.id);
   const paths=it.imgs.map(storagePath).filter(Boolean);
   if(paths.length)await db.storage.from("photos").remove(paths);
   render();
 }
-
 /* ===== Panier (produits uniquement) ===== */
 function persist(){try{localStorage.setItem("danshki-cart",JSON.stringify(cart))}catch(e){}}
 function cleanCart(){if(catalogLoaded)cart=cart.filter(l=>{const it=find(l.id);return it&&l.qty>0&&it.type!=="service"})}
@@ -382,54 +456,124 @@ function openItem(it){
     shop?el("button",{class:"btn sec full",style:"margin-top:8px",onclick:()=>{closeModals();location.hash="boutique/"+shop.slug}},"Voir la boutique"):null));
 }
 
-/* ===== Authentification : téléphone ou e-mail ===== */
+/* ===== Authentification : page plein écran transparente ===== */
 const COUNTRY="+237";
 function toLogin(id,code){
-  id=id.trim();if(!id)return null;
+  id=String(id||"").trim();if(!id)return null;
   if(id.includes("@"))return/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id)?{email:id.toLowerCase(),phone:null}:null;
   const d=id.replace(/[^\d+]/g,"");let digits;
-  if(d.startsWith("+"))digits=d.slice(1);else if(d.startsWith("00"))digits=d.slice(2);else digits=code.replace(/\D/g,"")+d.replace(/^0+/,"");
+  if(d.startsWith("+"))digits=d.slice(1);else if(d.startsWith("00"))digits=d.slice(2);else digits=(code||COUNTRY).replace(/\D/g,"")+d.replace(/^0+/,"");
   digits=digits.replace(/\D/g,"");
   return digits.length<8||digits.length>15?null:{email:digits+"@tel.danshki-stor.app",phone:"+"+digits};
 }
-function pwField(ph,auto){
-  const i=el("input",{type:"password",autocomplete:auto,required:"",minlength:"6",placeholder:ph});
-  const b=el("button",{type:"button",class:"eye","aria-label":"Afficher le mot de passe",onclick:()=>{const s=i.type==="password";i.type=s?"text":"password";b.textContent=s?"🙈":"👁";b.setAttribute("aria-label",s?"Masquer le mot de passe":"Afficher le mot de passe")}},"👁");
-  return{input:i,node:el("div",{class:"pw"},i,b)};
-}
 function authModal(){
-  let mode="in";const box=el("div"),m=modal(box);
-  function draw(){
-    const idf=el("input",{autocomplete:"username",required:"",placeholder:"655 99 97 15 ou vous@exemple.com",autocapitalize:"none","aria-label":"Téléphone ou e-mail"}),
-      code=el("input",{value:COUNTRY,inputmode:"tel","aria-label":"Indicatif du pays",style:"width:88px;flex:none"}),
-      pw=pwField("6 caractères minimum",mode==="in"?"current-password":"new-password"),
-      msg=el("p",{class:"err",role:"alert",hidden:""}),
-      go=el("button",{class:"btn full",type:"submit",style:"margin-top:16px"},mode==="in"?"Se connecter":"Créer mon compte");
-    const form=el("form",{onsubmit:async ev=>{
-      ev.preventDefault();msg.hidden=true;
+  if(document.querySelector(".auth-screen"))return;
+  let mode="in";
+  const root=el("div",{class:"auth-screen",role:"dialog","aria-modal":"true","aria-label":"Connexion ou inscription"});
+  const bg=el("div",{class:"auth-bg"});
+  const content=el("div",{class:"auth-content"});
+  const card=el("div",{class:"auth-card"});
+  root.append(bg,content);content.append(card);
+  $("#mod").append(root);
+  const close=()=>root.remove();
+
+  function drawBg(){
+    bg.replaceChildren();bg.className="auth-bg";
+    const t=SITE.login_bg_type||"gradient";
+    const vUrl=(SITE.login_bg_video_url||"").trim();
+    const iUrl=(SITE.login_bg_url||"").trim();
+    if(t==="image"&&iUrl){bg.append(el("img",{src:iUrl,alt:""}))}
+    else if(t==="video"&&vUrl){
+      if(/\.gif(\?|$)/i.test(vUrl))bg.append(el("img",{src:vUrl,alt:""}));
+      else{
+        const v=document.createElement("video");
+        v.muted=true;v.defaultMuted=true;v.setAttribute("muted","");
+        v.playsInline=true;v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");
+        v.loop=true;v.autoplay=true;v.preload="auto";
+        if(iUrl)v.poster=iUrl;
+        v.src=vUrl;
+        bg.append(v);
+        try{const p=v.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+      }
+    }else bg.classList.add("gradient");
+    /* Overlay pour contraster la carte de verre */
+    bg.append(el("div",{class:"auth-overlay"}));
+  }
+
+  function drawCard(){
+    card.replaceChildren();
+    card.append(el("button",{type:"button",class:"auth-close","aria-label":"Fermer",onclick:close},"×"));
+    const brandRow=el("div",{class:"auth-brand"});
+    if(SITE_LOGO)brandRow.append(el("img",{src:SITE_LOGO,alt:""}));
+    brandRow.append(el("span",{},BRAND));
+
+    const tabs=el("div",{class:"auth-tabs"},
+      el("button",{type:"button",class:"auth-tab"+(mode==="in"?" on":""),onclick:()=>{mode="in";drawCard()}},"Se connecter"),
+      el("button",{type:"button",class:"auth-tab"+(mode==="up"?" on":""),onclick:()=>{mode="up";drawCard()}},"Créer un compte"));
+
+    const code=el("input",{value:COUNTRY,inputmode:"tel",class:"auth-cc","aria-label":"Indicatif pays"});
+    const idf=el("input",{placeholder:"655 99 97 15 ou vous@exemple.com",autocomplete:"username",autocapitalize:"none","aria-label":"Téléphone ou e-mail"});
+    const pw=el("input",{type:"password",placeholder:"6 caractères minimum",autocomplete:mode==="in"?"current-password":"new-password","aria-label":"Mot de passe"});
+    const eye=el("button",{type:"button",class:"auth-eye","aria-label":"Afficher le mot de passe",onclick:()=>{const s=pw.type==="password";pw.type=s?"text":"password";eye.textContent=s?"🙈":"👁"}},"👁");
+
+    /* Champ de confirmation (mode inscription uniquement) */
+    const pwConfirm=el("input",{type:"password",placeholder:"Ressaisissez le mot de passe",autocomplete:"new-password","aria-label":"Confirmer le mot de passe"});
+    const eye2=el("button",{type:"button",class:"auth-eye","aria-label":"Afficher le mot de passe",onclick:()=>{const s=pwConfirm.type==="password";pwConfirm.type=s?"text":"password";eye2.textContent=s?"🙈":"👁"}},"👁");
+    const confirmField=mode==="up"?el("div",{class:"auth-field"},el("label",{},"Confirmer le mot de passe"),
+      el("div",{class:"auth-pw-row"},pwConfirm,eye2)):null;
+
+    const err=el("div",{class:"auth-err",role:"alert",hidden:true});
+    const submit=el("button",{type:"button",class:"auth-submit"},mode==="in"?"Se connecter":"Créer mon compte");
+
+    submit.addEventListener("click",async()=>{
+      err.hidden=true;err.textContent="";
       const L=toLogin(idf.value,code.value);
-      if(!L){msg.textContent="Saisissez un e-mail valide ou un numéro de téléphone valide.";msg.hidden=false;return}
-      go.disabled=true;
+      if(!L){err.textContent="Saisissez un e-mail ou un numéro de téléphone valide.";err.hidden=false;return}
+      if(pw.value.length<6){err.textContent="Le mot de passe doit contenir au moins 6 caractères.";err.hidden=false;return}
+      if(mode==="up"&&pw.value!==pwConfirm.value){err.textContent="Les mots de passe ne correspondent pas.";err.hidden=false;return}
+      submit.disabled=true;const oldLabel=submit.textContent;submit.textContent=mode==="in"?"Connexion…":"Création…";
       try{
-        if(mode==="in"){const {error}=await db.auth.signInWithPassword({email:L.email,password:pw.input.value});if(error)throw error;m.remove();toast("Connexion réussie.")}
-        else{
-          const {data,error}=await db.auth.signUp({email:L.email,password:pw.input.value,options:{data:{phone:L.phone}}});
+        if(mode==="in"){
+          const {error}=await db.auth.signInWithPassword({email:L.email,password:pw.value});
           if(error)throw error;
-          if(data.session){m.remove();toast("Compte créé. Bienvenue !")}
-          else box.replaceChildren(el("h2",{},"Presque terminé"),el("p",{},L.phone?"Inscription enregistrée, mais la confirmation par e-mail est activée sur le site : l’administrateur doit la désactiver pour les connexions par téléphone.":"Un lien de confirmation a été envoyé à "+L.email+". Cliquez dessus puis connectez-vous."));
+          close();toast("Connexion réussie.");
+        }else{
+          const {data,error}=await db.auth.signUp({email:L.email,password:pw.value,options:{data:{phone:L.phone}}});
+          if(error)throw error;
+          if(data.session){close();toast("Compte créé. Bienvenue !")}
+          else{
+            card.replaceChildren(
+              el("button",{type:"button",class:"auth-close","aria-label":"Fermer",onclick:close},"×"),
+              el("div",{class:"auth-success"},
+                el("div",{class:"auth-success-ico"},"✓"),
+                el("h2",{class:"auth-title",style:"font-size:22px"},"Presque terminé"),
+                el("p",{style:"color:rgba(255,255,255,.8);font-size:14px;line-height:1.6;margin:0 0 18px"},
+                  L.phone?"Inscription enregistrée. Un administrateur doit activer votre compte par téléphone.":"Un e-mail de confirmation a été envoyé à "+L.email+". Cliquez sur le lien pour activer votre compte."),
+                el("button",{type:"button",class:"auth-submit",onclick:close},"Fermer")));
+          }
         }
       }catch(e){
-        console.error("Authentification :",e);
-        msg.textContent=/invalid login/i.test(e.message||"")?"Identifiant ou mot de passe incorrect.":/already registered/i.test(e.message||"")?"Ce compte existe déjà. Connectez-vous.":(e.message||"Opération impossible, réessayez.");
-        msg.hidden=false;go.disabled=false;
+        console.error("Auth :",e);
+        err.textContent=/invalid login/i.test(e.message||"")?"Identifiant ou mot de passe incorrect.":/already registered/i.test(e.message||"")?"Ce compte existe déjà. Connectez-vous.":userError(e);
+        err.hidden=false;submit.disabled=false;submit.textContent=oldLabel;
       }
-    }},el("label",{},"Téléphone ou e-mail"),el("div",{style:"display:flex;gap:8px"},code,idf),el("p",{class:"meta",style:"font-size:12.5px"},"L’indicatif ne s’applique qu’aux numéros de téléphone."),
-      el("label",{},"Mot de passe"),pw.node,msg,go);
-    box.replaceChildren(el("h2",{},mode==="in"?"Connexion":"Créer un compte"),form,
-      el("p",{class:"meta",style:"margin-top:28px;text-align:center"},mode==="in"?"Pas encore de compte ? ":"Déjà un compte ? ",
-        el("button",{type:"button",class:"lnk",onclick:()=>{mode=mode==="in"?"up":"in";draw()}},mode==="in"?"Créer un compte":"Se connecter")));
+    });
+
+    card.append(
+      brandRow,
+      el("h2",{class:"auth-title"},mode==="in"?"Bon retour !":"Bienvenue"),
+      el("p",{class:"auth-sub"},mode==="in"?"Connectez-vous pour continuer":"Créez votre compte en quelques secondes"),
+      tabs,
+      el("div",{class:"auth-field"},el("label",{},"Téléphone ou e-mail"),
+        el("div",{class:"auth-phone-row"},code,idf)),
+      el("p",{class:"auth-hint"},"L’indicatif ne s’applique qu’aux numéros de téléphone."),
+      el("div",{class:"auth-field"},el("label",{},"Mot de passe"),
+        el("div",{class:"auth-pw-row"},pw,eye)),
+      confirmField,
+      err, submit,
+      el("div",{class:"auth-terms"},mode==="in"?"Pas encore de compte ? Sélectionnez « Créer un compte » ci-dessus.":"En créant un compte, vous acceptez les conditions d’utilisation de la plateforme."));
   }
-  draw();
+  drawBg();drawCard();
 }
 async function loadProfile(){st.avatar="";st.role="";if(st.user){const {data}=await db.from("profiles").select("avatar_url,role").eq("id",st.user.id).maybeSingle();st.avatar=(data&&data.avatar_url)||"";st.role=(data&&data.role)||""}render()}
 if(db){
@@ -465,7 +609,7 @@ function profileModal(){
       if(error)throw error;
       if(st.avatar&&st.avatar!==url){const p=storagePath(st.avatar);if(p)db.storage.from("photos").remove([p])}
       st.avatar=url;closeModals();render();toast("Profil mis à jour.");
-    }catch(e){console.error("Profil :",e);toast("Mise à jour du profil impossible.");ok.disabled=false}
+    }catch(e){console.error("Profil :",e);toast(userError(e));ok.disabled=false}
   }},"Enregistrer");
   modal(el("div",{},el("h2",{},"Mon profil"),el("p",{class:"meta"},st.user.email),pick.node,ok));
 }
@@ -475,7 +619,7 @@ function shopForm(shop){
     act=el("select",{},ACTS.map(a=>el("option",{value:a},a))),
     desc=el("textarea",{rows:"3",placeholder:"Présentez votre activité…"}),
     wa=el("input",{type:"tel",inputmode:"tel",value:shop?shop.whatsapp||"":"",placeholder:"237655999715"}),
-    msg=el("p",{class:"err",role:"alert",hidden:""}),
+    msg=el("p",{class:"err",role:"alert",hidden:true}),
     logo=imgPicker("Logo / photo de la boutique",400,shop&&shop.logo_url,true),
     banner=imgPicker("Photo de couverture (bannière)",1200,shop&&shop.banner_url,false);
   act.value=shop?shop.activite:ACTS[0];desc.value=shop?shop.description||"":"";
@@ -493,7 +637,7 @@ function shopForm(shop){
     try{row.logo_url=await resolveImg(logo.get());row.banner_url=await resolveImg(banner.get())}
     catch(e){console.error(e);return fail("Envoi des images impossible.")}
     const res=shop?await db.from("boutiques").update(row).eq("id",shop.id).select().single():await db.from("boutiques").insert(row).select().single();
-    if(res.error){console.error(res.error);return fail(res.error.code==="23505"?"Cet identifiant est déjà pris, choisissez-en un autre.":"Enregistrement impossible. Vérifiez la migration SQL.")}
+    if(res.error){console.error(res.error);return fail(res.error.code==="23505"?"Cet identifiant est déjà pris, choisissez-en un autre.":userError(res.error))}
     const gone=shop?[shop.logo_url,shop.banner_url].filter(u=>u&&u!==row.logo_url&&u!==row.banner_url).map(storagePath).filter(Boolean):[];
     if(gone.length)db.storage.from("photos").remove(gone);
     if(shop)st.shops[st.shops.findIndex(s=>s.id===shop.id)]=res.data;else st.shops.unshift(res.data);
@@ -524,13 +668,13 @@ function itemForm(it,shop){
     desc=el("textarea",{rows:"6",placeholder:"Expliquez clairement et naturellement votre produit ou service…"}),
     fbox=el("div");
 
+  /* Bloc disponibilités + capacité */
   const dayNames=[[1,"Lun"],[2,"Mar"],[3,"Mer"],[4,"Jeu"],[5,"Ven"],[6,"Sam"],[7,"Dim"]];
   let serviceDays=new Set(it&&Array.isArray(it.service_days)&&it.service_days.length?it.service_days:[1,2,3,4,5,6]);
   const svcBox=el("div",{class:"ai",style:"display:none"},
-    el("b",{},"Disponibilités & durée du service"),
+    el("b",{},"Disponibilités & capacité du service"),
     el("label",{},"Jours d’ouverture"),
-    el("div",{class:"chips",style:"flex-wrap:wrap"})
-  );
+    el("div",{class:"chips",style:"flex-wrap:wrap"}));
   const dayChips=svcBox.lastChild;
   dayNames.forEach(([v,l])=>{
     const chip=el("button",{type:"button",class:"chip","aria-pressed":serviceDays.has(v)?"true":"false",
@@ -541,13 +685,15 @@ function itemForm(it,shop){
   const openIn=el("input",{type:"time",value:it&&it.service_hours&&it.service_hours.open?it.service_hours.open:"08:00","aria-label":"Heure d’ouverture"});
   const closeIn=el("input",{type:"time",value:it&&it.service_hours&&it.service_hours.close?it.service_hours.close:"18:00","aria-label":"Heure de fermeture"});
   const durIn=el("input",{type:"number",min:"5",max:"480",value:it&&it.service_duration?it.service_duration:60,inputmode:"numeric","aria-label":"Durée d’un créneau en minutes"});
+  const capIn=el("input",{type:"number",min:"1",max:"50",value:it&&it.service_capacity?it.service_capacity:1,inputmode:"numeric","aria-label":"Capacité par créneau"});
   svcBox.append(
     el("label",{style:"margin-top:12px"},"Heures d’ouverture / fermeture"),
     el("div",{style:"display:flex;gap:8px;align-items:center"},openIn,el("span",{},"à"),closeIn),
     el("label",{style:"margin-top:12px"},"Durée d’un créneau / prestation (minutes)"),
     durIn,
-    el("p",{class:"meta",style:"font-size:12.5px"},"Exemples : 30 (30 min), 60 (1 h), 90 (1 h 30), 120 (2 h).")
-  );
+    el("label",{style:"margin-top:12px"},"Nombre de clients reçus en même temps par créneau"),
+    capIn,
+    el("p",{class:"meta",style:"font-size:12.5px"},"Ex. 3 si vous avez 3 postes de travail. Le créneau reste disponible tant que la capacité n’est pas atteinte."));
   const updateSvc=()=>{svcBox.style.display=type.value==="service"?"block":"none"};
   type.addEventListener("change",updateSvc);
 
@@ -588,11 +734,12 @@ function itemForm(it,shop){
   }},"✨ Générer avec l’IA");
 
   const collectServiceFields=()=>{
-    if(type.value!=="service")return{service_days:null,service_hours:null,service_duration:null};
+    if(type.value!=="service")return{service_days:null,service_hours:null,service_duration:null,service_capacity:null};
     return{
       service_days:[...serviceDays].sort((a,b)=>a-b),
       service_hours:{open:openIn.value||"08:00",close:closeIn.value||"18:00"},
-      service_duration:Math.max(5,Number(durIn.value)||60)
+      service_duration:Math.max(5,Number(durIn.value)||60),
+      service_capacity:Math.max(1,Number(capIn.value)||1)
     };
   };
 
@@ -613,10 +760,44 @@ function itemForm(it,shop){
   modal(el("div",{},el("h2",{},it?"Modifier":"Nouvel article"),
     el("label",{},"Photos (4 maximum)"),thumbs,el("label",{class:"btn sec sm",style:"position:relative;overflow:hidden;margin:0"},"Choisir dans ma galerie",file),status,
     el("div",{class:"ai"},el("p",{class:"meta",style:"margin:0 0 8px"},"Option 1 : remplissez la fiche vous-même. Option 2 : importez vos photos puis laissez l’IA proposer une fiche que vous pourrez corriger."),aiBtn),
-    el("label",{},"Type"),type,
-    svcBox,
+    el("label",{},"Type"),type,svcBox,
     el("label",{},"Nom"),name,el("label",{},"Prix ("+CUR+")"),price,el("label",{},"Catégorie"),catSel,
     fbox,el("label",{},"Description"),desc,ok));
+}
+
+/* ===== Demande d'achat (article/service introuvable) ===== */
+function purchaseRequestModal(prefill){
+  const nameIn=el("input",{placeholder:"Votre nom",autocomplete:"name",value:(st.user&&st.user.user_metadata&&st.user.user_metadata.full_name)||""});
+  const phoneIn=el("input",{type:"tel",placeholder:"+237 6XX XX XX XX",autocomplete:"tel",value:phoneOfUser()||""});
+  const catSel=el("select",{},el("option",{value:""},"— Choisir —"),Object.keys(CATS).map(c=>el("option",{value:c},c)),el("option",{value:"Autre"},"Autre"));
+  const descIn=el("textarea",{rows:"4",placeholder:"Décrivez l’article ou le service que vous recherchez…"});descIn.value=prefill||"";
+  const err=el("p",{class:"err",hidden:true});
+  const ok=el("button",{class:"btn full",style:"margin-top:12px"},"Envoyer ma demande");
+  ok.addEventListener("click",async()=>{
+    err.hidden=true;
+    const name=nameIn.value.trim(),phone=phoneIn.value.trim(),desc=descIn.value.trim();
+    if(name.length<2){err.textContent="Indiquez votre nom.";err.hidden=false;return}
+    if(phone.replace(/\D/g,"").length<8){err.textContent="Numéro invalide.";err.hidden=false;return}
+    if(desc.length<5){err.textContent="Décrivez votre besoin.";err.hidden=false;return}
+    ok.disabled=true;
+    try{
+      const {error}=await db.from("purchase_requests").insert({
+        user_id:st.user?st.user.id:null,
+        client_name:name,client_phone:phone,
+        category:catSel.value||null,description:desc
+      });
+      if(error)throw error;
+      closeModals();toast("Merci ! Votre demande a été envoyée.");
+    }catch(e){console.error("purchase_requests :",e);err.textContent=userError(e);err.hidden=false;ok.disabled=false}
+  });
+  modal(el("div",{},
+    el("h2",{},"Demander un article ou un service"),
+    el("p",{class:"meta"},"Vous ne trouvez pas ce que vous cherchez ? Décrivez-le, l’équipe vous répondra."),
+    el("label",{},"Nom"),nameIn,
+    el("label",{},"Téléphone (WhatsApp)"),phoneIn,
+    el("label",{},"Catégorie"),catSel,
+    el("label",{},"Description"),descIn,
+    err,ok));
 }
 /* ===== WhatsApp enrichi ===== */
 const itemUrl=it=>location.origin+location.pathname+"#produit/"+it.id;
@@ -625,32 +806,31 @@ function waMsg(shop,lines){
     const it=find(l.id),u=Number(it.price)||0,f=(it.feats||[]).filter(x=>x.n&&x.v).map(x=>x.n+" : "+x.v).join(", ");
     return(i+1)+") "+it.name+(l.size?" ["+l.size+"]":"")+(f?"\n   "+f:"")+"\n   "+l.qty+" × "+fmt(u)+" = "+fmt(u*l.qty)+(it.imgs[0]?"\n   Photo : "+it.imgs[0]:"")+"\n   Fiche : "+itemUrl(it);
   }).join("\n\n");
-  return"Bonjour "+shop.nom+", je souhaite commander :\n\n"+body+"\n\nTotal : "+fmt(lines.reduce((s,l)=>s+lineTotal(l),0));
+  return"Bonjour "+(shop?shop.nom:"")+", je souhaite commander :\n\n"+body+"\n\nTotal : "+fmt(lines.reduce((s,l)=>s+lineTotal(l),0));
 }
 const cartMsg=waMsg;
 function waButtons(it,shop,getSize,opts){
-  const d=shop?(shop.whatsapp||"").replace(/\D/g,""):"",w=el("div");
+  const d=((shop&&shop.whatsapp)||SITE.whatsapp_default||"").replace(/\D/g,""),w=el("div");
   if(d&&!it.sold)w.append(el("a",{class:"btn sec full",style:"margin-top:8px",href:"#",target:"_blank",rel:"noopener",onclick:e=>{
     if(opts.length>1&&!getSize()){e.preventDefault();toast("Choisissez une option.");return}
-    e.currentTarget.href="https://wa.me/"+d+"?text="+encodeURIComponent(waMsg(shop,[{id:it.id,size:getSize(),qty:1}]));
+    e.currentTarget.href="https://wa.me/"+d+"?text="+encodeURIComponent(waMsg(shop||{nom:BRAND},[{id:it.id,size:getSize(),qty:1}]));
   }},"Commander sur WhatsApp"));
   w.append(el("a",{class:"btn sec full",style:"margin-top:8px",target:"_blank",rel:"noopener",href:"https://wa.me/?text="+encodeURIComponent(it.name+" — "+money(it.price)+"\n"+itemUrl(it)+(it.imgs[0]?"\nPhoto : "+it.imgs[0]:""))},"Partager sur WhatsApp"));
   return w;
 }
 
-/* ===== Réservation de créneaux — Client ===== */
+/* ===== Réservation (avec capacité) ===== */
 function openBookingIdentityModal(onSubmit,name,phone){
   const nameIn=el("input",{placeholder:"Votre nom complet",value:name||"",autocomplete:"name"});
   const phoneIn=el("input",{type:"tel",placeholder:"+237 6XX XX XX XX",value:phone||"",autocomplete:"tel"});
-  const err=el("p",{class:"err",hidden:""});
+  const err=el("p",{class:"err",hidden:true});
   const go=el("button",{class:"btn full",style:"margin-top:12px"},"Confirmer la réservation");
   const m=modal(el("div",{},
     el("h2",{},"Vos coordonnées"),
     el("p",{class:"meta"},"Le vendeur vous contactera pour confirmer le rendez-vous."),
     el("label",{},"Nom complet"),nameIn,
     el("label",{},"Téléphone (WhatsApp)"),phoneIn,
-    err,go
-  ));
+    err,go));
   go.addEventListener("click",async()=>{
     err.hidden=true;
     const n=nameIn.value.trim(),p=phoneIn.value.trim();
@@ -662,17 +842,12 @@ function openBookingIdentityModal(onSubmit,name,phone){
   });
 }
 function showBookingConfirmation(b,it,shop){
-  const d=(shop&&shop.whatsapp||"").replace(/\D/g,"");
+  const d=((shop&&shop.whatsapp)||SITE.whatsapp_default||"").replace(/\D/g,"");
   const dateStr=new Date(b.booking_date+"T00:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   const timeStr=String(b.start_time).slice(0,5)+" – "+String(b.end_time).slice(0,5);
   const wa="Bonjour "+(shop?shop.nom:"")+", je viens de réserver un créneau :\n\n"
-    +"• Service : "+it.name+"\n"
-    +"• Date : "+dateStr+"\n"
-    +"• Horaire : "+timeStr+"\n"
-    +"• Prix : "+money(it.price)+"\n\n"
-    +"• Client : "+b.client_name+"\n"
-    +"• Téléphone : "+b.client_phone+"\n\n"
-    +"Merci de me confirmer le rendez-vous.";
+    +"• Service : "+it.name+"\n• Date : "+dateStr+"\n• Horaire : "+timeStr+"\n• Prix : "+money(it.price)+"\n\n"
+    +"• Client : "+b.client_name+"\n• Téléphone : "+b.client_phone+"\n\nMerci de me confirmer le rendez-vous.";
   modal(el("div",{},
     el("h2",{},"Réservation confirmée ✓"),
     el("p",{},"Votre créneau est enregistré. Envoyez un message WhatsApp au vendeur pour finaliser votre rendez-vous."),
@@ -681,18 +856,16 @@ function showBookingConfirmation(b,it,shop){
       el("dt",{},"Date"),el("dd",{},dateStr),
       el("dt",{},"Horaire"),el("dd",{},timeStr),
       el("dt",{},"Prix"),el("dd",{},money(it.price)),
-      el("dt",{},"Boutique"),el("dd",{},shop?shop.nom:"—")
-    ),
-    d
-      ?el("a",{class:"btn full",href:"https://wa.me/"+d+"?text="+encodeURIComponent(wa),target:"_blank",rel:"noopener"},"Envoyer sur WhatsApp")
-      :el("p",{class:"err"},"La boutique n’a pas de numéro WhatsApp."),
-    el("button",{class:"btn sec full",style:"margin-top:8px",onclick:()=>closeModals()},"Fermer")
-  ));
+      el("dt",{},"Boutique"),el("dd",{},shop?shop.nom:"—")),
+    d?el("a",{class:"btn full",href:"https://wa.me/"+d+"?text="+encodeURIComponent(wa),target:"_blank",rel:"noopener"},"Envoyer sur WhatsApp")
+     :el("p",{class:"err"},"La boutique n’a pas de numéro WhatsApp."),
+    el("button",{class:"btn sec full",style:"margin-top:8px",onclick:()=>closeModals()},"Fermer")));
 }
 function createBookingUI(it,shop){
   const days=Array.isArray(it.service_days)&&it.service_days.length?it.service_days:[1,2,3,4,5,6];
   const hours=it.service_hours&&it.service_hours.open&&it.service_hours.close?it.service_hours:{open:"08:00",close:"18:00"};
   const dur=Math.max(5,Number(it.service_duration)||60);
+  const capacity=Math.max(1,Number(it.service_capacity)||1);
   const today=new Date();today.setHours(0,0,0,0);
   let selectedDate=null,selectedSlot=null;
   for(let i=0;i<30;i++){const d=addDays(today,i);if(days.includes(dowISO(d))){selectedDate=localDateISO(d);break}}
@@ -717,28 +890,41 @@ function createBookingUI(it,shop){
     const slotsBox=el("div",{class:"chips",style:"flex-wrap:wrap;margin-top:8px"});
     root.append(status,slotsBox);
 
-    let booked=[];
+    /* Récupération des réservations avec compteur */
+    const bookedMap=new Map();
     if(db){
-      try{const {data,error}=await db.rpc("get_booked_slots",{p_service_id:it.id,p_date:selectedDate});if(!error&&Array.isArray(data))booked=data}
-      catch(e){console.error("get_booked_slots :",e)}
+      try{
+        const {data,error}=await db.rpc("get_booked_slots",{p_service_id:it.id,p_date:selectedDate});
+        if(!error&&Array.isArray(data))data.forEach(b=>bookedMap.set(String(b.start_time).slice(0,5),Number(b.booked_count)||1));
+      }catch(e){console.error("get_booked_slots :",e)}
     }
-    const bookedSet=new Set(booked.map(b=>String(b.start_time).slice(0,5)));
+
     const [oh,om]=String(hours.open).split(":").map(Number);
     const [ch,cm]=String(hours.close).split(":").map(Number);
     const openMin=(oh||0)*60+(om||0),closeMin=(ch||0)*60+(cm||0);
     const isToday=selectedDate===localDateISO();
     const nowMin=isToday?new Date().getHours()*60+new Date().getMinutes():-1;
     let anyAvailable=false;
+    let totalBooked=0;
+
     for(let t=openMin;t+dur<=closeMin;t+=dur){
       const startStr=toHHMM(t),endStr=toHHMM(t+dur);
-      const isBooked=bookedSet.has(startStr),isPast=isToday&&t<=nowMin,disabled=isBooked||isPast;
-      const chip=el("button",{type:"button",class:"chip","aria-pressed":selectedSlot&&selectedSlot.start===startStr?"true":"false"},startStr+" – "+endStr);
-      if(disabled){chip.disabled=true;chip.title=isBooked?"Déjà réservé":"Créneau passé"}
+      const booked=bookedMap.get(startStr)||0;
+      const isFull=booked>=capacity;
+      const isPast=isToday&&t<=nowMin;
+      const disabled=isFull||isPast;
+      let label=startStr+" – "+endStr;
+      if(booked>0&&!isFull)label+=" ("+booked+"/"+capacity+")";
+      else if(isFull)label+=" (complet)";
+      const chip=el("button",{type:"button",class:"chip","aria-pressed":selectedSlot&&selectedSlot.start===startStr?"true":"false"},label);
+      if(disabled){chip.disabled=true;chip.title=isFull?"Complet":"Créneau passé"}
       else{anyAvailable=true;chip.addEventListener("click",()=>{selectedSlot={start:startStr,end:endStr};render()})}
       slotsBox.append(chip);
+      if(booked>0)totalBooked++;
     }
-    if(!anyAvailable)status.textContent="Tous les créneaux de ce jour sont déjà pris ou passés. Choisissez une autre date.";
-    else status.textContent=bookedSet.size?bookedSet.size+" créneau(x) déjà réservé(s) ce jour. Les créneaux barrés ne sont plus disponibles.":"Tous les créneaux sont disponibles.";
+
+    if(!anyAvailable)status.textContent="Tous les créneaux de ce jour sont complets ou passés. Choisissez une autre date.";
+    else status.textContent=totalBooked?totalBooked+" créneau(x) avec réservations ce jour (capacité : "+capacity+"/créneau).":"Tous les créneaux sont disponibles.";
     const btn=el("button",{type:"button",class:"btn full",style:"margin-top:16px",onclick:handleBook},"Réserver ce créneau");
     if(!selectedSlot)btn.disabled=true;
     root.append(btn);
@@ -757,14 +943,23 @@ function createBookingUI(it,shop){
 
   async function submitBooking(name,phone,clientId){
     if(!db){toast("Service indisponible.");return}
-    const row={service_id:it.id,boutique_id:it.sid,client_id:clientId,client_name:name,client_phone:phone,booking_date:selectedDate,start_time:selectedSlot.start,end_time:selectedSlot.end,status:"confirme"};
-    const {data,error}=await db.from("service_bookings").insert(row).select().single();
-    if(error){
-      if(error.code==="23505"){toast("Ce créneau vient d’être réservé, veuillez en choisir un autre.");selectedSlot=null;await render()}
-      else{console.error("Réservation :",error);toast("Réservation impossible. Vérifiez la migration SQL.")}
-      return;
+    try{
+      const {data:bookingId,error}=await db.rpc("create_service_booking",{
+        p_service_id:it.id,p_boutique_id:it.sid,
+        p_client_id:clientId,p_client_name:name,p_client_phone:phone,
+        p_booking_date:selectedDate,p_start_time:selectedSlot.start,p_end_time:selectedSlot.end
+      });
+      if(error)throw error;
+      const booking={id:bookingId,booking_date:selectedDate,start_time:selectedSlot.start,end_time:selectedSlot.end,client_name:name,client_phone:phone};
+      showBookingConfirmation(booking,it,shop);
+      selectedSlot=null;await render();
+    }catch(e){
+      console.error("create_service_booking :",e);
+      if(/COMPLET/i.test(e.message||"")){
+        toast("Ce créneau vient d’être réservé, veuillez en choisir un autre.");
+        selectedSlot=null;await render();
+      }else toast(userError(e));
     }
-    showBookingConfirmation(data,it,shop);selectedSlot=null;await render();
   }
   render();
   return root;
@@ -776,7 +971,7 @@ async function bookingsModal(shop){
   async function load(){
     box.replaceChildren(el("h2",{},"Mes réservations"),el("p",{class:"meta"},"Chargement…"));
     const {data,error}=await db.from("service_bookings").select("*").eq("boutique_id",shop.id).order("booking_date",{ascending:true}).order("start_time",{ascending:true});
-    if(error){console.error("Bookings :",error);box.replaceChildren(el("h2",{},"Mes réservations"),el("p",{class:"err"},"Chargement impossible. Vérifiez la migration SQL."));return}
+    if(error){console.error("Bookings :",error);box.replaceChildren(el("h2",{},"Mes réservations"),el("p",{class:"err"},"Chargement impossible."));return}
     if(!data.length){box.replaceChildren(el("h2",{},"Mes réservations"),el("p",{class:"meta"},"Aucune réservation pour l’instant."));return}
     const labels={en_attente:"En attente",confirme:"Confirmé",annule:"Annulé",termine:"Terminé"};
     box.replaceChildren(el("h2",{},"Mes réservations"),el("p",{class:"meta"},data.length+" réservation(s)"));
@@ -797,7 +992,7 @@ async function bookingsModal(shop){
 }
 async function changeBookingStatus(b,status,refresh){
   const {error}=await db.from("service_bookings").update({status}).eq("id",b.id);
-  if(error){console.error("Update booking :",error);toast("Mise à jour impossible.");return}
+  if(error){console.error("Update booking :",error);toast(userError(error));return}
   toast({confirme:"Réservation confirmée.",termine:"Réservation terminée.",annule:"Réservation annulée. Le créneau est libéré."}[status]||"Mis à jour.");
   refresh();
 }
@@ -807,7 +1002,7 @@ function aiToggle(shop){
   const b=el("button",{class:"btn sec sm",onclick:async()=>{
     b.disabled=true;const v=!shop.ai_enabled;
     const {error}=await db.from("boutiques").update({ai_enabled:v}).eq("id",shop.id);
-    if(error){toast("Changement impossible.");b.disabled=false;return}
+    if(error){toast(userError(error));b.disabled=false;return}
     shop.ai_enabled=v;render();
   }},"Réponse automatique IA : "+(shop.ai_enabled?"Activée":"Désactivée"));
   return b;
@@ -815,7 +1010,7 @@ function aiToggle(shop){
 async function openChat(shop){
   if(!st.user){authModal();return}
   let {data:conv}=await db.from("conversations").select("*").eq("boutique_id",shop.id).eq("client_id",st.user.id).maybeSingle();
-  if(!conv){const r=await db.from("conversations").insert({boutique_id:shop.id}).select().single();if(r.error){toast("Messagerie indisponible.");return}conv=r.data}
+  if(!conv){const r=await db.from("conversations").insert({boutique_id:shop.id}).select().single();if(r.error){toast(userError(r.error));return}conv=r.data}
   chatModal(conv,shop,"client");
 }
 async function inbox(shop){
@@ -839,7 +1034,7 @@ function chatModal(conv,shop,role){
   async function load(){const {data}=await db.from("messages").select("*").eq("conversation_id",conv.id).order("created_at");(data||[]).forEach(add)}
   async function human(){
     const {error}=await db.from("conversations").update({ai_paused:true,human_requested:true}).eq("id",conv.id);
-    if(error){toast("Action impossible.");return}
+    if(error){toast(userError(error));return}
     conv.ai_paused=true;conv.human_requested=true;drawCtl();
     const r=await db.from("messages").insert({conversation_id:conv.id,sender:"client",body:"🙋 Je souhaite parler directement au vendeur."}).select().single();
     if(r.data)add(r.data);
@@ -857,7 +1052,7 @@ function chatModal(conv,shop,role){
     send=el("button",{class:"btn",onclick:async()=>{
       const body=inp.value.trim();if(!body)return;send.disabled=true;inp.value="";
       const r=await db.from("messages").insert({conversation_id:conv.id,sender:role,body}).select().single();
-      if(r.error){toast("Envoi impossible.");inp.value=body;send.disabled=false;return}
+      if(r.error){toast(userError(r.error));inp.value=body;send.disabled=false;return}
       add(r.data);
       if(role==="vendeur"){
         if(!conv.ai_paused||conv.human_requested){await db.from("conversations").update({ai_paused:true,human_requested:false}).eq("id",conv.id);conv.ai_paused=true;conv.human_requested=false;drawCtl()}
@@ -878,34 +1073,174 @@ function chatModal(conv,shop,role){
   const mo=new MutationObserver(()=>{if(!m.isConnected){mo.disconnect();db.removeChannel(ch)}});mo.observe($("#mod"),{childList:true});
 }
 
-/* ===== Cartes produit style Alibaba ===== */
+/* ===== Emplois ===== */
+function jobFormModal(shop){
+  const titleIn=el("input",{placeholder:"Ex. Coiffeuse"});
+  const descIn=el("textarea",{rows:"6",placeholder:"Décrivez le poste, les missions, les horaires…"});
+  const locIn=el("input",{placeholder:"Douala, Akwa"});
+  const salIn=el("input",{placeholder:"50 000 FCFA / mois (facultatif)"});
+  const contactIn=el("input",{type:"tel",placeholder:"WhatsApp pour postuler (facultatif)",value:shop.whatsapp||""});
+  const err=el("p",{class:"err",hidden:true});
+  const ok=el("button",{class:"btn full",style:"margin-top:12px"},"Publier l’offre");
+  ok.addEventListener("click",async()=>{
+    err.hidden=true;
+    const title=titleIn.value.trim(),desc=descIn.value.trim();
+    if(title.length<3){err.textContent="Indiquez un titre de poste.";err.hidden=false;return}
+    if(desc.length<10){err.textContent="Décrivez le poste.";err.hidden=false;return}
+    ok.disabled=true;
+    try{
+      const {data,error}=await db.from("job_offers").insert({
+        boutique_id:shop.id,posted_by:st.user.id,
+        title,description:desc,
+        location:locIn.value.trim()||null,
+        salary:salIn.value.trim()||null,
+        contact:contactIn.value.trim()||shop.whatsapp||null
+      }).select().single();
+      if(error)throw error;
+      st.jobs.unshift(data);
+      closeModals();toast("Offre publiée !");
+      location.hash="emploi/"+data.id;render();
+    }catch(e){console.error("job_offers :",e);err.textContent=userError(e);err.hidden=false;ok.disabled=false}
+  });
+  modal(el("div",{},el("h2",{},"Nouvelle offre d’emploi"),
+    el("label",{},"Titre du poste"),titleIn,
+    el("label",{},"Description"),descIn,
+    el("label",{},"Lieu"),locIn,
+    el("label",{},"Salaire / rémunération"),salIn,
+    el("label",{},"Contact (WhatsApp)"),contactIn,
+    err,ok));
+}
+function jobApplyModal(job){
+  const nameIn=el("input",{placeholder:"Votre nom complet",autocomplete:"name",value:(st.user&&st.user.user_metadata&&st.user.user_metadata.full_name)||""});
+  const phoneIn=el("input",{type:"tel",placeholder:"+237 6XX XX XX XX",autocomplete:"tel",value:phoneOfUser()||""});
+  const msgIn=el("textarea",{rows:"4",placeholder:"Message pour le recruteur (facultatif)"});
+  const err=el("p",{class:"err",hidden:true});
+  const ok=el("button",{class:"btn full",style:"margin-top:12px"},"Envoyer ma candidature");
+  ok.addEventListener("click",async()=>{
+    err.hidden=true;
+    const name=nameIn.value.trim(),phone=phoneIn.value.trim();
+    if(name.length<2){err.textContent="Indiquez votre nom.";err.hidden=false;return}
+    if(phone.replace(/\D/g,"").length<8){err.textContent="Numéro invalide.";err.hidden=false;return}
+    ok.disabled=true;
+    try{
+      if(st.user){
+        const {data:existing}=await db.from("job_applications").select("id").eq("job_id",job.id).eq("applicant_id",st.user.id).maybeSingle();
+        if(existing){err.textContent="Vous avez déjà postulé à cette offre.";err.hidden=false;ok.disabled=false;return}
+      }
+      const {error}=await db.from("job_applications").insert({
+        job_id:job.id,
+        applicant_id:st.user?st.user.id:null,
+        applicant_name:name,applicant_phone:phone,
+        message:msgIn.value.trim()||null
+      });
+      if(error)throw error;
+      closeModals();toast("Candidature envoyée !");render();
+    }catch(e){console.error("job_applications :",e);err.textContent=userError(e);err.hidden=false;ok.disabled=false}
+  });
+  modal(el("div",{},
+    el("h2",{},"Postuler : "+job.title),
+    el("label",{},"Nom complet"),nameIn,
+    el("label",{},"Téléphone"),phoneIn,
+    el("label",{},"Message (facultatif)"),msgIn,
+    err,ok));
+}
+async function viewApplicationsModal(job){
+  const box=el("div",{},el("h2",{},"Candidatures · "+job.title),el("p",{class:"meta"},"Chargement…"));
+  modal(box);
+  const isOwner=(job.posted_by&&st.user&&job.posted_by===st.user.id)||st.role==="admin";
+  const {data,error}=await db.from("job_applications").select("*").eq("job_id",job.id).order("created_at",{ascending:false});
+  if(error){box.replaceChildren(el("h2",{},"Candidatures"),el("p",{class:"err"},"Chargement impossible."));return}
+  box.replaceChildren(el("h2",{},"Candidatures · "+job.title),el("p",{class:"meta"},(data||[]).length+" candidature(s)"));
+  if(!data||!data.length){box.append(el("p",{class:"meta"},"Aucune candidature pour l’instant."));return}
+  const statLabels={envoyee:"Envoyée",vue:"Vue",acceptee:"Acceptée",refusee:"Refusée"};
+  data.forEach(a=>{
+    const c=el("div",{class:"appl-card"},
+      el("div",{class:"bk-head"},el("b",{},a.applicant_name),el("span",{class:"tag"},statLabels[a.status]||a.status)),
+      el("div",{class:"bk-client"},a.applicant_phone),
+      a.message?el("p",{style:"margin:4px 0;white-space:pre-wrap;font-size:13.5px"},a.message):null,
+      el("small",{class:"tag"},new Date(a.created_at).toLocaleString("fr-FR")));
+    if(isOwner){
+      const sel=el("select",{style:"width:auto;margin-top:6px"},
+        el("option",{value:"envoyee"},"Envoyée"),el("option",{value:"vue"},"Vue"),
+        el("option",{value:"acceptee"},"Acceptée"),el("option",{value:"refusee"},"Refusée"));
+      sel.value=a.status;
+      sel.addEventListener("change",async()=>{
+        const {error}=await db.from("job_applications").update({status:sel.value}).eq("id",a.id);
+        if(error){toast(userError(error));sel.value=a.status}else{a.status=sel.value;toast("Statut mis à jour.")}
+      });
+      c.append(sel);
+    }
+    box.append(c);
+  });
+}
+/* ===== Vues ===== */
 const pr=x=>(x.prio??x.priority??0);
 const byPrio=(a,b)=>pr(b)-pr(a);
 const dateDesc=(a,b)=>String(b.at||"").localeCompare(String(a.at||""));
-const goto=h=>{location.hash=h};
 const cartShops=()=>{const g={};cart.forEach(l=>{const it=find(l.id);if(it)(g[it.sid||""]=g[it.sid||""]||[]).push(l)});return g};
 const phoneOfUser=()=>{const m=((st.user&&st.user.email)||"").match(/^(\d+)@tel\.danshki-stor\.app$/);return m?"+"+m[1]:""};
 let ck={sid:"",step:1,name:"",phone:"",city:"",addr:"",note:"",pay:"Orange Money"};
 const crumb=(...p)=>el("nav",{class:"crumb","aria-label":"Fil d’Ariane"},p.flatMap((x,i)=>[i?el("span",{},"›"):null,x[1]?el("a",{href:"#"+x[1]},x[0]):el("b",{},x[0])]));
 const shopCard=s=>el("button",{class:"shop",onclick:()=>goto("boutique/"+s.slug)},s.logo_url?el("img",{class:"lg",src:s.logo_url,alt:""}):null,el("b",{},s.nom),el("span",{class:"tag"},(pr(s)>0?"⭐ ":"")+s.activite));
-async function loadSite(){if(!db)return;try{const {data}=await db.from("site_settings").select("site_name,logo_url").eq("id",1).maybeSingle();if(data){BRAND=data.site_name||BRAND;SITE_LOGO=data.logo_url||"";document.title=BRAND;render()}}catch(e){}}
 
+/* Thème + catégories + cache */
+function applyTheme(t){
+  if(!t||!Object.keys(t).length)return;
+  let s=document.getElementById("site-theme");
+  if(!s){s=document.createElement("style");s.id="site-theme";document.head.appendChild(s)}
+  const light=[["primary","--ac"],["primary_fg","--acfg"],["primary_soft","--ac2"],["bg","--bg"],["fg","--fg"],["surface","--surf"],["border","--line"],["muted","--mut"]]
+    .filter(([k])=>t[k]).map(([k,v])=>v+":"+t[k]+";").join("");
+  const dark=[["dark_primary","--ac"],["dark_bg","--bg"],["dark_fg","--fg"],["dark_surface","--surf"],["dark_border","--line"],["dark_muted","--mut"]]
+    .filter(([k])=>t[k]).map(([k,v])=>v+":"+t[k]+";").join("");
+  s.textContent=":root{"+light+"}@media (prefers-color-scheme:dark){:root{color-scheme:dark;"+dark+"}}";
+}
+function applyCategories(cats){
+  if(!Array.isArray(cats)||!cats.length)return;
+  const set=new Set(cats);
+  Object.keys(CATS).forEach(k=>{if(!set.has(k))delete CATS[k]});
+  cats.forEach(c=>{if(!CATS[c])CATS[c]=[]});
+  if(st.cat!=="Tous"&&!set.has(st.cat))st.cat="Tous";
+}
+function maintenanceScreen(){
+  return el("div",{class:"empty",style:"padding:80px 24px;max-width:520px;margin:0 auto;text-align:center"},
+    el("div",{style:"font-size:64px;margin-bottom:16px"},"🛠️"),
+    el("h2",{style:"font:800 22px/1.2 'Unbounded',system-ui,sans-serif;margin:0 0 12px"},"Site en maintenance"),
+    el("p",{style:"font-size:15px;line-height:1.6"},SITE.maintenance_message||"Le site est en maintenance. Revenez dans quelques minutes."),
+    el("p",{class:"meta",style:"margin-top:20px;font-size:13px"},"Merci de votre patience."));
+}
+function announcementBar(txt){
+  return el("div",{role:"status",style:"background:var(--ac);color:var(--acfg);padding:8px 14px;text-align:center;font-size:13px;font-weight:600;line-height:1.4"},txt);
+}
+async function loadSite(){
+  if(!db)return;
+  try{
+    const {data}=await db.from("site_settings").select("*").eq("id",1).maybeSingle();
+    if(!data)return;
+    SITE=data;
+    BRAND=data.site_name||BRAND;
+    SITE_LOGO=data.logo_url||"";
+    try{localStorage.setItem("ds-site",JSON.stringify({theme:data.theme,site_name:data.site_name,logo_url:data.logo_url}))}catch(e){}
+    applyTheme(data.theme);
+    applyCategories(data.categories);
+    if(data.meta_description){const m=document.querySelector('meta[name="description"]');if(m)m.setAttribute("content",data.meta_description)}
+    document.title=BRAND;
+    render();
+  }catch(e){console.error("loadSite :",e)}
+}
+
+/* Cartes produits */
 function productCard(it,mine){
   const shop=shopById(it.sid),isService=it.type==="service";
   const card=el("button",{class:"pcard",onclick:()=>{location.hash="produit/"+it.id}},
     el("div",{class:"pimg"},
       it.imgs[0]?el("img",{src:it.imgs[0],alt:it.name,loading:"lazy"}):el("div",{class:"nop"},"Pas de photo"),
-      isService?el("span",{class:"pbadge"},"📅 Service"):(pr(it)>0?el("span",{class:"pbadge"},"⭐ À la une"):null)
-    ),
+      isService?el("span",{class:"pbadge"},"📅 Service"):(pr(it)>0?el("span",{class:"pbadge"},"⭐ À la une"):null)),
     el("div",{class:"pbody"},
       el("div",{class:"pname"},it.name),
       el("div",{class:"pprice"},money(it.price),isService?el("small",{}," · RDV"):null),
       el("div",{class:"psub"},
         shop?el("span",{},shop.nom):el("span",{},typeLabel(it.type)),
-        pr(it)>0?el("span",{class:"verified"},"✓ Vérifié"):null
-      )
-    )
-  );
+        pr(it)>0?el("span",{class:"verified"},"✓ Vérifié"):null)));
   const w=el("div",{},card);
   if(mine){
     let armed=false;
@@ -930,7 +1265,7 @@ function shareShop(shop){
   else window.open("https://wa.me/?text="+encodeURIComponent(text+" : "+url),"_blank","noopener");
 }
 function shopView(shop){
-  const mine=!!st.user&&shop.owner_id===st.user.id,d=(shop.whatsapp||"").replace(/\D/g,"");
+  const mine=!!st.user&&shop.owner_id===st.user.id,d=((shop.whatsapp)||SITE.whatsapp_default||"").replace(/\D/g,"");
   const items=st.items.filter(i=>i.sid===shop.id).sort(byPrio);
   return el("div",{},
     el("button",{class:"btn sec sm",style:"margin-bottom:10px",onclick:()=>{location.hash="boutiques"}},"← Toutes les boutiques"),
@@ -953,28 +1288,27 @@ function shopView(shop){
         el("button",{class:"btn sec sm",onclick:()=>shopForm(shop)},"Modifier ma boutique"),
         el("button",{class:"btn sec sm",onclick:()=>bookingsModal(shop)},"Réservations"),
         el("button",{class:"btn sec sm",onclick:()=>inbox(shop)},"Messages"),
+        el("button",{class:"btn sec sm",onclick:()=>jobFormModal(shop)},"📢 Publier une offre d’emploi"),
         aiToggle(shop))):null,
     el("h2",{class:"t"},"Produits et services"),
     grid(items,mine,mine?"Aucun article. Appuyez sur « Ajouter un article ».":"Cette boutique n’a pas encore d’articles."));
 }
-
-/* ===== Signalement ===== */
 function reportModal(tt,tid,label){
   const type=el("select",{},el("option",{value:"abus"},"Abus ou arnaque"),el("option",{value:"produit"},"Problème avec un produit ou un service"),el("option",{value:"technique"},"Problème technique"));
   if(tt==="produit")type.value="produit";
-  const d=el("textarea",{rows:"5",maxlength:"2000",placeholder:"Décrivez le problème…"}),msg=el("p",{class:"err",role:"alert",hidden:""});
+  const d=el("textarea",{rows:"5",maxlength:"2000",placeholder:"Décrivez le problème…"}),msg=el("p",{class:"err",hidden:true});
   const ok=el("button",{class:"btn full",style:"margin-top:14px",onclick:async()=>{
     msg.hidden=true;const t=d.value.trim();
     if(t.length<5){msg.textContent="Décrivez le problème en quelques mots.";msg.hidden=false;return}
     ok.disabled=true;
     const {error}=await db.from("reports").insert({type:type.value,target_type:tt||null,target_id:tid?String(tid):null,description:t});
-    if(error){console.error("Signalement :",error);msg.textContent="Envoi impossible. Réessayez plus tard.";msg.hidden=false;ok.disabled=false;return}
+    if(error){console.error("Signalement :",error);msg.textContent=userError(error);msg.hidden=false;ok.disabled=false;return}
     closeModals();toast("Merci, votre signalement a été envoyé.");
   }},"Envoyer le signalement");
   modal(el("div",{},el("h2",{},"Signaler un problème"),label?el("p",{class:"meta"},"Concerne : "+label):null,el("label",{},"Type"),type,el("label",{},"Description"),d,msg,ok));
 }
 
-/* ===== Recherche visuelle & vocale ===== */
+/* Recherche visuelle + vocale */
 async function visualSearch(file){
   if(!file||!db)return;
   toast("Analyse de la photo…");
@@ -1000,7 +1334,7 @@ function voiceSearch(input,onDone){
   }catch(e){toast("Micro indisponible.")}
 }
 
-/* ===== Navigation basse & tiroirs ===== */
+/* Nav */
 const ICONS={
   home:'<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg>',
   cat:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
@@ -1023,8 +1357,7 @@ function bottomNav(){
     mk("catalogue","Catégories",ICONS.cat,()=>categoriesModal()),
     mk("messagerie","Messagerie",ICONS.chat,()=>messagesNav(),el("span",{class:"dot",style:st.user&&myShop()?"":"display:none"})),
     mk("panier","Panier",ICONS.cart,()=>goto("panier"),el("span",{class:"bnav-badge cart",style:count()?"grid":"none"},String(count()))),
-    mk("compte","Mon compte",ICONS.user,()=>accountNav())
-  );
+    mk("compte","Mon compte",ICONS.user,()=>accountNav()));
   return nav;
 }
 function categoriesModal(){
@@ -1035,6 +1368,7 @@ function categoriesModal(){
       el("span",{},c),el("span",{class:"tag"},n+" article(s)")));
   });
   box.append(el("button",{class:"btn sec full",style:"margin-top:12px",onclick:()=>{closeModals();st.cat="Tous";st.type="Tous";goto("catalogue");render()}},"Voir tout le catalogue"));
+  box.append(el("button",{class:"btn sec full",style:"margin-top:8px",onclick:()=>{closeModals();purchaseRequestModal()}},"🔎 Je cherche un article introuvable"));
   modal(box);
 }
 function messagesNav(){
@@ -1052,24 +1386,24 @@ function accountNav(){
   const box=el("div",{},
     el("div",{style:"display:flex;align-items:center;gap:12px;margin:8px 0 14px"},
       el("div",{class:"av",style:"width:52px;height:52px;font-size:20px"},st.avatar?el("img",{src:st.avatar,alt:"",style:"width:100%;height:100%;border-radius:50%;object-fit:cover"}):((st.user.email||"?")[0].toUpperCase())),
-      el("div",{},el("b",{},(st.user.user_metadata&&st.user.user_metadata.full_name)||"Mon compte"),el("div",{class:"tag"},st.user.email))
-    ),
-    el("h2",{style:"font-size:16px;padding:0;margin:0 0 8px"},"Actions")
-  );
+      el("div",{},el("b",{},(st.user.user_metadata&&st.user.user_metadata.full_name)||"Mon compte"),el("div",{class:"tag"},st.user.email))),
+    el("h2",{style:"font-size:16px;padding:0;margin:0 0 8px"},"Actions"));
   const act=(label,fn,sec)=>el("button",{class:"btn "+(sec?"sec ":"")+"full",style:"margin-top:8px",onclick:()=>{closeModals();fn()}},label);
   box.append(
     act("Modifier mon profil",profileModal,true),
     shop?act("Ma boutique",()=>goto("boutique/"+shop.slug)):act("Créer ma boutique",()=>shopForm(null)),
     shop?act("Mes réservations",()=>bookingsModal(shop),true):null,
     shop?act("Messages de la boutique",()=>inbox(shop),true):null,
+    shop?act("Publier une offre d’emploi",()=>jobFormModal(shop),true):null,
+    act("Offres d’emploi",()=>goto("emplois"),true),
+    act("Demander un article introuvable",()=>purchaseRequestModal(),true),
     st.role==="admin"?act("Administration",()=>location.href="admin.html",true):null,
     act("Signaler un problème",()=>reportModal("site",null,""),true),
-    act("Déconnexion",async()=>{const {error}=await db.auth.signOut();toast(error?"Déconnexion impossible.":"Vous êtes déconnecté(e).")},true)
-  );
+    act("Déconnexion",async()=>{const {error}=await db.auth.signOut();toast(error?"Déconnexion impossible.":"Vous êtes déconnecté(e).")},true));
   modal(box);
 }
 
-/* ===== Shell supérieur (style Alibaba) ===== */
+/* Header */
 function shellHeader(){
   const r=route();
   const topTabs=el("div",{class:"top-tabs"});
@@ -1078,40 +1412,35 @@ function shellHeader(){
     tab("Accueil",r.v==="accueil",()=>goto("accueil")),
     tab("Produits",r.v==="catalogue"&&st.type==="produit",()=>{st.type="produit";st.cat="Tous";goto("catalogue");render()}),
     tab("Services",r.v==="catalogue"&&st.type==="service",()=>{st.type="service";st.cat="Tous";goto("catalogue");render()}),
-    tab("Boutiques",r.v==="boutiques"||r.v==="boutique",()=>goto("boutiques"))
-  );
-
+    tab("Boutiques",r.v==="boutiques"||r.v==="boutique",()=>goto("boutiques")),
+    tab("Emplois",r.v==="emplois"||r.v==="emploi",()=>goto("emplois")));
   const input=el("input",{type:"search",placeholder:"Rechercher un produit, un service…",value:st.q,"aria-label":"Rechercher"});
   const go=()=>{st.q=input.value.trim();goto("catalogue");render()};
   input.addEventListener("keydown",e=>{if(e.key==="Enter")go()});
-
   const cam=el("input",{type:"file",accept:"image/*",style:"display:none"});
   cam.addEventListener("change",()=>{if(cam.files[0])visualSearch(cam.files[0]);cam.value=""});
   const camBtn=el("button",{class:"sicon","aria-label":"Recherche visuelle",onclick:()=>cam.click(),title:"Rechercher par photo"},"📷");
   const micBtn=el("button",{class:"sicon","aria-label":"Recherche vocale",onclick:()=>voiceSearch(input,go),title:"Recherche vocale"},"🎤");
   const goBtn=el("button",{class:"sgo",onclick:go},"Rechercher");
-
   const searchwrap=el("div",{class:"searchwrap"},cam,input,micBtn,goBtn,cam);
-
   const brandrow=el("div",{class:"brandrow"},
     el("h1",{class:"brand",onclick:()=>goto("accueil")},SITE_LOGO?el("img",{class:"slogo",src:SITE_LOGO,alt:""}):null,BRAND),
     el("div",{style:"display:flex;align-items:center;gap:6px"},
       st.user?el("button",{class:"btn sec sm",onclick:()=>myShop()?goto("boutique/"+myShop().slug):shopForm(null)},myShop()?"Ma boutique":"Vendre"):el("button",{class:"btn sm",onclick:authModal},"Connexion"),
-      st.user?avatarBtn():null
-    )
-  );
-  return el("div",{class:"top-shell"},brandrow,topTabs,searchwrap);
+      st.user?avatarBtn():null));
+  const topShell=el("div",{class:"top-shell"});
+  if(SITE.announcement_active&&SITE.announcement)topShell.append(announcementBar(SITE.announcement));
+  topShell.append(brandrow,topTabs,searchwrap);
+  return topShell;
 }
 
-/* ===== Vues ===== */
+/* Vues */
 function homeView(){
   const mineShop=myShop();
   const quick=el("div",{class:"quickrow"},
     el("button",{class:"qcard",onclick:categoriesModal},el("span",{},"🗂️"),el("b",{},"Explorer par catégories")),
     el("button",{class:"qcard",onclick:()=>{st.type="service";st.cat="Tous";goto("catalogue");render()}},el("span",{},"📅"),el("b",{},"Réserver un service")),
-    el("button",{class:"qcard",onclick:()=>mineShop?itemForm(null,mineShop):st.user?shopForm(null):authModal()},el("span",{},"🏷️"),el("b",{},"Vendre / Ma boutique"))
-  );
-
+    el("button",{class:"qcard",onclick:()=>mineShop?itemForm(null,mineShop):st.user?shopForm(null):authModal()},el("span",{},"🏷️"),el("b",{},"Vendre / Ma boutique")));
   const featured=[...st.items].sort((a,b)=>byPrio(a,b)||dateDesc(a,b)).slice(0,8);
   const featRow=el("div",{class:"featrow"});
   if(featured.length){
@@ -1119,38 +1448,28 @@ function homeView(){
       featRow.append(el("button",{class:"fcard",onclick:()=>goto("produit/"+it.id)},
         el("div",{class:"fthumb"},
           it.imgs[0]?el("img",{src:it.imgs[0],alt:it.name,loading:"lazy"}):null,
-          el("span",{class:"pricebadge"},money(it.price))
-        ),
-        el("b",{},it.name)
-      ));
+          el("span",{class:"pricebadge"},money(it.price))),
+        el("b",{},it.name)));
     });
   }else featRow.append(catalogNotice("Aucun article pour l’instant."));
-
   const pillRow=el("div",{class:"pillrow"});
-  const pills=[["tous","🧡 Tous"],["prio","⭐ Meilleures offres"],["produit","📦 Produits"],["service","📅 Services"],["boutiques","🏪 Boutiques"]];
+  const pills=[["tous","🧡 Tous"],["prio","⭐ Meilleures offres"],["produit","📦 Produits"],["service","📅 Services"],["boutiques","🏪 Boutiques"],["emplois","💼 Emplois"]];
   pills.forEach(([k,l])=>{
     pillRow.append(el("button",{class:"pill"+(st.homeFilter===k?" on":""),onclick:()=>{
       if(k==="boutiques"){goto("boutiques");return}
+      if(k==="emplois"){goto("emplois");return}
       st.homeFilter=k;
       if(k==="produit"||k==="service")st.type=k;
       else if(k==="tous")st.type="Tous";
       render();
     }},l));
   });
-
   let list=[...st.items].sort((a,b)=>byPrio(a,b)||dateDesc(a,b));
   if(st.homeFilter==="prio")list=list.filter(i=>pr(i)>0);
   if(st.homeFilter==="produit")list=list.filter(i=>i.type!=="service");
   if(st.homeFilter==="service")list=list.filter(i=>i.type==="service");
-
-  return el("div",{},
-    quick,
-    el("h2",{class:"t"},"À la une"),featRow,
-    pillRow,
-    grid(list,mineShop?true:false,"Aucun article pour l’instant.")
-  );
+  return el("div",{},quick,el("h2",{class:"t"},"À la une"),featRow,pillRow,grid(list,mineShop?true:false,"Aucun article pour l’instant."));
 }
-
 function boutiquesView(){
   const list=[...st.shops].sort(byPrio);
   return el("div",{},
@@ -1160,18 +1479,15 @@ function boutiquesView(){
       ?el("div",{class:"shops"},list.map(s=>el("button",{class:"shop",onclick:()=>goto("boutique/"+s.slug)},
           s.logo_url?el("img",{class:"lg",src:s.logo_url,alt:""}):null,
           el("b",{},s.nom),
-          el("span",{class:"tag"},(pr(s)>0?"⭐ ":"")+s.activite)
-        )))
-      :catalogNotice("Aucune boutique pour l’instant.")
-  );
+          el("span",{class:"tag"},(pr(s)>0?"⭐ ":"")+s.activite))))
+      :catalogNotice("Aucune boutique pour l’instant."));
 }
-
 function catalogView(){
   const q=st.q.toLowerCase(),P=i=>Number(i.price)||0;
   const sel=(opts,val,fn,label)=>{const s=el("select",{"aria-label":label},opts.map(([v,t])=>el("option",{value:v},t)));s.value=val;s.addEventListener("change",()=>{fn(s.value);render()});return s};
   const items=st.items.filter(i=>(st.cat==="Tous"||i.cat===st.cat)&&(st.shopF==="Tous"||i.sid===st.shopF)&&(st.type==="Tous"||i.type===st.type)&&(!q||(i.name+" "+i.desc+" "+((shopById(i.sid)||{}).nom||"")).toLowerCase().includes(q)));
   items.sort({priorite:(a,b)=>byPrio(a,b)||dateDesc(a,b),prix_asc:(a,b)=>P(a)-P(b),prix_desc:(a,b)=>P(b)-P(a),nouveau:dateDesc}[st.sort]);
-  return el("div",{},
+  const box=el("div",{},
     crumb(["Accueil","accueil"],["Catalogue"]),
     el("div",{class:"pillrow"},[["Tous","Tous"],["produit","Produits"],["service","Services"]].map(([v,l])=>el("button",{class:"pill"+(st.type===v?" on":""),onclick:()=>{st.type=v;render()}},l))),
     el("div",{class:"filters"},
@@ -1180,13 +1496,25 @@ function catalogView(){
       sel([["Tous","Produits et services"],["produit","Produits"],["service","Services"]],st.type,v=>st.type=v,"Type"),
       sel([["priorite","Tri : priorité"],["prix_asc","Prix croissant"],["prix_desc","Prix décroissant"],["nouveau","Nouveautés"]],st.sort,v=>st.sort=v,"Tri")),
     el("p",{class:"meta"},items.length+" résultat(s)"+(st.q?" pour « "+st.q+" »":"")),
-    grid(items,false,"Aucun article ne correspond.")
-  );
+    grid(items,false,"Aucun article ne correspond."));
+  if(st.q&&!items.length){
+    box.append(el("div",{class:"banner"},
+      el("span",{},"Vous ne trouvez pas « "+st.q+" » ?"),
+      el("button",{class:"btn sm",onclick:()=>purchaseRequestModal(st.q)},"Demander cet article")));
+  }
+  return box;
 }
-
 function productView(id){
+  /* Évite le flash "Introuvable" pendant le chargement initial */
+  if((st.loading||!catalogLoaded)&&!catalogError){
+    return el("div",{},crumb(["Accueil","accueil"],["Catalogue","catalogue"]),
+      el("div",{class:"empty"},"Chargement…"));
+  }
   const it=find(id);
-  if(!it)return el("div",{},crumb(["Accueil","accueil"],["Catalogue","catalogue"],["Introuvable"]),catalogNotice("Cet article n’existe plus."));
+  if(!it)return el("div",{},
+    crumb(["Accueil","accueil"],["Catalogue","catalogue"],["Introuvable"]),
+    el("div",{class:"empty"},"Cet article n’existe plus ou a été supprimé."),
+    el("button",{class:"btn",onclick:()=>goto("catalogue")},"Voir le catalogue"));
   const shop=shopById(it.sid),isService=it.type==="service";
   const main=el("img",{class:"gmain",src:it.imgs[0]||"",alt:it.name});
   const thBox=el("div",{class:"thumbs"});
@@ -1198,7 +1526,6 @@ function productView(id){
     });
   }
   const gal=it.imgs.length?el("div",{},main,thBox):el("div",{class:"pimg",style:"border-radius:12px"},el("div",{class:"nop"},"Pas de photo"));
-
   const panel=el("div",{class:"desc"}),tabs=el("div",{class:"chips"});
   const show=k=>{
     tabs.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.k===k)));
@@ -1208,22 +1535,18 @@ function productView(id){
   };
   [["d","Description"],["c","Caractéristiques"]].forEach(([k,l])=>tabs.append(el("button",{class:"chip","data-k":k,"aria-pressed":"false",onclick:()=>show(k)},l)));
   show("d");
-
   const rightCol=el("div",{},
     el("h2",{style:"margin:0 0 4px;font:700 20px/1.2 'Unbounded',system-ui,sans-serif"},it.name),
     el("div",{style:"font-weight:800;font-size:20px;color:var(--ac)"},money(it.price)),
     el("div",{class:"meta"},typeLabel(it.type)+" · "+it.cat),
     shop?el("div",{class:"hero",style:"margin:10px 0;padding:12px"},
       el("small",{class:"tag"},"Proposé par"),
-      el("div",{},el("b",{},shop.nom)," ",el("button",{class:"link",onclick:()=>goto("boutique/"+shop.slug)},"Voir la boutique"))):null
-  );
-
+      el("div",{},el("b",{},shop.nom)," ",el("button",{class:"link",onclick:()=>goto("boutique/"+shop.slug)},"Voir la boutique"))):null);
   if(isService){
     rightCol.append(
       el("div",{class:"ai"},el("b",{},"Disponibilités du service"),el("p",{class:"meta",style:"margin:4px 0 0"},formatServiceAvailability(it))),
       createBookingUI(it,shop),
-      shop?el("button",{class:"btn sec full",style:"margin-top:12px",onclick:()=>openChat(shop)},"💬 Discuter avec le vendeur"):null
-    );
+      shop?el("button",{class:"btn sec full",style:"margin-top:12px",onclick:()=>openChat(shop)},"💬 Discuter avec le vendeur"):null);
   }else{
     const opts=sizeOpts(it);let size=opts.length===1?opts[0]:"",qty=1;
     const sz=el("div",{class:"chips",style:"flex-wrap:wrap"});
@@ -1236,15 +1559,12 @@ function productView(id){
       el("div",{class:"qc"},el("span",{},"Quantité"),el("button",{"aria-label":"Moins",onclick:()=>{if(qty>1){qty--;qv.textContent=qty}}},"−"),qv,el("button",{"aria-label":"Plus",onclick:()=>{qty++;qv.textContent=qty}},"+")),
       el("button",{class:"btn full",onclick:()=>{if(need()){put();toast("Ajouté au panier ✓")}}},"Ajouter au panier"),
       el("button",{class:"btn sec full",style:"margin-top:8px",onclick:()=>{if(!need())return;put();ck.sid=it.sid||"";ck.step=1;goto("commande")}},"Commander maintenant"),
-      shop?el("button",{class:"btn sec full",style:"margin-top:8px",onclick:()=>openChat(shop)},"💬 Discuter avec le vendeur"):null
-    );
+      shop?el("button",{class:"btn sec full",style:"margin-top:8px",onclick:()=>openChat(shop)},"💬 Discuter avec le vendeur"):null);
   }
   rightCol.append(el("div",{style:"margin-top:10px"},el("button",{class:"link",onclick:()=>reportModal("produit",it.id,it.name)},"Signaler ce produit ou un abus")));
-
   return el("div",{},crumb(["Accueil","accueil"],["Catalogue","catalogue"],[it.name]),
     el("div",{class:"pg"},gal,rightCol),tabs,panel);
 }
-
 function cartView(){
   cleanCart();persist();const g=cartShops(),ids=Object.keys(g);
   const box=el("div",{},crumb(["Accueil","accueil"],["Panier"]),el("h2",{class:"t",style:"margin-top:0"},"Mon panier"));
@@ -1265,7 +1585,6 @@ function cartView(){
   box.append(el("div",{class:"tot",style:"margin-top:24px"},el("span",{},"Total du panier"),el("span",{},fmt(total()))),el("button",{class:"btn sec sm",onclick:()=>{cart=[];persist();render()}},"Vider le panier"));
   return box;
 }
-
 function checkoutView(){
   cleanCart();const g=cartShops(),ids=Object.keys(g);
   if(!g[ck.sid]&&ids.length===1)ck.sid=ids[0];
@@ -1286,7 +1605,7 @@ function checkoutView(){
     body.append(el("p",{class:"meta"},"Pour Orange Money et MTN MoMo, le vendeur vous enverra son numéro sur WhatsApp. Ne payez qu’après sa confirmation."),
       el("div",{class:"row"},el("button",{class:"btn sec",onclick:()=>step(1)},"Retour"),el("button",{class:"btn",onclick:()=>step(3)},"Continuer")));
   }else{
-    const d=(shop&&shop.whatsapp||"").replace(/\D/g,"");
+    const d=((shop&&shop.whatsapp)||SITE.whatsapp_default||"").replace(/\D/g,"");
     body.append(el("h3",{},"Confirmation"));
     lines.forEach(l=>{const it=find(l.id);body.append(el("div",{class:"tot",style:"font-weight:500;margin:6px 0"},el("span",{},l.qty+" × "+it.name+(l.size?" ("+l.size+")":"")),el("span",{},fmt(lineTotal(l)))))});
     body.append(el("div",{class:"tot"},el("span",{},"Total"),el("span",{},fmt(lines.reduce((s,l)=>s+lineTotal(l),0)))),
@@ -1294,7 +1613,7 @@ function checkoutView(){
     if(!d)body.append(el("p",{class:"err"},"Cette boutique n’a pas de numéro WhatsApp : utilisez le chat avec le vendeur."));
     body.append(el("div",{class:"row"},el("button",{class:"btn sec",onclick:()=>step(2)},"Retour"),
       d?el("button",{class:"btn",onclick:()=>{
-        const msg=waMsg(shop,lines)+"\n\n— Client —\nNom : "+ck.name+"\nTéléphone : "+ck.phone+"\nLivraison : "+[ck.city,ck.addr].filter(Boolean).join(", ")+(ck.note?"\nNote : "+ck.note:"")+"\nPaiement : "+ck.pay;
+        const msg=waMsg(shop||{nom:BRAND},lines)+"\n\n— Client —\nNom : "+ck.name+"\nTéléphone : "+ck.phone+"\nLivraison : "+[ck.city,ck.addr].filter(Boolean).join(", ")+(ck.note?"\nNote : "+ck.note:"")+"\nPaiement : "+ck.pay;
         const opened=window.open("https://wa.me/"+d+"?text="+encodeURIComponent(msg),"_blank","noopener");
         if(!opened){toast("La fenêtre WhatsApp a été bloquée. Autorisez les fenêtres puis réessayez.");return}
         cart=cart.filter(l=>!lines.includes(l));persist();ck.step=1;ck.sid="";toast("Commande envoyée sur WhatsApp.");goto("accueil");render();
@@ -1303,10 +1622,69 @@ function checkoutView(){
   return el("div",{},crumb(["Accueil","accueil"],["Panier","panier"],["Commande"]),el("h2",{class:"t",style:"margin-top:0"},"Commande · "+(shop?shop.nom:BRAND)),
     el("div",{class:"steps"},["1. Livraison","2. Paiement","3. Confirmation"].map((t,i)=>el("span",{class:ck.step===i+1?"on":""},t))),body);
 }
+/* Vues emplois */
+function jobsView(){
+  const box=el("div",{},
+    crumb(["Accueil","accueil"],["Emplois"]),
+    el("h2",{class:"t",style:"margin-top:0"},"💼 Offres d’emploi"));
+  const shop=myShop();
+  if(shop)box.append(el("button",{class:"btn sm",style:"margin-bottom:10px",onclick:()=>jobFormModal(shop)},"+ Publier une offre"));
+  else box.append(el("p",{class:"meta"},"Vous avez une boutique ? Publiez vos offres depuis l’espace « Ma boutique »."));
+  const list=st.jobs.slice().sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||"")));
+  if(!list.length){box.append(el("div",{class:"empty"},"Aucune offre d’emploi pour l’instant."));return box}
+  list.forEach(j=>{
+    const s=shopById(j.boutique_id);
+    box.append(el("button",{class:"job-card",onclick:()=>goto("emploi/"+j.id)},
+      el("div",{style:"display:flex;justify-content:space-between;align-items:baseline;gap:8px"},
+        el("span",{class:"job-title"},j.title),
+        el("span",{class:"job-status"+(j.status==="fermee"?" closed":"")},j.status==="fermee"?"Fermée":"Ouverte")),
+      el("div",{class:"job-shop"},(s?s.nom:"Boutique")+(j.location?" · "+j.location:"")),
+      j.salary?el("div",{class:"job-salary"},j.salary):null,
+      el("div",{class:"tag"},new Date(j.created_at).toLocaleDateString("fr-FR"))));
+  });
+  return box;
+}
+function jobDetailView(id){
+  const job=st.jobs.find(j=>String(j.id)===String(id));
+  if(!job)return el("div",{},
+    crumb(["Accueil","accueil"],["Emplois","emplois"],["Introuvable"]),
+    el("div",{class:"empty"},"Cette offre n’existe plus."),
+    el("button",{class:"btn",onclick:()=>goto("emplois")},"Voir les offres"));
+  const s=shopById(job.boutique_id);
+  const isOwner=(job.posted_by&&st.user&&job.posted_by===st.user.id)||st.role==="admin";
+  const box=el("div",{},
+    crumb(["Accueil","accueil"],["Emplois","emplois"],[job.title]),
+    el("div",{class:"hero"},
+      el("span",{class:"job-status"+(job.status==="fermee"?" closed":"")},job.status==="fermee"?"Fermée":"Ouverte"),
+      el("h1",{style:"margin:8px 0"},job.title),
+      el("p",{class:"meta"},(s?s.nom:"Boutique")+(job.location?" · "+job.location:"")),
+      job.salary?el("div",{class:"job-salary",style:"font-size:18px;margin:6px 0"},job.salary):null,
+      el("div",{class:"desc",style:"margin-top:8px"},job.description),
+      el("div",{class:"row"},
+        job.status!=="fermee"?el("button",{class:"btn",onclick:()=>jobApplyModal(job)},"Postuler"):null,
+        job.contact?el("a",{class:"btn sec",href:"https://wa.me/"+job.contact.replace(/\D/g,""),target:"_blank",rel:"noopener"},"WhatsApp"):null,
+        el("button",{class:"btn sec",onclick:()=>viewApplicationsModal(job)},isOwner?"Voir les candidatures":"Voir les candidatures ("+(job._count||"")+")"),
+        isOwner?el("button",{class:"btn sec",onclick:async()=>{
+          const newStatus=job.status==="ouverte"?"fermee":"ouverte";
+          const {error}=await db.from("job_offers").update({status:newStatus}).eq("id",job.id);
+          if(error){toast(userError(error));return}
+          job.status=newStatus;render();
+        }},job.status==="ouverte"?"Fermer l’offre":"Réouvrir l’offre"):null)));
+  return box;
+}
 
-/* ===== Rendu global ===== */
+/* Signalement — placé ici pour être disponible dans accountNav */
+function reportModalExisting(){/* placeholder */}
+
+/* Rendu */
 function render(){
-  const app=$("#app");app.replaceChildren();const r=route();let view;
+  const app=$("#app");app.replaceChildren();
+  if(SITE.maintenance&&st.role!=="admin"){
+    app.append(maintenanceScreen());
+    updateBar();
+    return;
+  }
+  const r=route();let view;
   if(!db){
     view=el("div",{class:"empty"},el("h2",{},"Chargement du site impossible"),
       el("p",{},"Le service de données n’a pas pu être chargé."),
@@ -1315,176 +1693,13 @@ function render(){
     if(r.item){goto("produit/"+r.item);return}
     const s=shopBySlug(r.slug);
     view=s?shopView(s):el("div",{},el("button",{class:"btn sec sm",onclick:()=>goto("accueil")},"← Retour à l’accueil"),catalogNotice("Cette boutique n’existe pas ou a été supprimée."));
-  }else view=({accueil:homeView,boutiques:boutiquesView,catalogue:catalogView,produit:()=>productView(r.id),panier:cartView,commande:checkoutView})[r.v]();
+  }else view=({accueil:homeView,boutiques:boutiquesView,catalogue:catalogView,produit:()=>productView(r.id),panier:cartView,commande:checkoutView,emplois:jobsView,emploi:()=>jobDetailView(r.id)})[r.v]();
   app.append(shellHeader(),el("main",{},view),bottomNav());
   updateBar();
 }
 window.addEventListener("hashchange",()=>{window.scrollTo(0,0);render()});
 render();
 loadAll();
-loadSite();
-</script>
-<style>
-/* ===== Nouvelle page de connexion ===== */
-.auth-screen{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto;font-family:"DM Sans",system-ui,sans-serif}
-.auth-bg{position:fixed;inset:0;z-index:0;overflow:hidden}
-.auth-bg.gradient{background:linear-gradient(135deg,var(--ac) 0%,var(--ac) 55%,#ff8c3a 100%)}
-.auth-bg.gradient::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 15%,rgba(255,255,255,.25) 0%,transparent 55%),radial-gradient(circle at 15% 85%,rgba(255,255,255,.15) 0%,transparent 50%)}
-.auth-bg img,.auth-bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.auth-bg .auth-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,0,0,.55),rgba(0,0,0,.35))}
-.auth-content{position:relative;z-index:1;width:100%;max-width:420px;margin:auto;padding:8px 0}
-.auth-card{position:relative;background:rgba(255,255,255,.96);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-radius:22px;padding:30px 24px 24px;box-shadow:0 24px 64px rgba(0,0,0,.35);color:#15171e;animation:authIn .35s cubic-bezier(.2,.9,.3,1)}
-@keyframes authIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
-@media (prefers-color-scheme:dark){.auth-card{background:rgba(26,29,39,.96);color:#eef0f6}}
-.auth-close{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:0;background:var(--bg);color:var(--fg);font-size:20px;cursor:pointer;display:grid;place-items:center;line-height:1}
-.auth-brand{display:flex;align-items:center;justify-content:center;gap:8px;font:800 18px/1 "Unbounded",system-ui,sans-serif;letter-spacing:-.02em;margin-bottom:20px}
-.auth-brand img{width:36px;height:36px;border-radius:10px;object-fit:cover}
-.auth-title{font:800 26px/1.15 "Unbounded",system-ui,sans-serif;margin:0 0 6px;text-align:center;letter-spacing:-.01em}
-.auth-sub{color:var(--mut);text-align:center;margin:0 0 20px;font-size:14px}
-.auth-tabs{display:flex;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:18px}
-.auth-tab{flex:1;padding:10px;border:0;background:none;color:var(--mut);font-weight:700;font-size:13.5px;cursor:pointer;border-radius:9px;transition:all .2s}
-.auth-tab.on{background:var(--surf);color:var(--fg);box-shadow:0 2px 8px rgba(0,0,0,.08)}
-.auth-field{margin-bottom:14px}
-.auth-field label{display:block;font-size:11.5px;font-weight:800;color:var(--mut);margin-bottom:6px;letter-spacing:.04em;text-transform:uppercase}
-.auth-phone-row{display:flex;gap:8px}
-.auth-phone-row .auth-cc{width:84px;flex:none;text-align:center;font-weight:700;font-size:14px;padding:12px 8px}
-.auth-field input{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surf);color:var(--fg);font-size:15px;transition:border-color .15s,box-shadow .15s;box-sizing:border-box}
-.auth-field input:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px var(--ac2)}
-.auth-pw-row{position:relative}
-.auth-pw-row input{padding-right:48px}
-.auth-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:none;font-size:18px;cursor:pointer;border-radius:50%}
-.auth-hint{font-size:11.5px;color:var(--mut);margin:-6px 0 14px;padding-left:2px}
-.auth-err{background:#fdecea;color:#a21c1c;border:1px solid #f5c6c6;padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:12px;animation:shake .3s}
-@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-@media (prefers-color-scheme:dark){.auth-err{background:#3a1212;color:#ff9a9a;border-color:#5c2020}}
-.auth-submit{position:relative;overflow:hidden;width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--ac),#ff8c3a);color:#fff;font-weight:800;font-size:15px;cursor:pointer;margin-top:4px;box-shadow:0 10px 28px rgba(255,102,0,.35);transition:transform .1s}
-.auth-submit::before{content:"";position:absolute;inset:0;background:linear-gradient(45deg,transparent 30%,rgba(255,255,255,.25) 50%,transparent 70%);transform:translateX(-100%);transition:transform .6s}
-.auth-submit:hover::before{transform:translateX(100%)}
-.auth-submit:hover{filter:brightness(1.05)}
-.auth-submit:active{transform:scale(.98)}
-.auth-submit:disabled{opacity:.6;cursor:default;box-shadow:none}
-.auth-terms{text-align:center;font-size:12px;color:var(--mut);margin-top:14px;line-height:1.55}
-.auth-success{text-align:center;padding:16px 0}
-.auth-success-ico{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#0a7d32,#16a34a);color:#fff;font-size:32px;display:grid;place-items:center;margin:0 auto 16px;box-shadow:0 8px 24px rgba(10,125,50,.3)}
-</style>
-
-<script>
-"use strict";
-/* ===== Patch : connexion attractive + réglages admin ===== */
-window.DS_SITE = window.DS_SITE || {};
-
-function applyTheme(t){
-  if(!t||!Object.keys(t).length)return;
-  let s=document.getElementById("site-theme");
-  if(!s){s=document.createElement("style");s.id="site-theme";document.head.appendChild(s)}
-  const light=[["primary","--ac"],["primary_fg","--acfg"],["primary_soft","--ac2"],["bg","--bg"],["fg","--fg"],["surface","--surf"],["border","--line"],["muted","--mut"]]
-    .filter(([k])=>t[k]).map(([k,v])=>v+":"+t[k]+";").join("");
-  const dark=[["dark_primary","--ac"],["dark_bg","--bg"],["dark_fg","--fg"],["dark_surface","--surf"],["dark_border","--line"],["dark_muted","--mut"]]
-    .filter(([k])=>t[k]).map(([k,v])=>v+":"+t[k]+";").join("");
-  s.textContent=":root{"+light+"}@media (prefers-color-scheme:dark){:root{color-scheme:dark;"+dark+"}}";
-}
-function applyCategories(cats){
-  if(!Array.isArray(cats)||!cats.length)return;
-  const set=new Set(cats);
-  Object.keys(CATS).forEach(k=>{if(!set.has(k))delete CATS[k]});
-  cats.forEach(c=>{if(!CATS[c])CATS[c]=[]});
-  if(st.cat!=="Tous"&&!set.has(st.cat))st.cat="Tous";
-}
-async function loadSite(){
-  if(!db)return;
-  try{
-    const {data}=await db.from("site_settings").select("*").eq("id",1).maybeSingle();
-    if(!data)return;
-    window.DS_SITE=data;
-    BRAND=data.site_name||BRAND;
-    SITE_LOGO=data.logo_url||"";
-    applyTheme(data.theme);
-    applyCategories(data.categories);
-    if(data.meta_description){const m=document.querySelector('meta[name="description"]');if(m)m.setAttribute("content",data.meta_description)}
-    document.title=BRAND;
-    render();
-  }catch(e){console.error("loadSite :",e)}
-}
-function authModal(){
-  const S=window.DS_SITE||{};
-  let mode="in";
-  const root=el("div",{class:"auth-screen",role:"dialog","aria-modal":"true","aria-label":"Connexion ou inscription"});
-  const bg=el("div",{class:"auth-bg"});
-  const content=el("div",{class:"auth-content"});
-  const card=el("div",{class:"auth-card"});
-  root.append(bg,content);content.append(card);
-  $("#mod").append(root);
-  function close(){root.remove()}
-  function drawBg(){
-    bg.replaceChildren();bg.className="auth-bg";
-    const t=S.login_bg_type||"gradient";
-    if(t==="image"&&S.login_bg_url){bg.append(el("img",{src:S.login_bg_url,alt:""}),el("div",{class:"auth-overlay"}))}
-    else if(t==="video"&&S.login_bg_video_url){bg.append(el("video",{src:S.login_bg_video_url,autoplay:true,muted:true,loop:true,playsinline:true}),el("div",{class:"auth-overlay"}))}
-    else bg.classList.add("gradient");
-  }
-  function drawCard(){
-    card.replaceChildren();
-    card.append(el("button",{type:"button",class:"auth-close","aria-label":"Fermer",onclick:close},"×"));
-    const brandRow=el("div",{class:"auth-brand"});
-    if(SITE_LOGO)brandRow.append(el("img",{src:SITE_LOGO,alt:""}));
-    brandRow.append(el("span",{},BRAND));
-    const tabs=el("div",{class:"auth-tabs"},
-      el("button",{type:"button",class:"auth-tab"+(mode==="in"?" on":""),onclick:()=>{mode="in";drawCard()}},"Se connecter"),
-      el("button",{type:"button",class:"auth-tab"+(mode==="up"?" on":""),onclick:()=>{mode="up";drawCard()}},"Créer un compte"));
-    const code=el("input",{value:"+237",inputmode:"tel",class:"auth-cc","aria-label":"Indicatif pays"});
-    const idf=el("input",{placeholder:"655 99 97 15 ou vous@exemple.com",autocomplete:"username",autocapitalize:"none","aria-label":"Téléphone ou e-mail"});
-    const pw=el("input",{type:"password",placeholder:"6 caractères minimum",autocomplete:mode==="in"?"current-password":"new-password","aria-label":"Mot de passe"});
-    const eye=el("button",{type:"button",class:"auth-eye","aria-label":"Afficher le mot de passe",onclick:()=>{const s=pw.type==="password";pw.type=s?"text":"password";eye.textContent=s?"🙈":"👁"}},"👁");
-    const err=el("div",{class:"auth-err",role:"alert",hidden:true});
-    const submit=el("button",{type:"button",class:"auth-submit"},mode==="in"?"Se connecter":"Créer mon compte");
-    submit.addEventListener("click",async()=>{
-      err.hidden=true;err.textContent="";
-      const L=toLogin(idf.value,code.value);
-      if(!L){err.textContent="Saisissez un e-mail ou un numéro de téléphone valide.";err.hidden=false;return}
-      if(pw.value.length<6){err.textContent="Le mot de passe doit contenir au moins 6 caractères.";err.hidden=false;return}
-      submit.disabled=true;const oldLabel=submit.textContent;submit.textContent=mode==="in"?"Connexion…":"Création…";
-      try{
-        if(mode==="in"){
-          const {error}=await db.auth.signInWithPassword({email:L.email,password:pw.value});
-          if(error)throw error;
-          close();toast("Connexion réussie.");
-        }else{
-          const {data,error}=await db.auth.signUp({email:L.email,password:pw.value,options:{data:{phone:L.phone}}});
-          if(error)throw error;
-          if(data.session){close();toast("Compte créé. Bienvenue !")}
-          else{
-            card.replaceChildren(
-              el("button",{type:"button",class:"auth-close","aria-label":"Fermer",onclick:close},"×"),
-              el("div",{class:"auth-success"},
-                el("div",{class:"auth-success-ico"},"✓"),
-                el("h2",{class:"auth-title",style:"font-size:22px"},"Presque terminé"),
-                el("p",{style:"color:var(--mut);font-size:14px;line-height:1.6;margin:0 0 18px"},
-                  L.phone?"Inscription enregistrée. Un administrateur doit activer votre compte par téléphone.":"Un e-mail de confirmation a été envoyé à "+L.email+". Cliquez sur le lien pour activer votre compte."),
-                el("button",{type:"button",class:"auth-submit",onclick:close},"Fermer")));
-          }
-        }
-      }catch(e){
-        console.error("Auth :",e);
-        err.textContent=/invalid login/i.test(e.message||"")?"Identifiant ou mot de passe incorrect.":/already registered/i.test(e.message||"")?"Ce compte existe déjà. Connectez-vous.":(e.message||"Opération impossible, réessayez.");
-        err.hidden=false;submit.disabled=false;submit.textContent=oldLabel;
-      }
-    });
-    card.append(
-      brandRow,
-      el("h2",{class:"auth-title"},mode==="in"?"Bon retour !":"Bienvenue"),
-      el("p",{class:"auth-sub"},mode==="in"?"Connectez-vous pour continuer":"Créez votre compte en quelques secondes"),
-      tabs,
-      el("div",{class:"auth-field"},el("label",{},"Téléphone ou e-mail"),
-        el("div",{class:"auth-phone-row"},code,idf)),
-      el("p",{class:"auth-hint"},"L’indicatif ne s’applique qu’aux numéros de téléphone."),
-      el("div",{class:"auth-field"},el("label",{},"Mot de passe"),
-        el("div",{class:"auth-pw-row"},pw,eye)),
-      err,
-      submit,
-      el("div",{class:"auth-terms"},mode==="in"?"Pas encore de compte ? Sélectionnez « Créer un compte » ci-dessus.":"En créant un compte, vous acceptez les conditions d’utilisation de la plateforme."));
-  }
-  drawBg();drawCard();
-}
 loadSite();
 </script>
 </body>
