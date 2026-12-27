@@ -135,7 +135,6 @@ async function shrinkImg(file,max=1200){
   c.getContext("2d").drawImage(src,0,0,c.width,c.height);
   return c.toDataURL("image/jpeg",.85);
 }
-// GIF et WebP (potentiellement animés) : pas de compression, on garde l'animation intacte
 async function processImageFile(file,maxW){
   if(file.size>8*1024*1024)throw new Error("Image trop lourde (max 8 Mo)");
   return (file.type==="image/gif"||file.type==="image/webp")?await fileToDataUrl(file):await shrinkImg(file,maxW);
@@ -158,7 +157,6 @@ function applyLoginBg(){
   const iUrl=(SITE.login_bg_url||"").trim();
   let media=null;
   if(t==="video"&&vUrl&&/\.gif(\?|$)/i.test(vUrl)){
-    // URL de type .gif dans le champ vidéo → on l'affiche en <img> (le GIF s'anime)
     media=document.createElement("img");media.src=vUrl;media.alt="";
   }else if(t==="video"&&vUrl){
     media=document.createElement("video");
@@ -226,6 +224,7 @@ function dash(){
     ["appearance","🎨 Apparence"],
     ["content","📝 Contenu du site"],
     ["boutiques","🏪 Boutiques"],
+    ["super_boutiques","⭐ Super Boutiques"],
     ["produits","📦 Produits / services"],
     ["bookings","📅 Réservations"],
     ["users","👥 Utilisateurs"],
@@ -240,7 +239,7 @@ function dash(){
       tabs.map(([k,l])=>el("button",{class:"btn sec sm","aria-pressed":String(k===tab),onclick:()=>{tab=k;dash()}},l)),
       el("button",{class:"btn sec sm",onclick:async()=>{await db.auth.signOut();showLogin()}},"Déconnexion")));
   app.replaceChildren(head,body);
-  ({stats,appearance,content,boutiques,produits,bookings,users,reports,settings,exportTab})[tab](body);
+  ({stats,appearance,content,boutiques,superBoutiques,produits,bookings,users,reports,settings,exportTab})[tab](body);
 }
 
 /* ========== TAB : STATS ========== */
@@ -277,7 +276,6 @@ async function appearance(box){
     dark_border:"#2c303d",dark_muted:"#9aa0b0"
   },SITE.theme||{});
 
-  /* --- Logo --- */
   let logo=SITE.logo_url||"";const oldLogo=logo;
   const logoPrev=el("img",{alt:"Logo",class:"thumb-prev"});
   logoPrev.style.width="80px";logoPrev.style.height="80px";logoPrev.style.borderRadius="12px";
@@ -294,7 +292,6 @@ async function appearance(box){
 
   const nameIn=el("input",{value:SITE.site_name||"DANSHKI Stor","aria-label":"Nom du site"});
 
-  /* --- Couleurs --- */
   const rows=[
     ["Couleur d’accent (boutons, prix)","primary"],
     ["Texte sur accent","primary_fg"],
@@ -339,7 +336,6 @@ async function appearance(box){
   });
   colorBox.append(el("label",{},"Presets rapides"),presetRow);
 
-  /* --- Fond de connexion (image / GIF / vidéo / dégradé) --- */
   const bgType=el("select",{},el("option",{value:"gradient"},"Dégradé animé (par défaut)"),
     el("option",{value:"image"},"Image (ou GIF animé)"),el("option",{value:"video"},"Vidéo (MP4)"));
   bgType.value=SITE.login_bg_type||"gradient";
@@ -363,7 +359,6 @@ async function appearance(box){
     if(!vidFile.files[0])return;
     const f=vidFile.files[0];
     if(f.type==="image/gif"){
-      // GIF déposé dans le champ vidéo → on le traite comme image animée
       try{loginVid=await fileToDataUrl(f);vidUrl.value="";drawPreview();toast("GIF chargé. Cliquez Enregistrer.")}catch(e){toast("GIF illisible.")}
       return;
     }
@@ -412,7 +407,6 @@ async function appearance(box){
     el("label",{},"Sous-titre"),loginSub,
     el("label",{},"Aperçu"),preview);
 
-  /* --- Enregistrement --- */
   const save=el("button",{class:"btn"},"💾 Enregistrer les paramètres d’apparence");
   save.addEventListener("click",async()=>{
     save.disabled=true;
@@ -422,7 +416,6 @@ async function appearance(box){
       let imgUrl=loginImg;
       if(imgUrl.startsWith("data:"))imgUrl=await uploadImg(imgUrl);
       let vidUrlToSave=loginVid;
-      // Si c'est un GIF collé/déposé dans le champ "vidéo" → on le convertit en fichier image stocké
       if(vidUrlToSave&&vidUrlToSave.startsWith("data:"))vidUrlToSave=await uploadImg(vidUrlToSave);
       const row={
         id:1,
@@ -454,6 +447,7 @@ async function appearance(box){
   box.append(loginBox);
   box.append(save);
 }
+
 /* ========== TAB : CONTENU ========== */
 async function content(box){
   const metaDesc=el("textarea",{rows:"2",placeholder:"Description pour les moteurs de recherche"});metaDesc.value=SITE.meta_description||"";
@@ -539,6 +533,67 @@ async function boutiques(box){
     });
   };
   q.addEventListener("input",draw);draw();
+}
+
+/* ========== TAB : SUPER BOUTIQUES ========== */
+async function superBoutiques(box){
+  const filter=el("select",{"aria-label":"Filtrer par statut",style:"max-width:220px"},
+    el("option",{value:"all"},"Tous les statuts"),
+    el("option",{value:"pending"},"En attente"),
+    el("option",{value:"approved"},"Approuvées"),
+    el("option",{value:"rejected"},"Refusées"),
+    el("option",{value:"none"},"Aucune demande"));
+  const list=el("div");
+  box.append(
+    el("p",{style:"color:var(--mut);margin:0 0 10px;font-size:13.5px"},
+      "Validez les demandes de statut Super Boutique. Une fois approuvée, la boutique débloque la fidélité et le parrainage à 2 niveaux."),
+    filter,list);
+
+  const {data,error}=await db.from("boutiques")
+    .select("id,nom,slug,activite,super_boutique_status,created_at,owner_id")
+    .order("created_at",{ascending:false})
+    .limit(300);
+  if(error)return list.append(el("p",{class:"err"},"Chargement impossible."));
+
+  const data2=data||[];
+  const labels={none:"Aucune demande",pending:"En attente",approved:"Approuvée",rejected:"Refusée"};
+
+  const upd=async(b,newStatus)=>{
+    const verbs={approved:"Approuver",rejected:"Refuser",none:"Révoquer"};
+    if(!confirm(verbs[newStatus]+" : « "+b.nom+" » ?"))return;
+    const {error}=await db.from("boutiques")
+      .update({super_boutique_status:newStatus}).eq("id",b.id);
+    if(error){toast("Action impossible.");return}
+    b.super_boutique_status=newStatus;
+    draw();
+    toast("Statut : "+(labels[newStatus]||newStatus));
+  };
+
+  const draw=()=>{
+    list.replaceChildren();
+    const rows=data2.filter(b=>filter.value==="all"||(b.super_boutique_status||"none")===filter.value);
+    if(!rows.length)return list.append(el("p",{},"Aucune boutique pour ce filtre."));
+    rows.forEach(b=>{
+      const st=b.super_boutique_status||"none";
+      const btn=el("div",{style:"display:flex;gap:6px;flex-wrap:wrap"});
+      if(st==="pending"){
+        btn.append(el("button",{class:"btn ok sm",onclick:()=>upd(b,"approved")},"Approuver"));
+        btn.append(el("button",{class:"btn red sm",onclick:()=>upd(b,"rejected")},"Refuser"));
+      }else if(st==="approved"){
+        btn.append(el("button",{class:"btn sec sm",onclick:()=>upd(b,"none")},"Révoquer"));
+      }else if(st==="rejected"){
+        btn.append(el("button",{class:"btn ok sm",onclick:()=>upd(b,"approved")},"Approuver quand même"));
+      }
+      list.append(el("div",{class:"rowi"},
+        el("div",{style:"flex:1 1 260px"},
+          el("b",{},b.nom),
+          el("small",{},b.activite+" · #boutique/"+b.slug),
+          el("small",{},"Statut : "+(labels[st]||st)+" · Créée le "+new Date(b.created_at).toLocaleDateString("fr-FR"))),
+        btn));
+    });
+  };
+  filter.addEventListener("change",draw);
+  draw();
 }
 
 /* ========== TAB : PRODUITS / SERVICES ========== */
