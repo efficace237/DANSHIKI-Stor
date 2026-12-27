@@ -8,6 +8,7 @@
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs/qrcode.min.js"></script>
 <style>
 :root{--bg:#f5f6f8;--fg:#15171e;--mut:#6b7280;--surf:#fff;--line:#e5e7eb;--ac:#ff6600;--acfg:#fff;--ac2:#fff2e8;--err:#c62828;box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1117;--fg:#eef0f6;--mut:#9aa0b0;--surf:#1a1d27;--line:#2c303d;--ac:#ff7a1a;--acfg:#111;--ac2:#2b1a0d;--err:#ff9a9a}}
@@ -94,7 +95,6 @@ footer{padding:4px 16px 24px;text-align:center;color:var(--mut);font-size:12.5px
 .bk-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
 .bk-time{font-weight:600}.bk-client{color:var(--mut);font-size:13.5px}.bk-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .tag.err-tag{color:var(--err)}
-/* Shell Alibaba */
 .top-shell{position:sticky;top:0;z-index:20;background:var(--surf);border-bottom:1px solid var(--line)}
 .brandrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px 4px;max-width:780px;margin:0 auto}
 .brand{font:800 19px/1 "Unbounded",system-ui,sans-serif;letter-spacing:-.02em;cursor:pointer;display:flex;align-items:center;margin:0}
@@ -146,7 +146,6 @@ footer{padding:4px 16px 24px;text-align:center;color:var(--mut);font-size:12.5px
 @media(min-width:700px){.shops{grid-template-columns:repeat(3,1fr)}}
 .shop{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:left;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:4px}
 .shop b{font-size:14px}
-/* --- LOGIN transparent glassmorphism --- */
 .auth-screen{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto;font-family:"DM Sans",system-ui,sans-serif}
 .auth-bg{position:fixed;inset:0;z-index:0;overflow:hidden}
 .auth-bg.gradient{background:linear-gradient(135deg,var(--ac) 0%,var(--ac) 55%,#ff8c3a 100%)}
@@ -154,7 +153,6 @@ footer{padding:4px 16px 24px;text-align:center;color:var(--mut);font-size:12.5px
 .auth-bg img,.auth-bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
 .auth-bg .auth-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,0,0,.45),rgba(0,0,0,.30));z-index:1;pointer-events:none}
 .auth-content{position:relative;z-index:2;width:100%;max-width:420px;margin:auto;padding:8px 0}
-/* Carte de verre translucide : l'animation reste visible à travers */
 .auth-card{position:relative;background:rgba(20,20,30,.32);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:30px 24px 24px;box-shadow:0 24px 64px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.15);color:#fff;animation:authIn .35s cubic-bezier(.2,.9,.3,1)}
 @keyframes authIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 .auth-close{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:20px;cursor:pointer;display:grid;place-items:center;line-height:1}
@@ -185,7 +183,6 @@ footer{padding:4px 16px 24px;text-align:center;color:var(--mut);font-size:12.5px
 .auth-terms{text-align:center;font-size:12px;color:rgba(255,255,255,.75);margin-top:14px;line-height:1.55}
 .auth-success{text-align:center;padding:16px 0}
 .auth-success-ico{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#0a7d32,#16a34a);color:#fff;font-size:32px;display:grid;place-items:center;margin:0 auto 16px;box-shadow:0 8px 24px rgba(10,125,50,.3)}
-/* --- Offres d'emploi --- */
 .job-card{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:4px;margin-bottom:10px;width:100%}
 .job-card:active{transform:scale(.99)}
 .job-title{font-weight:700;font-size:15px}
@@ -196,7 +193,6 @@ footer{padding:4px 16px 24px;text-align:center;color:var(--mut);font-size:12.5px
 .appl-card{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--surf)}
 </style>
 <script>
-/* Application immédiate du thème en cache (anti-flash au refresh) */
 (function(){
   try{
     var S=JSON.parse(localStorage.getItem("ds-site")||"null");
@@ -225,7 +221,20 @@ footer{padding:4px 16px 24px;text-align:center;color:var(--mut);font-size:12.5px
 <script>
 "use strict";
 
-/* ===== Config ===== */
+/* ===== Capture ?ref=CODE_CARTE pour parrainage ===== */
+(function(){
+  try{
+    const p=new URLSearchParams(location.search);
+    const ref=p.get("ref");
+    if(ref){
+      localStorage.setItem("ref_card_code",ref);
+      p.delete("ref");
+      const qs=p.toString();
+      history.replaceState({},"",location.pathname+(qs?"?"+qs:"")+location.hash);
+    }
+  }catch(e){}
+})();
+
 const SUPABASE_URL="https://rybvizssxnmzcqutlvxy.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_wLBSG5H0erRK2Dyn2CroQQ_21olgeXV";
 let db=null;
@@ -234,7 +243,6 @@ try{
   db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 }catch(e){console.error("Init Supabase :",e)}
 
-/* ===== State ===== */
 const CUR="FCFA";let BRAND="DANSHKI Stor",SITE_LOGO="";
 let SITE={};
 const ACTS=["Mode & Danshiki","Services","Électronique","Alimentation","Beauté & soins","Maison","Autre"];
@@ -243,7 +251,6 @@ let cart=[];
 try{cart=JSON.parse(localStorage.getItem("danshki-cart")||"[]")}catch(e){cart=[]}
 let catalogLoaded=false,catalogError="";
 
-/* ===== Utils DOM ===== */
 const $=(s,p=document)=>p.querySelector(s);
 function el(t,p={},...k){
   const e=document.createElement(t);
@@ -263,14 +270,24 @@ const slugify=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
 const shopById=id=>st.shops.find(s=>s.id===id);
 const shopBySlug=sl=>st.shops.find(s=>s.slug===sl);
 const myShop=()=>st.user?st.shops.find(s=>s.owner_id===st.user.id):null;
-const find=id=>st.items.find(i=>String(i.id)===String(id));
+
+/* PATCH #1 — find() : filtre les produits des boutiques suspendues */
+const find=id=>{
+  const it=st.items.find(i=>String(i.id)===String(id));
+  if(!it)return null;
+  const shop=shopById(it.sid);
+  if(!shop)return null;
+  if(shop.suspended&&(!st.user||shop.owner_id!==st.user.id))return null;
+  return it;
+};
+
 const sizeOpts=it=>(it.sizes||"").split(/[,;/]+/).map(s=>s.trim()).filter(Boolean);
 const typeLabel=t=>t==="service"?"Service":"Produit";
 const shareUrl=s=>location.origin+location.pathname+"#boutique/"+s.slug;
 const goto=h=>{location.hash=h};
 const uid=()=>{try{return crypto.randomUUID()}catch(e){return Date.now()+"-"+Math.random().toString(36).slice(2)}};
+const escHtml=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-/* Erreur lisible côté utilisateur */
 function userError(err){
   if(!err)return "Une erreur est survenue. Réessayez.";
   const code=err.code||"",msg=err.message||"";
@@ -293,7 +310,6 @@ function toast(m){const t=el("div",{class:"toast",role:"status"},m);$("#mod").ap
 function modal(body){const m=el("div",{class:"ov",onclick:e=>{if(e.target===m)m.remove()}},el("div",{class:"sheet"},el("button",{class:"x","aria-label":"Fermer",onclick:()=>m.remove()},"×"),body));$("#mod").append(m);return m}
 const closeModals=()=>document.querySelectorAll("#mod .ov").forEach(m=>m.remove());
 
-/* ===== Helpers date/créneaux ===== */
 function addDays(d,n){const r=new Date(d);r.setDate(r.getDate()+n);return r}
 function dowISO(d){const g=d.getDay();return g===0?7:g}
 function localDateISO(d=new Date()){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -309,7 +325,6 @@ function formatServiceAvailability(it){
   return dayStr+" · "+hours.open+"–"+hours.close+" · Durée : "+durStr+" · Capacité : "+cap+" personne"+(cap>1?"s":"")+"/créneau";
 }
 
-/* ===== Données ===== */
 const productFromRow=r=>({
   id:r.id,sid:r.boutique_id,name:r.nom,price:String(r.prix??""),type:r.type||"produit",cat:r.categorie||"Autre",
   desc:r.description||"",sizes:r.tailles||"",prio:r.priority||0,at:r.created_at||"",
@@ -339,7 +354,9 @@ async function loadAll(){
     if(generation!==loadGeneration)return;
     if(s.error)throw s.error;if(p.error)throw p.error;
     st.shops=(s.data||[]).filter(shop=>!shop.suspended||shop.owner_id===st.user?.id);
-    st.items=(p.data||[]).map(productFromRow).reverse();
+    /* PATCH #2 — filtre les produits des boutiques non visibles à la source */
+    const visibleIds=new Set(st.shops.map(sh=>sh.id));
+    st.items=(p.data||[]).filter(pr=>visibleIds.has(pr.boutique_id)).map(productFromRow).reverse();
     st.jobs=(j&&!j.error&&Array.isArray(j.data))?j.data:[];
     catalogLoaded=true;
   }catch(e){
@@ -396,10 +413,11 @@ async function persistProduct(v,existing,shop,btn){
     const item=productFromRow({...row,id:res.data.id,boutique_id:existing?existing.sid:shop.id});
     if(existing)st.items[st.items.findIndex(i=>i.id===existing.id)]=item;else st.items.unshift(item);
     const gone=(existing?existing.imgs:[]).filter(u=>!photos.includes(u)).map(storagePath).filter(Boolean);
-    if(gone.length)await db.storage.from("photos").remove(gone);
+    /* PATCH bonus — try/catch sur suppression storage (ne bloque pas si échec réseau) */
+    if(gone.length){try{await db.storage.from("photos").remove(gone)}catch(err){console.warn("Nettoyage photos :",err)}}
     render();return true;
   }catch(e){
-    if(uploaded.length)await db.storage.from("photos").remove(uploaded);
+    if(uploaded.length){try{await db.storage.from("photos").remove(uploaded)}catch(err){console.warn("Rollback photos :",err)}}
     console.error("persistProduct :",e);
     toast(userError(e));
     btn.disabled=false;return false;
@@ -411,7 +429,7 @@ async function deleteProduct(it,btn){
   if(error){console.error(error);toast(userError(error));btn.disabled=false;return}
   st.items=st.items.filter(p=>p.id!==it.id);
   const paths=it.imgs.map(storagePath).filter(Boolean);
-  if(paths.length)await db.storage.from("photos").remove(paths);
+  if(paths.length){try{await db.storage.from("photos").remove(paths)}catch(err){console.warn("Suppression photos :",err)}}
   render();
 }
 /* ===== Panier (produits uniquement) ===== */
@@ -496,7 +514,6 @@ function authModal(){
         try{const p=v.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}
       }
     }else bg.classList.add("gradient");
-    /* Overlay pour contraster la carte de verre */
     bg.append(el("div",{class:"auth-overlay"}));
   }
 
@@ -516,7 +533,6 @@ function authModal(){
     const pw=el("input",{type:"password",placeholder:"6 caractères minimum",autocomplete:mode==="in"?"current-password":"new-password","aria-label":"Mot de passe"});
     const eye=el("button",{type:"button",class:"auth-eye","aria-label":"Afficher le mot de passe",onclick:()=>{const s=pw.type==="password";pw.type=s?"text":"password";eye.textContent=s?"🙈":"👁"}},"👁");
 
-    /* Champ de confirmation (mode inscription uniquement) */
     const pwConfirm=el("input",{type:"password",placeholder:"Ressaisissez le mot de passe",autocomplete:"new-password","aria-label":"Confirmer le mot de passe"});
     const eye2=el("button",{type:"button",class:"auth-eye","aria-label":"Afficher le mot de passe",onclick:()=>{const s=pwConfirm.type==="password";pwConfirm.type=s?"text":"password";eye2.textContent=s?"🙈":"👁"}},"👁");
     const confirmField=mode==="up"?el("div",{class:"auth-field"},el("label",{},"Confirmer le mot de passe"),
@@ -548,7 +564,8 @@ function authModal(){
                 el("div",{class:"auth-success-ico"},"✓"),
                 el("h2",{class:"auth-title",style:"font-size:22px"},"Presque terminé"),
                 el("p",{style:"color:rgba(255,255,255,.8);font-size:14px;line-height:1.6;margin:0 0 18px"},
-                  L.phone?"Inscription enregistrée. Un administrateur doit activer votre compte par téléphone.":"Un e-mail de confirmation a été envoyé à "+L.email+". Cliquez sur le lien pour activer votre compte."),
+                  /* PATCH #7 — message téléphone réaliste */
+                  L.phone?"Inscription enregistrée. Vous pouvez dès à présent utiliser votre numéro pour vous connecter.":"Un e-mail de confirmation a été envoyé à "+L.email+". Cliquez sur le lien pour activer votre compte."),
                 el("button",{type:"button",class:"auth-submit",onclick:close},"Fermer")));
           }
         }
@@ -576,8 +593,16 @@ function authModal(){
   drawBg();drawCard();
 }
 async function loadProfile(){st.avatar="";st.role="";if(st.user){const {data}=await db.from("profiles").select("avatar_url,role").eq("id",st.user.id).maybeSingle();st.avatar=(data&&data.avatar_url)||"";st.role=(data&&data.role)||""}render()}
+
 if(db){
-  db.auth.onAuthStateChange((_e,session)=>{st.user=session?session.user:null;render();setTimeout(loadAll,0);setTimeout(loadProfile,0)});
+  /* PATCH #3b — filtre TOKEN_REFRESHED / USER_UPDATED / INITIAL_SESSION */
+  db.auth.onAuthStateChange((evt,session)=>{
+    if(evt==="TOKEN_REFRESHED"||evt==="USER_UPDATED"||evt==="INITIAL_SESSION")return;
+    st.user=session?session.user:null;
+    render();
+    setTimeout(loadAll,0);
+    setTimeout(loadProfile,0);
+  });
   db.auth.getSession().then(({data})=>{st.user=data.session?data.session.user:null;render();loadAll();loadProfile()});
 }
 
@@ -607,7 +632,7 @@ function profileModal(){
       const url=await resolveImg(pick.get());
       const {error}=await db.from("profiles").upsert({id:st.user.id,avatar_url:url,updated_at:new Date().toISOString()});
       if(error)throw error;
-      if(st.avatar&&st.avatar!==url){const p=storagePath(st.avatar);if(p)db.storage.from("photos").remove([p])}
+      if(st.avatar&&st.avatar!==url){const p=storagePath(st.avatar);if(p)db.storage.from("photos").remove([p]).catch(err=>console.warn("Avatar cleanup:",err))}
       st.avatar=url;closeModals();render();toast("Profil mis à jour.");
     }catch(e){console.error("Profil :",e);toast(userError(e));ok.disabled=false}
   }},"Enregistrer");
@@ -639,7 +664,7 @@ function shopForm(shop){
     const res=shop?await db.from("boutiques").update(row).eq("id",shop.id).select().single():await db.from("boutiques").insert(row).select().single();
     if(res.error){console.error(res.error);return fail(res.error.code==="23505"?"Cet identifiant est déjà pris, choisissez-en un autre.":userError(res.error))}
     const gone=shop?[shop.logo_url,shop.banner_url].filter(u=>u&&u!==row.logo_url&&u!==row.banner_url).map(storagePath).filter(Boolean):[];
-    if(gone.length)db.storage.from("photos").remove(gone);
+    if(gone.length)db.storage.from("photos").remove(gone).catch(err=>console.warn("Shop cleanup:",err));
     if(shop)st.shops[st.shops.findIndex(s=>s.id===shop.id)]=res.data;else st.shops.unshift(res.data);
     closeModals();location.hash="boutique/"+res.data.slug;render();toast(shop?"Boutique mise à jour.":"Boutique créée !");
   }},shop?"Enregistrer":"Créer ma boutique");
@@ -651,6 +676,7 @@ function shopForm(shop){
 }
 function itemForm(it,shop){
   let imgs=it?[...it.imgs]:[],cat=it&&CATS[it.cat]?it.cat:"Autre";
+  if(it&&it.cat&&!CATS[it.cat])setTimeout(()=>toast("La catégorie « "+it.cat+" » a été retirée par l’administrateur. Choisissez-en une nouvelle."),400);
   const feat={},custom=[];
   (it?it.feats:[]).forEach(f=>{if((CATS[cat]||[]).includes(f.n))feat[f.n]=f.v;else custom.push({n:f.n,v:f.v})});
   const thumbs=el("div",{class:"thumbs"}),status=el("div",{class:"meta",role:"status"});
@@ -668,7 +694,6 @@ function itemForm(it,shop){
     desc=el("textarea",{rows:"6",placeholder:"Expliquez clairement et naturellement votre produit ou service…"}),
     fbox=el("div");
 
-  /* Bloc disponibilités + capacité */
   const dayNames=[[1,"Lun"],[2,"Mar"],[3,"Mer"],[4,"Jeu"],[5,"Ven"],[6,"Sam"],[7,"Dim"]];
   let serviceDays=new Set(it&&Array.isArray(it.service_days)&&it.service_days.length?it.service_days:[1,2,3,4,5,6]);
   const svcBox=el("div",{class:"ai",style:"display:none"},
@@ -811,7 +836,7 @@ function waMsg(shop,lines){
 const cartMsg=waMsg;
 function waButtons(it,shop,getSize,opts){
   const d=((shop&&shop.whatsapp)||SITE.whatsapp_default||"").replace(/\D/g,""),w=el("div");
-  if(d&&!it.sold)w.append(el("a",{class:"btn sec full",style:"margin-top:8px",href:"#",target:"_blank",rel:"noopener",onclick:e=>{
+  if(d)w.append(el("a",{class:"btn sec full",style:"margin-top:8px",href:"#",target:"_blank",rel:"noopener",onclick:e=>{
     if(opts.length>1&&!getSize()){e.preventDefault();toast("Choisissez une option.");return}
     e.currentTarget.href="https://wa.me/"+d+"?text="+encodeURIComponent(waMsg(shop||{nom:BRAND},[{id:it.id,size:getSize(),qty:1}]));
   }},"Commander sur WhatsApp"));
@@ -866,7 +891,9 @@ function createBookingUI(it,shop){
   const hours=it.service_hours&&it.service_hours.open&&it.service_hours.close?it.service_hours:{open:"08:00",close:"18:00"};
   const dur=Math.max(5,Number(it.service_duration)||60);
   const capacity=Math.max(1,Number(it.service_capacity)||1);
-  const today=new Date();today.setHours(0,0,0,0);
+  const _now=new Date();
+  const _parts=new Intl.DateTimeFormat("sv-SE",{timeZone:"Africa/Douala",year:"numeric",month:"2-digit",day:"2-digit"}).format(_now).split("-");
+  const today=new Date(Number(_parts[0]),Number(_parts[1])-1,Number(_parts[2]),0,0,0,0);
   let selectedDate=null,selectedSlot=null;
   for(let i=0;i<30;i++){const d=addDays(today,i);if(days.includes(dowISO(d))){selectedDate=localDateISO(d);break}}
   if(!selectedDate)selectedDate=localDateISO(today);
@@ -890,7 +917,6 @@ function createBookingUI(it,shop){
     const slotsBox=el("div",{class:"chips",style:"flex-wrap:wrap;margin-top:8px"});
     root.append(status,slotsBox);
 
-    /* Récupération des réservations avec compteur */
     const bookedMap=new Map();
     if(db){
       try{
@@ -970,7 +996,7 @@ async function bookingsModal(shop){
   const box=el("div",{});modal(box);
   async function load(){
     box.replaceChildren(el("h2",{},"Mes réservations"),el("p",{class:"meta"},"Chargement…"));
-    const {data,error}=await db.from("service_bookings").select("*").eq("boutique_id",shop.id).order("booking_date",{ascending:true}).order("start_time",{ascending:true});
+    const {data,error}=await db.from("service_bookings").select("*").eq("boutique_id",shop.id).order("booking_date",{ascending:true}).order("start_time",{ascending:true}).limit(200);
     if(error){console.error("Bookings :",error);box.replaceChildren(el("h2",{},"Mes réservations"),el("p",{class:"err"},"Chargement impossible."));return}
     if(!data.length){box.replaceChildren(el("h2",{},"Mes réservations"),el("p",{class:"meta"},"Aucune réservation pour l’instant."));return}
     const labels={en_attente:"En attente",confirme:"Confirmé",annule:"Annulé",termine:"Terminé"};
@@ -1010,7 +1036,16 @@ function aiToggle(shop){
 async function openChat(shop){
   if(!st.user){authModal();return}
   let {data:conv}=await db.from("conversations").select("*").eq("boutique_id",shop.id).eq("client_id",st.user.id).maybeSingle();
-  if(!conv){const r=await db.from("conversations").insert({boutique_id:shop.id}).select().single();if(r.error){toast(userError(r.error));return}conv=r.data}
+  if(!conv){
+    const r=await db.from("conversations").insert({boutique_id:shop.id}).select().single();
+    if(r.error){
+      if(r.error.code==="23505"){
+        const again=await db.from("conversations").select("*").eq("boutique_id",shop.id).eq("client_id",st.user.id).single();
+        conv=again.data;
+      }else{console.error("openChat:",r.error);toast(userError(r.error));return}
+    }else{conv=r.data}
+  }
+  if(!conv)return;
   chatModal(conv,shop,"client");
 }
 async function inbox(shop){
@@ -1018,9 +1053,16 @@ async function inbox(shop){
   const {data,error}=await db.from("conversations").select("*").eq("boutique_id",shop.id).order("last_message_at",{ascending:false});
   if(error){box.append(el("p",{class:"meta"},"Chargement impossible."));return}
   if(!data.length)box.append(el("p",{class:"meta"},"Aucune conversation pour l’instant."));
-  data.forEach((c,i)=>box.append(el("button",{class:"btn sec full",style:"margin-top:8px;justify-content:space-between",onclick:()=>{closeModals();chatModal(c,shop,"vendeur")}},
-    el("span",{},"Client "+(data.length-i)+" · "+new Date(c.last_message_at).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})),
-    el("span",{},(c.human_requested?"🙋 À traiter ":"")+(c.ai_paused?"IA en pause":"")))));
+  data.forEach((c,i)=>{
+    const clientLabel=c.client_name||("Client "+(data.length-i));
+    const preview=(c.last_message_preview||"").slice(0,50);
+    const badge=(c.human_requested?"🙋 ":"")+(c.ai_paused?"⏸️":"");
+    box.append(el("button",{class:"btn sec full",style:"margin-top:8px;justify-content:space-between;text-align:left",onclick:()=>{closeModals();chatModal(c,shop,"vendeur")}},
+      el("span",{style:"display:flex;flex-direction:column;gap:2px"},
+        el("b",{},clientLabel),
+        el("small",{style:"color:var(--mut);font-weight:400"},preview||new Date(c.last_message_at).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"}))),
+      el("span",{},badge)));
+  });
 }
 function chatModal(conv,shop,role){
   const list=el("div",{class:"msgs",role:"log","aria-live":"polite"}),seen=new Set(),ctl=el("div",{class:"row"});
@@ -1135,7 +1177,11 @@ function jobApplyModal(job){
       });
       if(error)throw error;
       closeModals();toast("Candidature envoyée !");render();
-    }catch(e){console.error("job_applications :",e);err.textContent=userError(e);err.hidden=false;ok.disabled=false}
+    }catch(e){
+      console.error("job_applications :",e);
+      if(e.code==="23505"){err.textContent="Vous avez déjà postulé à cette offre.";err.hidden=false;ok.disabled=false;return}
+      err.textContent=userError(e);err.hidden=false;ok.disabled=false
+    }
   });
   modal(el("div",{},
     el("h2",{},"Postuler : "+job.title),
@@ -1173,6 +1219,350 @@ async function viewApplicationsModal(job){
     box.append(c);
   });
 }
+
+/* ============================================================
+   FIDÉLITÉ & PARRAINAGE — vendeur et client (NOUVEAU)
+   ============================================================ */
+
+/* --- Vendeur : demander statut Super Boutique --- */
+async function requestSuperBoutique(shop){
+  if(!confirm("Envoyer votre demande de statut Super Boutique ? L’administrateur doit valider avant que vous puissiez utiliser le programme de fidélité."))return;
+  const {error}=await db.from("boutiques")
+    .update({super_boutique_status:"pending"}).eq("id",shop.id);
+  if(error){toast(userError(error));return}
+  shop.super_boutique_status="pending";
+  render();
+  toast("Demande envoyée. Vous serez notifié après validation.");
+}
+
+/* --- Vendeur : impression carte physique --- */
+function printLoyaltyCard(card,shop){
+  if(typeof QRCode==="undefined"){toast("Librairie QR non chargée.");return}
+  const w=window.open("","_blank");
+  if(!w){toast("Autorisez les pop-ups pour imprimer la carte.");return}
+  w.document.write("<!doctype html><html><head><meta charset='utf-8'><title>Impression…</title></head><body style='font-family:system-ui;padding:40px;text-align:center'>Génération de la carte…</body></html>");
+  w.document.close();
+
+  const tmp=document.createElement("div");
+  tmp.style.cssText="position:fixed;left:-9999px;top:0";
+  document.body.appendChild(tmp);
+  new QRCode(tmp,{text:card.card_code,width:220,height:220,correctLevel:QRCode.CorrectLevel.H});
+
+  setTimeout(()=>{
+    const img=tmp.querySelector("img");
+    const canvas=tmp.querySelector("canvas");
+    let src="";
+    if(img&&img.src)src=img.src;
+    else if(canvas&&canvas.toDataURL)src=canvas.toDataURL("image/png");
+    tmp.remove();
+    w.document.open();
+    w.document.write("<!doctype html><html><head><meta charset='utf-8'><title>Carte "+escHtml(card.card_code)+"</title>"+
+      "<style>body{font-family:system-ui,sans-serif;text-align:center;padding:40px;color:#111}"+
+      ".card{display:inline-block;border:2px solid #333;border-radius:16px;padding:24px;max-width:340px}"+
+      "h1{margin:0 0 6px;font-size:20px}p{margin:4px 0}.code{font-family:monospace;font-size:16px;letter-spacing:.1em;margin:10px 0}"+
+      "img{border-radius:8px}</style></head><body>"+
+      "<div class='card'><h1>"+escHtml(shop.nom)+"</h1><p>Carte de fidélité</p>"+
+      "<div>"+(src?"<img src='"+src+"' alt='QR'>":"<p>QR indisponible</p>")+"</div>"+
+      "<div class='code'>"+escHtml(card.card_code)+"</div>"+
+      "<p style='font-size:12px;color:#666'>Scannez ce QR code pour identifier votre carte.</p>"+
+      "</div><script>setTimeout(function(){window.print()},300);<\/script></body></html>");
+    w.document.close();
+    w.focus();
+  },150);
+}
+
+/* --- Vendeur : fiche détail client (attribution / déduction) --- */
+function showCustomerDetail(shop,card,profile,reload,redrawParent){
+  const label=profile.email&&!profile.email.endsWith("@tel.danshki-stor.app")?profile.email:(profile.phone||card.client_id.slice(0,8));
+  const box=el("div",{});
+  modal(box);
+
+  const draw=async()=>{
+    const {data:txs}=await db.from("loyalty_transactions")
+      .select("*").eq("card_id",card.id).order("created_at",{ascending:false}).limit(50);
+    const {data:settingsData}=await db.from("loyalty_settings")
+      .select("point_value_fcfa").eq("boutique_id",shop.id).maybeSingle();
+    const val=settingsData?settingsData.point_value_fcfa:5;
+
+    const amountIn=el("input",{type:"number",min:"1",placeholder:"Montant FCFA de l’achat"});
+    const awardBtn=el("button",{class:"btn sm",onclick:async()=>{
+      const a=parseInt(amountIn.value);
+      if(!a||a<=0){toast("Montant invalide.");return}
+      awardBtn.disabled=true;
+      const {data,error}=await db.rpc("award_loyalty_points",{
+        p_boutique_id:shop.id,p_card_id:card.id,p_amount_fcfa:a});
+      awardBtn.disabled=false;
+      if(error){toast(userError(error));return}
+      card.points_balance=(card.points_balance||0)+(data.points_self||0);
+      card.purchases_count=(card.purchases_count||0)+1;
+      toast("Attribué : "+data.points_self+" (N0) · "+data.points_level_1+" (N1) · "+data.points_level_2+" (N2)");
+      await reload();draw();redrawParent();
+    }},"Attribuer les points");
+
+    const ptsIn=el("input",{type:"number",min:"1",placeholder:"Points à déduire"});
+    const redeemBtn=el("button",{class:"btn sec sm",onclick:async()=>{
+      const p=parseInt(ptsIn.value);
+      if(!p||p<=0){toast("Points invalides.");return}
+      if(p>card.points_balance){toast("Solde insuffisant.");return}
+      redeemBtn.disabled=true;
+      const {data,error}=await db.rpc("redeem_loyalty_points",{p_card_id:card.id,p_points:p});
+      redeemBtn.disabled=false;
+      if(error){toast(userError(error));return}
+      card.points_balance-=data.points_redeemed;
+      toast("Déduit : "+data.points_redeemed+" pts = "+data.value_fcfa+" FCFA de réduction.");
+      await reload();draw();redrawParent();
+    }},"Déduire");
+
+    box.replaceChildren(
+      el("h2",{},"Client · "+label),
+      el("p",{class:"meta"},"Code carte : "+card.card_code),
+      el("dl",{class:"dl"},
+        el("dt",{},"Solde"),el("dd",{},card.points_balance+" pts ≈ "+(card.points_balance*val)+" FCFA"),
+        el("dt",{},"Achats"),el("dd",{},String(card.purchases_count)),
+        el("dt",{},"Expiration"),el("dd",{},card.expires_at?new Date(card.expires_at).toLocaleDateString("fr-FR"):"—")),
+      el("div",{class:"ai"},
+        el("b",{},"Enregistrer un achat"),
+        el("p",{class:"meta",style:"margin:4px 0"},"Saisissez le montant FCFA réellement encaissé (WhatsApp ou boutique physique)."),
+        el("label",{},"Montant FCFA"),amountIn,awardBtn),
+      el("div",{class:"ai"},
+        el("b",{},"Déduire des points (réduction)"),
+        el("label",{},"Points à déduire"),ptsIn,redeemBtn),
+      el("h3",{style:"margin:16px 0 6px;font-size:15px"},"Historique"),
+      txs&&txs.length
+        ?el("div",{},txs.map(t=>el("div",{class:"bk-card",style:"padding:8px"},
+            el("div",{class:"bk-head"},
+              el("b",{},({purchase_self:"Achat N0",referral_level_1:"Parrain N1",
+                referral_level_2:"Parrain N2",redeem:"Déduction"}[t.type]||t.type)),
+              el("span",{class:"tag"},new Date(t.created_at).toLocaleDateString("fr-FR"))),
+            el("div",{class:"bk-client"},(t.points>0?"+":"")+t.points+" pts"+(t.amount_fcfa?" · "+t.amount_fcfa+" FCFA":"")))))
+        :el("p",{class:"meta"},"Aucune transaction."),
+      el("button",{class:"btn sec full",style:"margin-top:12px",onclick:()=>printLoyaltyCard(card,shop)},"🖨️ Imprimer la carte physique"),
+      el("button",{class:"btn sec full",style:"margin-top:8px",onclick:()=>{redrawParent();box.closest(".ov").remove()}},"Retour"));
+  };
+  draw();
+}
+
+/* --- Vendeur : panneau principal fidélité --- */
+async function loyaltyPanel(shop){
+  const box=el("div",{},el("h2",{},"💳 Fidélité & Clients"),el("p",{class:"meta"},"Chargement…"));
+  modal(box);
+
+  let settings=null,editingSettings=false,cards=[],profiles={};
+
+  const reload=async()=>{
+    const [s,c]=await Promise.all([
+      db.from("loyalty_settings").select("*").eq("boutique_id",shop.id).maybeSingle(),
+      db.from("boutique_loyalty_cards").select("*").eq("boutique_id",shop.id).order("created_at",{ascending:false})
+    ]);
+    settings=s.data||null;
+    cards=c.data||[];
+    const ids=[...new Set(cards.map(x=>x.client_id))].filter(Boolean);
+    profiles={};
+    if(ids.length){
+      const {data:ps}=await db.from("profiles").select("id,email,phone").in("id",ids);
+      (ps||[]).forEach(p=>profiles[p.id]=p);
+    }
+  };
+
+  const drawSettings=()=>{
+    if(settings&&!editingSettings){
+      return el("div",{class:"ai"},
+        el("b",{},"Paramètres actuels"),
+        el("p",{class:"meta",style:"margin:6px 0"},
+          "1 point = "+settings.point_value_fcfa+" FCFA · "+settings.points_self+" pts acheteur · "+
+          settings.points_level_1+" pts N1 · "+settings.points_level_2+" pts N2 · min "+
+          settings.min_purchases_before_points+" achat(s) · expiration "+settings.expiration_months+" mois"),
+        el("button",{class:"btn sec sm",onclick:()=>{editingSettings=true;draw()}},"Modifier"));
+    }
+    const def=settings||{points_per_fcfa_amount:10000,points_self:100,points_level_1:30,
+      points_level_2:10,min_purchases_before_points:1,point_value_fcfa:5,expiration_months:6};
+    const fields=[
+      ["points_per_fcfa_amount","Points par tranche de FCFA (ex: 10000 → 100 pts)"],
+      ["points_self","Points acheteur (N0)"],
+      ["points_level_1","Points parrain direct (N1)"],
+      ["points_level_2","Points parrain du parrain (N2)"],
+      ["min_purchases_before_points","Achats minimum avant points"],
+      ["point_value_fcfa","Valeur d’un point en FCFA (ex: 5)"],
+      ["expiration_months","Expiration des points (mois)"]
+    ];
+    const refs=fields.map(([k,l])=>({k,l,i:el("input",{type:"number",value:def[k],"aria-label":l})}));
+    const save=el("button",{class:"btn sm",onclick:async()=>{
+      save.disabled=true;
+      const row={boutique_id:shop.id};
+      refs.forEach(({k,i})=>{row[k]=Math.max(0,parseInt(i.value)||0)});
+      if(row.points_per_fcfa_amount<=0||row.point_value_fcfa<=0||row.expiration_months<=0){
+        toast("Valeurs invalides.");save.disabled=false;return;
+      }
+      const {error}=await db.from("loyalty_settings").upsert(row,{onConflict:"boutique_id"});
+      if(error){toast(userError(error));save.disabled=false;return}
+      editingSettings=false;await reload();draw();toast("Paramètres enregistrés.");
+    }},"Enregistrer");
+    const cancel=settings?el("button",{class:"btn sec sm",style:"margin-left:6px",onclick:()=>{editingSettings=false;draw()}},"Annuler"):null;
+    return el("div",{class:"ai"},
+      el("b",{},"Configurer le programme de fidélité"),
+      ...refs.flatMap(({l,i})=>[el("label",{},l),i]),
+      el("div",{style:"margin-top:10px"},save,cancel));
+  };
+
+  const drawCardRow=c=>{
+    const p=profiles[c.client_id]||{};
+    const label=p.email&&!p.email.endsWith("@tel.danshki-stor.app")?p.email:(p.phone||c.client_id.slice(0,8));
+    const badge={requested:"En attente",active:"Active",suspended:"Suspendue"}[c.status]||c.status;
+    const stCls=c.status==="active"?"badge confirme":c.status==="suspended"?"badge annule":"badge en_attente";
+    const actions=el("div",{style:"display:flex;gap:6px;flex-wrap:wrap"});
+    if(c.status==="requested"){
+      actions.append(el("button",{class:"btn ok sm",onclick:async()=>{
+        actions.querySelectorAll("button").forEach(b=>b.disabled=true);
+        const {error}=await db.rpc("activate_loyalty_card",{p_card_id:c.id});
+        if(error){toast(userError(error));await reload();draw();return}
+        await reload();draw();toast("Carte activée.");
+      }},"Activer"));
+    }
+    actions.append(el("button",{class:"btn sec sm",onclick:()=>showCustomerDetail(shop,c,profiles[c.client_id]||{},reload,draw)},"Détail"));
+    actions.append(el("button",{class:"btn sec sm",onclick:()=>printLoyaltyCard(c,shop)},"🖨️"));
+    return el("div",{class:"rowi"},
+      el("div",{style:"flex:1 1 240px"},
+        el("b",{},label),
+        el("small",{},"Code : "+c.card_code+" · "+c.points_balance+" pts ≈ "+
+          (c.points_balance*(settings?settings.point_value_fcfa:5))+" FCFA"),
+        el("small",{},c.purchases_count+" achat(s)"+(c.expires_at?" · Exp. "+new Date(c.expires_at).toLocaleDateString("fr-FR"):""))),
+      el("div",{style:"display:flex;flex-direction:column;gap:6px;align-items:flex-end"},
+        el("span",{class:stCls},badge),actions));
+  };
+
+  const draw=()=>{
+    box.replaceChildren(
+      el("h2",{},"💳 Fidélité & Clients"),
+      el("p",{class:"meta"},"Gérez les paramètres, activez les cartes, attribuez ou déduisez des points."),
+      drawSettings());
+
+    const pending=cards.filter(c=>c.status==="requested");
+    const active=cards.filter(c=>c.status!=="requested");
+
+    if(pending.length){
+      const sec=el("div",{style:"margin-top:14px"},el("h3",{},"Demandes en attente ("+pending.length+")"));
+      pending.forEach(c=>sec.append(drawCardRow(c)));
+      box.append(sec);
+    }
+    const activeSec=el("div",{style:"margin-top:14px"},el("h3",{},"Clients ("+active.length+")"));
+    const search=el("input",{placeholder:"Rechercher par code carte, e-mail ou téléphone…"});
+    activeSec.append(search);
+    const listBox=el("div",{style:"margin-top:10px"});
+    const redrawList=()=>{
+      listBox.replaceChildren();
+      const q=search.value.trim().toLowerCase();
+      const rows=active.filter(c=>{
+        if(!q)return true;
+        const p=profiles[c.client_id]||{};
+        return (c.card_code||"").toLowerCase().includes(q)||(p.email||"").toLowerCase().includes(q)||(p.phone||"").toLowerCase().includes(q);
+      });
+      if(!rows.length)return listBox.append(el("p",{class:"meta"},"Aucun client."));
+      rows.forEach(c=>listBox.append(drawCardRow(c)));
+    };
+    search.addEventListener("input",redrawList);redrawList();
+    activeSec.append(listBox);box.append(activeSec);
+  };
+
+  await reload();draw();
+}
+
+/* --- Client : demander ou voir sa carte --- */
+async function openLoyaltyCardForClient(shop){
+  if(!st.user){authModal();return}
+  const {data:existing}=await db.from("boutique_loyalty_cards")
+    .select("*").eq("boutique_id",shop.id).eq("client_id",st.user.id).maybeSingle();
+  if(existing){
+    toast("Vous avez déjà une carte ("+({requested:"en attente",active:"active",suspended:"suspendue"}[existing.status]||existing.status)+"). Retrouvez-la dans Mon compte.");
+    myLoyaltyCards();
+    return;
+  }
+  if(!confirm("Demander votre carte de fidélité pour « "+shop.nom+" » ?"))return;
+  const ref=localStorage.getItem("ref_card_code");
+  const {data,error}=await db.rpc("request_loyalty_card",{
+    p_boutique_id:shop.id,p_ref_code:ref||null});
+  if(error){toast(userError(error));return}
+  if(ref)localStorage.removeItem("ref_card_code");
+  toast(data&&data.already_exists?"Vous avez déjà une carte.":"Carte créée ! Le vendeur doit l’activer.");
+}
+
+/* --- Client : partage du lien de parrainage --- */
+function shareReferral(cardCode,shop){
+  const base=location.origin+location.pathname;
+  const url=base+"?ref="+encodeURIComponent(cardCode)+(shop&&shop.slug?"#boutique/"+shop.slug:"");
+  localStorage.setItem("ref_card_code",cardCode);
+  const text="Rejoins ma carte de fidélité chez "+(shop?shop.nom:BRAND)+" et gagne des points bonus !";
+  if(navigator.share){navigator.share({title:"Ma carte de fidélité",text,url}).catch(()=>{})}
+  else if(navigator.clipboard){navigator.clipboard.writeText(url).then(()=>toast("Lien copié !")).catch(()=>prompt("Copiez ce lien :",url))}
+  else prompt("Copiez ce lien :",url);
+}
+
+/* --- Client : espace "Mes cartes" --- */
+async function myLoyaltyCards(){
+  if(!st.user){authModal();return}
+  const box=el("div",{},el("h2",{},"💳 Mes cartes de fidélité"),el("p",{class:"meta"},"Chargement…"));
+  modal(box);
+
+  const {data:cards,error}=await db.from("boutique_loyalty_cards")
+    .select("*").eq("client_id",st.user.id).order("created_at",{ascending:false});
+  if(error){box.replaceChildren(el("h2",{},"Mes cartes"),el("p",{class:"err"},"Chargement impossible."));return}
+
+  const shopIds=[...new Set((cards||[]).map(c=>c.boutique_id))];
+  const shops={},settings={};
+  if(shopIds.length){
+    const [ss,ls]=await Promise.all([
+      db.from("boutiques").select("id,nom").in("id",shopIds),
+      db.from("loyalty_settings").select("boutique_id,point_value_fcfa").in("boutique_id",shopIds)
+    ]);
+    (ss.data||[]).forEach(s=>shops[s.id]=s);
+    (ls.data||[]).forEach(l=>settings[l.boutique_id]=l);
+  }
+
+  box.replaceChildren(el("h2",{},"💳 Mes cartes de fidélité"));
+  if(!cards||!cards.length){
+    box.append(el("p",{class:"meta"},"Vous n’avez aucune carte de fidélité pour le moment. Rendez-vous dans une Super Boutique pour en demander une."));
+    return;
+  }
+  cards.forEach(c=>{
+    const shop=shops[c.boutique_id]||{nom:"Boutique"};
+    const set=settings[c.boutique_id]||{point_value_fcfa:5};
+    const val=c.points_balance*set.point_value_fcfa;
+    const stLabel={requested:"En attente d’activation",active:"Active",suspended:"Suspendue"}[c.status]||c.status;
+    const qrBox=el("div",{style:"text-align:center;margin:8px 0"});
+    const histBox=el("div",{style:"margin-top:8px"});
+    const cardBox=el("div",{style:"border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:var(--surf)"},
+      el("h3",{style:"margin:0 0 6px"},shop.nom),
+      qrBox,
+      el("p",{class:"meta",style:"text-align:center;font-family:monospace;letter-spacing:.1em"},c.card_code),
+      el("dl",{class:"dl"},
+        el("dt",{},"Statut"),el("dd",{},stLabel),
+        el("dt",{},"Solde"),el("dd",{},c.points_balance+" pts ≈ "+val+" FCFA"),
+        el("dt",{},"Expiration"),el("dd",{},c.expires_at?new Date(c.expires_at).toLocaleDateString("fr-FR"):"—")),
+      el("div",{class:"row"},
+        el("button",{class:"btn sec sm",onclick:()=>printLoyaltyCard(c,shop)},"🖨️ Imprimer"),
+        el("button",{class:"btn sec sm",onclick:()=>shareReferral(c.card_code,shop)},"Partager mon lien"),
+        el("button",{class:"btn sec sm",onclick:()=>loadCardHistory(c.id,histBox)},"Historique")),
+      histBox);
+    box.append(cardBox);
+    if(typeof QRCode!=="undefined"){
+      new QRCode(qrBox,{text:c.card_code,width:140,height:140,correctLevel:QRCode.CorrectLevel.H});
+    }else{
+      qrBox.append(el("p",{class:"meta"},"QR indisponible."));
+    }
+  });
+
+  async function loadCardHistory(cardId,target){
+    target.replaceChildren(el("p",{class:"meta"},"Chargement…"));
+    const {data,error}=await db.from("loyalty_transactions")
+      .select("*").eq("card_id",cardId).order("created_at",{ascending:false}).limit(30);
+    if(error||!data||!data.length){target.replaceChildren(el("p",{class:"meta"},"Aucune transaction."));return}
+    target.replaceChildren(el("div",{},data.map(t=>el("div",{class:"bk-card",style:"padding:8px"},
+      el("div",{class:"bk-head"},
+        el("b",{},({purchase_self:"Achat",referral_level_1:"Parrain N1",
+          referral_level_2:"Parrain N2",redeem:"Déduction"}[t.type]||t.type)),
+        el("span",{class:"tag"},new Date(t.created_at).toLocaleDateString("fr-FR"))),
+      el("div",{class:"bk-client"},(t.points>0?"+":"")+t.points+" pts"+(t.amount_fcfa?" · "+t.amount_fcfa+" FCFA":""))))));
+  }
+}
 /* ===== Vues ===== */
 const pr=x=>(x.prio??x.priority??0);
 const byPrio=(a,b)=>pr(b)-pr(a);
@@ -1199,6 +1589,8 @@ function applyCategories(cats){
   const set=new Set(cats);
   Object.keys(CATS).forEach(k=>{if(!set.has(k))delete CATS[k]});
   cats.forEach(c=>{if(!CATS[c])CATS[c]=[]});
+  ACTS.length=0;
+  cats.forEach(c=>ACTS.push(c));
   if(st.cat!=="Tous"&&!set.has(st.cat))st.cat="Tous";
 }
 function maintenanceScreen(){
@@ -1229,8 +1621,9 @@ async function loadSite(){
 }
 
 /* Cartes produits */
-function productCard(it,mine){
+function productCard(it,canEdit){
   const shop=shopById(it.sid),isService=it.type==="service";
+  const mine=!!(canEdit&&st.user&&shop&&shop.owner_id===st.user.id);
   const card=el("button",{class:"pcard",onclick:()=>{location.hash="produit/"+it.id}},
     el("div",{class:"pimg"},
       it.imgs[0]?el("img",{src:it.imgs[0],alt:it.name,loading:"lazy"}):el("div",{class:"nop"},"Pas de photo"),
@@ -1264,6 +1657,7 @@ function shareShop(shop){
   if(navigator.share)navigator.share({title:shop.nom,text,url}).catch(()=>{});
   else window.open("https://wa.me/?text="+encodeURIComponent(text+" : "+url),"_blank","noopener");
 }
+
 function shopView(shop){
   const mine=!!st.user&&shop.owner_id===st.user.id,d=((shop.whatsapp)||SITE.whatsapp_default||"").replace(/\D/g,"");
   const items=st.items.filter(i=>i.sid===shop.id).sort(byPrio);
@@ -1272,7 +1666,10 @@ function shopView(shop){
     shop.banner_url?bannerEl(shop.banner_url):null,
     el("div",{class:"hero",style:shop.banner_url?"margin-top:-28px;position:relative":""},
       shop.logo_url?el("img",{class:"logo",src:shop.logo_url,alt:"Logo "+shop.nom,style:shop.banner_url?"margin-top:-52px":""}):null,
-      el("span",{class:"tag"},shop.activite+(shop.suspended?" · Suspendue par l’administration":"")),
+      /* ⭐ Badge Super Boutique */
+      el("span",{class:"tag"},shop.activite
+        +(shop.super_boutique_status==="approved"?" · ⭐ Super Boutique":"")
+        +(shop.suspended?" · Suspendue par l’administration":"")),
       el("h1",{},shop.nom),
       shop.description?el("p",{class:"desc",style:"margin:0 0 10px"},shop.description):null,
       el("div",{class:"row"},
@@ -1280,7 +1677,9 @@ function shopView(shop){
         el("button",{class:"btn sec sm",onclick:()=>copyLink(shop)},mine?"Copier le lien de ma boutique":"Copier le lien de la boutique"),
         el("button",{class:"btn sec sm",onclick:()=>shareShop(shop)},"Partager"),
         mine?null:el("button",{class:"btn sm",onclick:()=>openChat(shop)},"💬 Discuter"),
-        mine?null:el("button",{class:"btn sec sm",onclick:()=>reportModal("boutique",shop.id,shop.nom)},"Signaler"))),
+        mine?null:el("button",{class:"btn sec sm",onclick:()=>reportModal("boutique",shop.id,shop.nom)},"Signaler"),
+        /* 💳 Bouton client : demander carte fidélité (uniquement si Super Boutique approuvée) */
+        (!mine&&shop.super_boutique_status==="approved")?el("button",{class:"btn sm",onclick:()=>openLoyaltyCardForClient(shop)},"💳 Demander ma carte de fidélité"):null)),
     mine?el("div",{class:"banner"},
       el("span",{},"Vous gérez cette boutique."),
       el("div",{class:"row"},
@@ -1289,6 +1688,13 @@ function shopView(shop){
         el("button",{class:"btn sec sm",onclick:()=>bookingsModal(shop)},"Réservations"),
         el("button",{class:"btn sec sm",onclick:()=>inbox(shop)},"Messages"),
         el("button",{class:"btn sec sm",onclick:()=>jobFormModal(shop)},"📢 Publier une offre d’emploi"),
+        /* ⭐ Bouton vendeur : demander statut Super Boutique OU ouvrir panneau fidélité */
+        (shop.super_boutique_status==="approved")
+          ? el("button",{class:"btn sm",onclick:()=>loyaltyPanel(shop)},"💳 Fidélité & Clients")
+          : el("button",{class:"btn sec sm",onclick:()=>requestSuperBoutique(shop)},
+              shop.super_boutique_status==="pending"?"⏳ Demande en attente"
+              :shop.super_boutique_status==="rejected"?"⭐ Redemander Super Boutique"
+              :"⭐ Demander Super Boutique"),
         aiToggle(shop))):null,
     el("h2",{class:"t"},"Produits et services"),
     grid(items,mine,mine?"Aucun article. Appuyez sur « Ajouter un article ».":"Cette boutique n’a pas encore d’articles."));
@@ -1391,6 +1797,7 @@ function accountNav(){
   const act=(label,fn,sec)=>el("button",{class:"btn "+(sec?"sec ":"")+"full",style:"margin-top:8px",onclick:()=>{closeModals();fn()}},label);
   box.append(
     act("Modifier mon profil",profileModal,true),
+    act("💳 Mes cartes de fidélité",()=>myLoyaltyCards(),true),
     shop?act("Ma boutique",()=>goto("boutique/"+shop.slug)):act("Créer ma boutique",()=>shopForm(null)),
     shop?act("Mes réservations",()=>bookingsModal(shop),true):null,
     shop?act("Messages de la boutique",()=>inbox(shop),true):null,
@@ -1479,7 +1886,7 @@ function boutiquesView(){
       ?el("div",{class:"shops"},list.map(s=>el("button",{class:"shop",onclick:()=>goto("boutique/"+s.slug)},
           s.logo_url?el("img",{class:"lg",src:s.logo_url,alt:""}):null,
           el("b",{},s.nom),
-          el("span",{class:"tag"},(pr(s)>0?"⭐ ":"")+s.activite))))
+          el("span",{class:"tag"},(pr(s)>0?"⭐ ":"")+(s.super_boutique_status==="approved"?"🌟 ":"")+s.activite))))
       :catalogNotice("Aucune boutique pour l’instant."));
 }
 function catalogView(){
@@ -1505,7 +1912,6 @@ function catalogView(){
   return box;
 }
 function productView(id){
-  /* Évite le flash "Introuvable" pendant le chargement initial */
   if((st.loading||!catalogLoaded)&&!catalogError){
     return el("div",{},crumb(["Accueil","accueil"],["Catalogue","catalogue"]),
       el("div",{class:"empty"},"Chargement…"));
@@ -1672,9 +2078,6 @@ function jobDetailView(id){
         }},job.status==="ouverte"?"Fermer l’offre":"Réouvrir l’offre"):null)));
   return box;
 }
-
-/* Signalement — placé ici pour être disponible dans accountNav */
-function reportModalExisting(){/* placeholder */}
 
 /* Rendu */
 function render(){
