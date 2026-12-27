@@ -239,7 +239,19 @@ function dash(){
       tabs.map(([k,l])=>el("button",{class:"btn sec sm","aria-pressed":String(k===tab),onclick:()=>{tab=k;dash()}},l)),
       el("button",{class:"btn sec sm",onclick:async()=>{await db.auth.signOut();showLogin()}},"Déconnexion")));
   app.replaceChildren(head,body);
-  ({stats,appearance,content,boutiques,superBoutiques,produits,bookings,users,reports,settings,exportTab})[tab](body);
+  ({
+    stats,
+    appearance,
+    content,
+    boutiques,
+    super_boutiques:superBoutiques,
+    produits,
+    bookings,
+    users,
+    reports,
+    settings,
+    exportTab
+  })[tab](body);
 }
 
 /* ========== TAB : STATS ========== */
@@ -556,6 +568,8 @@ async function superBoutiques(box){
   if(error)return list.append(el("p",{class:"err"},"Chargement impossible."));
 
   const data2=data||[];
+  const pendingCount=data2.filter(b=>b.super_boutique_status==="pending").length;
+  if(pendingCount)filter.value="pending";
   const labels={none:"Aucune demande",pending:"En attente",approved:"Approuvée",rejected:"Refusée"};
 
   const upd=async(b,newStatus)=>{
