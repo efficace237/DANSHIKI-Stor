@@ -197,7 +197,7 @@ footer{padding:4px 16px 24px;text-align:center;color:var(--mut);font-size:12.5px
   try{
     var S=JSON.parse(localStorage.getItem("ds-site")||"null");
     if(!S)return;
-    if(S.site_name)document.title=S.site_name;
+    if(S.site_name)document.title=S.site_name==="DANSHKI Stor"?"Control All":S.site_name;
     var t=S.theme;
     if(!t)return;
     var map={primary:"--ac",primary_fg:"--acfg",primary_soft:"--ac2",bg:"--bg",fg:"--fg",surface:"--surf",border:"--line",muted:"--mut"};
@@ -243,7 +243,7 @@ try{
   db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 }catch(e){console.error("Init Supabase :",e)}
 
-const CUR="FCFA";let BRAND="DANSHKI Stor",SITE_LOGO="";
+const CUR="FCFA";let BRAND="Control All",SITE_LOGO="";
 let SITE={};
 const ACTS=["Mode & Danshiki","Services","Électronique","Alimentation","Beauté & soins","Maison","Autre"];
 const st={shops:[],items:[],jobs:[],user:null,loading:true,q:"",act:"Tous",avatar:"",role:"",cat:"Tous",shopF:"Tous",type:"Tous",sort:"priorite",homeFilter:"tous"};
@@ -1609,9 +1609,9 @@ async function loadSite(){
     const {data}=await db.from("site_settings").select("*").eq("id",1).maybeSingle();
     if(!data)return;
     SITE=data;
-    BRAND=data.site_name||BRAND;
+    BRAND=data.site_name&&data.site_name!=="DANSHKI Stor"?data.site_name:BRAND;
     SITE_LOGO=data.logo_url||"";
-    try{localStorage.setItem("ds-site",JSON.stringify({theme:data.theme,site_name:data.site_name,logo_url:data.logo_url}))}catch(e){}
+    try{localStorage.setItem("ds-site",JSON.stringify({theme:data.theme,site_name:BRAND,logo_url:data.logo_url}))}catch(e){}
     applyTheme(data.theme);
     applyCategories(data.categories);
     if(data.meta_description){const m=document.querySelector('meta[name="description"]');if(m)m.setAttribute("content",data.meta_description)}
