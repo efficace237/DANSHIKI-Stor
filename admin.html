@@ -861,5 +861,177 @@ async function exportTab(box){
 /* ========== DÉMARRAGE ========== */
 start();
 </script>
+  <script>
+/* ===== INTÉGRATION : Commandes, Abonnements, Fidélité, Localisation ===== */
+
+/* --- Onglet Commandes --- */
+async function orders(box){
+ const f=el("select",{style:"max-width:220px"},
+  el("option",{value:""},"Tous les statuts"),
+  ...["pending","confirmed","delivered","cancelled"].map(s=>el("option",{value:s},s)));
+ const list=el("div");box.append(f,list);
+ const {data,error}=await db.from("orders").select("*")
+  .order("created_at",{ascending:false}).limit(500);
+ if(error)return list.append(el("p",{class:"err"},"Chargement impossible."));
+ const {data:sh}=await db.from("boutiques").select("id,nom");
+ const names=Object.fromEntries((sh||[]).map(s=>[s.id,s.nom]));
+ const draw=()=>{
+  list.replaceChildren();
+  const rows=(data||[]).filter(o=>!f.value||o.status===f.value);
+  if(!rows.length)return list.append(el("p",{},"Aucune commande."));
+  rows.forEach(o=>{
+   const sel=el("select",{style:"width:auto"},
+    ...["pending","confirmed","delivered","cancelled"].map(s=>el("option",{value:s},s)));
+   sel.value=o.status;
+   sel.addEventListener("change",async()=>{
+    const {error}=await db.from("orders").update({status:sel.value}).eq("id",o.id);
+    if(error){toast("Action impossible.");sel.value=o.status}
+    else{o.status=sel.value;toast("Statut mis à jour.")}
+   });
+   const items=Array.isArray(o.items)?o.items.map(i=>
+    (i.nom||i.name||"Article")+" x"+(i.qty||i.quantite||1)).join(", "):"";
+   list.append(el("div",{class:"rowi"},
+    el("div",{style:"flex:1 1 280px"},
+     el("b",{},o.client_name+" · "+o.total_fcfa+" FCFA"),
+     el("small",{},(names[o.boutique_id]||"Boutique")+" · "+o.client_phone+
+      (o.city?" · "+o.city:"")+(o.address?" · "+o.address:"")),
+     el("small",{},items),
+     el("small",{},new Date(o.created_at).toLocaleString("fr-FR")+
+      (o.payment_method?" · "+o.payment_method:"")+(o.note?" · "+o.note:""))),
+    sel));
+  });
+ };
+ f.addEventListener("change",draw);draw();
+}
+
+/* --- Onglet Abonnements --- */
+async function abonnements(box){
+ const list=el("div");box.append(list);
+ const {data,error}=await db.from("boutique_subscriptions").select("*")
+  .order("created_at",{ascending:false}).limit(500);
+ if(error)return list.append(el("p",{class:"err"},
+  "Chargement impossible. Policy admin exécutée ?"));
+ const {data:sh}=await db.from("boutiques").select("id,nom");
+ const names=Object.fromEntries((sh||[]).map(s=>[s.id,s.nom]));
+ const counts={};
+ (data||[]).forEach(s=>counts[s.boutique_id]=(counts[s.boutique_id]||0)+1);
+ Object.entries(counts).sort((a,b)=>b[1]-a[1]).forEach(([id,n])=>{
+  list.append(el("div",{class:"rowi"},
+   el("div",{},el("b",{},names[id]||id.slice(0,8)),
+    el("small",{},n+" abonné(s)"))));
+ });
+ if(!Object.keys(counts).length)list.append(el("p",{},"Aucun abonnement."));
+}
+
+/* --- Onglet Fidélité --- */
+async function fidelite(box){
+ const list=el("div");box.append(list);
+ const {data,error}=await db.from("boutique_loyalty_cards").select("*")
+  .order("created_at",{ascending:false}).limit(500);
+ if(error)return list.append(el("p",{class:"err"},
+  "Chargement impossible. Policy admin sur boutique_loyalty_cards ?"));
+ const {data:sh}=await db.from("boutiques").select("id,nom");
+ const names=Object.fromEntries((sh||[]).map(s=>[s.id,s.nom]));
+ (data||[]).forEach(c=>{
+  list.append(el("div",{class:"rowi"},
+   el("div",{style:"flex:1 1 280px"},
+    el("b",{},c.card_code+" · "+c.status),
+    el("small",{},(names[c.boutique_id]||"Boutique")+" · "+
+     c.points_balance+" points · "+c.purchases_count+" achat(s)"))));
+ });
+ if(!(data||[]).length)list.append(el("p",{},"Aucune carte de fidélité."));
+}
+
+/* --- Boutiques avec ville / quartier --- */
+async function boutiques(box){
+ const q=el("input",{placeholder:"Rechercher une boutique…","aria-label":"Rechercher"});
+ const list=el("div");box.append(q,list);
+ const {data,error}=await db.from("boutiques")
+  .select("id,nom,slug,activite,suspended,logo_url,banner_url,created_at,priority,ville,quartier")
+  .order("priority",{ascending:false}).order("created_at",{ascending:false}).limit(300);
+ if(error)return list.append(el("p",{class:"err"},"Chargement impossible."));
+ const draw=()=>{
+  list.replaceChildren();
+  const rows=data.filter(s=>!q.value||
+   s.nom.toLowerCase().includes(q.value.toLowerCase())||
+   (s.ville||"").toLowerCase().includes(q.value.toLowerCase()));
+  if(!rows.length)return list.append(el("p",{},"Aucune boutique."));
+  rows.forEach(s=>{
+   const sus=el("button",{class:"btn sec sm",onclick:async e=>{
+    e.currentTarget.disabled=true;
+    const {error}=await db.from("boutiques").update({suspended:!s.suspended}).eq("id",s.id);
+    if(error)toast("Action impossible.");else dash();
+   }},s.suspended?"Réactiver":"Suspendre");
+   const loc=el("button",{class:"btn sec sm",onclick:async()=>{
+    const ville=prompt("Ville de "+s.nom,s.ville||"");
+    if(ville===null)return;
+    const quartier=prompt("Quartier de "+s.nom,s.quartier||"");
+    if(quartier===null)return;
+    const {error}=await db.from("boutiques")
+     .update({ville:ville.trim()||null,quartier:quartier.trim()||null}).eq("id",s.id);
+    if(error)toast("Action impossible.");
+    else{s.ville=ville.trim();s.quartier=quartier.trim();draw();toast("Localisation enregistrée.")}
+   }},"Localisation");
+   const del=el("button",{class:"btn red sm"},"Supprimer");let a=false;
+   del.addEventListener("click",async()=>{
+    if(!a){a=true;del.textContent="Confirmer ?";setTimeout(()=>{a=false;del.textContent="Supprimer"},4000);return}
+    del.disabled=true;
+    const {data:ps}=await db.from("produits").select("photos").eq("boutique_id",s.id);
+    const paths=[s.logo_url,s.banner_url,...(ps||[]).flatMap(p=>p.photos||[])]
+     .map(storagePath).filter(Boolean);
+    const {error}=await db.from("boutiques").delete().eq("id",s.id);
+    if(error){toast("Suppression impossible.");del.disabled=false;return}
+    if(paths.length)await db.storage.from("photos").remove(paths);
+    dash();
+   });
+   list.append(el("div",{class:"rowi"},
+    el("div",{},el("b",{},s.nom+(s.suspended?" (suspendue)":"")),
+     el("small",{},s.activite+" · #boutique/"+s.slug),
+     el("small",{},[s.ville,s.quartier].filter(Boolean).join(" · ")||
+      "Localisation non renseignée")),
+    el("div",{style:"display:flex;gap:6px;flex-wrap:wrap"},
+     prioSel("boutiques",s),loc,sus,del)));
+  });
+ };
+ q.addEventListener("input",draw);draw();
+}
+
+/* --- Dashboard avec les nouveaux onglets --- */
+function dash(){
+ clearLoginBg();
+ const tabs=[
+  ["stats"," Tableau de bord"],
+  ["appearance"," Apparence"],
+  ["content"," Contenu du site"],
+  ["boutiques"," Boutiques"],
+  ["super_boutiques","⭐Super Boutiques"],
+  ["produits"," Produits / services"],
+  ["bookings"," Réservations"],
+  ["orders"," Commandes"],
+  ["subs"," Abonnements"],
+  ["loyalty"," Fidélité"],
+  ["users"," Utilisateurs"],
+  ["reports"," Signalements"],
+  ["settings"," Paramètres"],
+  ["export"," Exports"]
+ ];
+ const body=el("main");
+ const head=el("header",{},
+  el("h1",{},(SITE.site_name||"DANSHKI Stor")+" · Administration"),
+  el("div",{class:"tabs"},
+   tabs.map(([k,l])=>el("button",{class:"btn sec sm",
+    "aria-pressed":String(k===tab),onclick:()=>{tab=k;dash()}},l)),
+   el("button",{class:"btn sec sm",onclick:async()=>{
+    await db.auth.signOut();showLogin()}},"Déconnexion")));
+ app.replaceChildren(head,body);
+ ({
+  stats,appearance,content,boutiques,
+  super_boutiques:superBoutiques,
+  produits,bookings,orders,
+  subs:abonnements,loyalty:fidelite,
+  users,reports,settings,export:exportTab
+ })[tab](body);
+}
+</script>
 </body>
 </html>
