@@ -2352,5 +2352,120 @@ render();
 loadAll();
 loadSite();
 </script>
+  <script>
+/* ===== BONNE ANNÉE 2027 : feux d'artifice à l'arrivée ===== */
+(function(){
+  // Une seule fois par visite, enlève cette ligne si tu veux à chaque chargement
+  if(sessionStorage.getItem("bonne_annee_2027")) return;
+  sessionStorage.setItem("bonne_annee_2027","1");
+
+  const style=document.createElement("style");
+  style.textContent=`
+    #ba2027{position:fixed;inset:0;z-index:99999;background:rgba(5,5,20,.92);
+      display:grid;place-items:center;overflow:hidden;
+      font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+      transition:opacity .8s ease}
+    #ba2027 canvas{position:absolute;inset:0;width:100%;height:100%}
+    #ba2027 .ba-box{position:relative;z-index:2;text-align:center;
+      padding:24px;color:#fff;pointer-events:none}
+    #ba2027 .ba-small{font-size:clamp(14px,3vw,20px);letter-spacing:4px;
+      text-transform:uppercase;color:#ffd54a;font-weight:700}
+    #ba2027 .ba-big{font-size:clamp(42px,11vw,110px);font-weight:900;
+      line-height:1.05;margin:10px 0;
+      background:linear-gradient(90deg,#ff6600,#ffd54a,#ff2e88,#7c4dff,#00c2ff);
+      background-size:300% 100%;-webkit-background-clip:text;background-clip:text;
+      color:transparent;animation:ba-shine 3s linear infinite,ba-pop .8s ease both}
+    #ba2027 .ba-year{font-size:clamp(60px,16vw,170px);font-weight:900;
+      color:#fff;text-shadow:0 0 25px #ffd54a,0 0 60px #ff6600;
+      animation:ba-pop 1s .2s ease both}
+    #ba2027 .ba-sub{font-size:clamp(15px,3.5vw,22px);color:#e8e8ff;margin-top:12px}
+    #ba2027 button{pointer-events:auto;margin-top:26px;border:0;cursor:pointer;
+      background:linear-gradient(90deg,#ff6600,#ff2e88);color:#fff;
+      font-size:17px;font-weight:800;padding:14px 34px;border-radius:999px;
+      box-shadow:0 8px 30px rgba(255,102,0,.5);animation:ba-pulse 1.4s ease-in-out infinite}
+    #ba2027 .ba-close{position:absolute;top:16px;right:16px;z-index:3;
+      background:rgba(255,255,255,.15);box-shadow:none;padding:8px 16px;
+      font-size:14px;animation:none}
+    @keyframes ba-shine{to{background-position:300% 0}}
+    @keyframes ba-pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+    @keyframes ba-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  `;
+  document.head.append(style);
+
+  const wrap=document.createElement("div");
+  wrap.id="ba2027";
+  wrap.innerHTML=`
+    <canvas></canvas>
+    <button class="ba-close" type="button">Passer ✕</button>
+    <div class="ba-box">
+      <div class="ba-small">✨ DANSHKI Stor vous souhaite ✨</div>
+      <div class="ba-big">BONNE ANNÉE</div>
+      <div class="ba-year">2027</div>
+      <div class="ba-sub">Santé, réussite et plein de bonnes affaires 🎉</div>
+      <button type="button" id="ba-enter">Entrer sur le site 🎆</button>
+    </div>`;
+  document.body.append(wrap);
+  document.body.style.overflow="hidden";
+
+  const canvas=wrap.querySelector("canvas");
+  const ctx=canvas.getContext("2d");
+  let W,H;
+  const resize=()=>{W=canvas.width=innerWidth;H=canvas.height=innerHeight};
+  resize();addEventListener("resize",resize);
+
+  const colors=["#ff6600","#ffd54a","#ff2e88","#7c4dff","#00c2ff","#00e676","#ffffff"];
+  const rockets=[],parts=[];
+  const rand=(a,b)=>a+Math.random()*(b-a);
+
+  function launch(){
+    rockets.push({x:rand(W*.1,W*.9),y:H,vy:rand(-13,-9),
+      targetY:rand(H*.15,H*.5),color:colors[Math.floor(Math.random()*colors.length)]});
+  }
+  function explode(x,y,color){
+    for(let i=0;i<90;i++){
+      const a=Math.random()*Math.PI*2,s=rand(1,7);
+      parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,
+        life:1,decay:rand(.008,.02),color:Math.random()<.3?
+        colors[Math.floor(Math.random()*colors.length)]:color,
+        size:rand(1.5,3.5)});
+    }
+  }
+  let running=true,frame=0;
+  function tick(){
+    if(!running)return;
+    ctx.fillStyle="rgba(5,5,20,.18)";
+    ctx.fillRect(0,0,W,H);
+    if(frame%22===0)launch();
+    if(frame%70===0){launch();launch();launch();}
+    for(let i=rockets.length-1;i>=0;i--){
+      const r=rockets[i];r.y+=r.vy;r.vy+=.12;
+      ctx.fillStyle=r.color;
+      ctx.beginPath();ctx.arc(r.x,r.y,3,0,7);ctx.fill();
+      if(r.y<=r.targetY||r.vy>=-1){explode(r.x,r.y,r.color);rockets.splice(i,1);}
+    }
+    for(let i=parts.length-1;i>=0;i--){
+      const p=parts[i];
+      p.x+=p.vx;p.y+=p.vy;p.vy+=.045;p.vx*=.985;p.life-=p.decay;
+      if(p.life<=0){parts.splice(i,1);continue;}
+      ctx.globalAlpha=p.life;ctx.fillStyle=p.color;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,7);ctx.fill();
+    }
+    ctx.globalAlpha=1;frame++;
+    requestAnimationFrame(tick);
+  }
+  for(let i=0;i<5;i++)setTimeout(launch,i*180);
+  tick();
+
+  function fermer(){
+    running=false;
+    wrap.style.opacity="0";
+    document.body.style.overflow="";
+    setTimeout(()=>{wrap.remove();style.remove();},850);
+  }
+  wrap.querySelector("#ba-enter").addEventListener("click",fermer);
+  wrap.querySelector(".ba-close").addEventListener("click",fermer);
+  setTimeout(fermer,12000); // fermeture auto après 12 secondes
+})();
+</script>
 </body>
 </html>
