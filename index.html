@@ -2467,5 +2467,43 @@ loadSite();
   setTimeout(fermer,12000); // fermeture auto après 12 secondes
 })();
 </script>
+  <script>
+/* ===== Liens Paiement sécurisé ===== */
+(function(){
+  const URL_PAGE = "paiement-securise.html";
+
+  function ajouterLiens(){
+    /* 1. Lien dans le pied de page, créé s'il n'existe pas */
+    if(!document.getElementById("lien-paiement-securise")){
+      const f = document.createElement("footer");
+      f.id = "lien-paiement-securise";
+      const a = document.createElement("a");
+      a.href = URL_PAGE;
+      a.textContent = "🔒 Paiement sécurisé CONTROL ALL";
+      a.style.cssText = "color:inherit;font-weight:600";
+      f.append(a);
+      document.body.append(f);
+    }
+
+    /* 2. Lien dans l'écran de commande, sous les modes de paiement */
+    document.querySelectorAll("h3").forEach(h=>{
+      if(h.textContent.trim() === "Mode de paiement" && !h.parentElement.querySelector(".lien-ps")){
+        const p = document.createElement("p");
+        p.className = "meta lien-ps";
+        const a = document.createElement("a");
+        a.href = URL_PAGE;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = "🔒 Paiement sécurisé CONTROL ALL : comment ça marche ?";
+        p.append(a);
+        h.after(p);
+      }
+    });
+  }
+
+  ajouterLiens();
+  new MutationObserver(ajouterLiens).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
