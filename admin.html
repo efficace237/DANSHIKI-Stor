@@ -1033,5 +1033,90 @@ function dash(){
  })[tab](body);
 }
 </script>
+  <script>
+/* ===== Réglages frais paiement sécurisé ===== */
+(function(){
+  function ajouterOnglet(){
+    const btns=[...document.querySelectorAll("button")];
+    const param=btns.find(b=>b.textContent.includes("Paramètres"));
+    if(!param || document.getElementById("tab-frais-securise")) return;
+
+    const b=document.createElement("button");
+    b.id="tab-frais-securise";
+    b.className=param.className;
+    b.textContent="🔒 Frais paiement sécurisé";
+    b.onclick=afficher;
+    param.after(b);
+  }
+
+  async function afficher(){
+    const main=document.querySelector("main");
+    if(!main) return;
+    main.innerHTML="<p>Chargement…</p>";
+
+    const {data,error}=await db.from("site_settings")
+      .select("secure_enabled,secure_buyer_pct,secure_seller_pct,secure_min_fee")
+      .eq("id",1).single();
+    if(error){ main.innerHTML="<p>Erreur : "+error.message+"</p>"; return; }
+
+    main.innerHTML=`
+      <h2>🔒 Paiement sécurisé CONTROL ALL</h2>
+      <p>Les pourcentages s'appliquent sur le prix du produit seul, jamais sur la livraison.
+      Toute modification ne concerne que les futures commandes.</p>
+
+      <label style="display:flex;gap:8px;align-items:center;margin:14px 0">
+        <input type="checkbox" id="sf-enabled" ${data.secure_enabled?"checked":""}>
+        Activer le paiement sécurisé sur le site
+      </label>
+
+      <label>Pourcentage acheteur (%)</label>
+      <input id="sf-buyer" type="number" step="0.1" min="0" max="20" value="${data.secure_buyer_pct}">
+
+      <label>Pourcentage vendeur (%)</label>
+      <input id="sf-seller" type="number" step="0.1" min="0" max="30" value="${data.secure_seller_pct}">
+
+      <label>Frais minimum de chaque côté (FCFA)</label>
+      <input id="sf-min" type="number" step="10" min="0" value="${data.secure_min_fee}">
+
+      <div id="sf-exemple" style="margin:16px 0;padding:12px;border:1px dashed #999;border-radius:10px"></div>
+
+      <button class="btn" id="sf-save">Enregistrer</button>
+      <p id="sf-msg"></p>`;
+
+    const exemple=()=>{
+      const bp=parseFloat(document.getElementById("sf-buyer").value)||0;
+      const sp=parseFloat(document.getElementById("sf-seller").value)||0;
+      const min=parseInt(document.getElementById("sf-min").value)||0;
+      const prix=10000, livraison=1000;
+      const fa=Math.max(min, Math.round(prix*bp/100));
+      const fv=Math.max(min, Math.round(prix*sp/100));
+      document.getElementById("sf-exemple").innerHTML=
+        "<b>Exemple, produit 10 000 FCFA + livraison 1 000 FCFA</b><br>"+
+        "Client paie : "+(prix+fa+livraison).toLocaleString("fr-FR")+" FCFA<br>"+
+        "Vendeur reçoit : "+(prix-fv+livraison).toLocaleString("fr-FR")+" FCFA<br>"+
+        "CONTROL ALL garde : "+(fa+fv).toLocaleString("fr-FR")+" FCFA avant frais de l'API";
+    };
+    ["sf-buyer","sf-seller","sf-min"].forEach(id=>
+      document.getElementById(id).addEventListener("input",exemple));
+    exemple();
+
+    document.getElementById("sf-save").onclick=async e=>{
+      e.currentTarget.disabled=true;
+      const {error}=await db.from("site_settings").update({
+        secure_enabled:document.getElementById("sf-enabled").checked,
+        secure_buyer_pct:parseFloat(document.getElementById("sf-buyer").value)||0,
+        secure_seller_pct:parseFloat(document.getElementById("sf-seller").value)||0,
+        secure_min_fee:parseInt(document.getElementById("sf-min").value)||0
+      }).eq("id",1);
+      document.getElementById("sf-msg").textContent=
+        error ? "Erreur : "+error.message : "✅ Réglages enregistrés.";
+      e.currentTarget.disabled=false;
+    };
+  }
+
+  ajouterOnglet();
+  new MutationObserver(ajouterOnglet).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
