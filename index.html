@@ -833,8 +833,11 @@ function createBookingUI(it,shop){
   for(let i=0;i<30;i++){const d=addDays(today,i);if(days.includes(dowISO(d))){selectedDate=localDateISO(d);break}}
   if(!selectedDate)selectedDate=localDateISO(today);
   const root=el("div",{class:"ai"});
+  let renderGeneration=0;
 
   async function render(){
+    const generation=++renderGeneration;
+    const date=selectedDate;
     root.replaceChildren();
     root.append(el("label",{},"1. Choisissez une date"));
     const dateBox=el("div",{class:"chips",style:"flex-wrap:wrap;margin-top:8px"});
@@ -843,7 +846,7 @@ function createBookingUI(it,shop){
       if(!days.includes(dowISO(d)))continue;
       const iso=localDateISO(d);
       const label=d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"});
-      dateBox.append(el("button",{type:"button",class:"chip","aria-pressed":iso===selectedDate?"true":"false",onclick:()=>{selectedDate=iso;selectedSlot=null;render()}},label));
+      dateBox.append(el("button",{type:"button",class:"chip","aria-pressed":iso===date?"true":"false",onclick:()=>{selectedDate=iso;selectedSlot=null;render()}},label));
     }
     if(!dateBox.children.length){root.append(el("p",{class:"meta"},"Aucune date d’ouverture configurée pour ce service."));return}
     root.append(dateBox);
@@ -852,19 +855,30 @@ function createBookingUI(it,shop){
     const slotsBox=el("div",{class:"chips",style:"flex-wrap:wrap;margin-top:8px"});
     root.append(status,slotsBox);
 
-    const bookedMap=new Map();
-    if(db){
-      try{
-        const {data,error}=await db.rpc("get_booked_slots",{p_service_id:it.id,p_date:selectedDate});
-        if(!error&&Array.isArray(data))data.forEach(b=>bookedMap.set(String(b.start_time).slice(0,5),Number(b.booked_count)||1));
-      }catch(e){console.error("get_booked_slots :",e)}
+    let bookedMap;
+    try{
+      if(!db)throw new Error("Supabase indisponible");
+      const {data,error}=await db.rpc("get_booked_slots",{p_service_id:it.id,p_date:date});
+      if(error)throw error;
+      if(!Array.isArray(data))throw new Error("Réponse de disponibilité invalide");
+      bookedMap=new Map(data.map(b=>[String(b.start_time).slice(0,5),Number(b.booked_count)||1]));
+    }catch(e){
+      console.error("get_booked_slots :",e);
+      if(generation!==renderGeneration)return;
+      status.textContent="Impossible de charger les disponibilités. Réessayez dans un instant.";
+      status.classList.add("err");
+      root.append(el("button",{type:"button",class:"btn sec sm",onclick:render},"Réessayer"));
+      return;
     }
+    if(generation!==renderGeneration)return;
 
     const [oh,om]=String(hours.open).split(":").map(Number);
     const [ch,cm]=String(hours.close).split(":").map(Number);
     const openMin=(oh||0)*60+(om||0),closeMin=(ch||0)*60+(cm||0);
-    const isToday=selectedDate===localDateISO();
-    const nowMin=isToday?new Date().getHours()*60+new Date().getMinutes():-1;
+    const doualaToday=new Intl.DateTimeFormat("sv-SE",{timeZone:"Africa/Douala",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+    const isToday=date===doualaToday;
+    const [nowHour,nowMinute]=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Douala",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date()).split(":").map(Number);
+    const nowMin=isToday?nowHour*60+nowMinute:-1;
     let anyAvailable=false;
     let totalBooked=0;
 
